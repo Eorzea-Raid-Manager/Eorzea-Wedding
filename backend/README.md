@@ -28,3 +28,11 @@ Java 21, Spring Boot 3.5, Gradle.
 - 갱신 토큰은 DB에 SHA-256 해시로만 저장하고 한 번만 쓸 수 있다. 이미 쓴 토큰이 다시 오면 그 사용자의 모든 갱신 토큰을 폐기한다.
 - 프론트엔드는 `/api/*`를 같은 출처로 프록시해서 호출한다. (Next.js rewrites) 서로 다른 도메인에서 직접 호출하면 쿠키가 막힌다.
 - 환경 변수: `JWT_SECRET`(32바이트 이상, 운영 필수), `DB_URL`, `DB_USER`, `DB_PASSWORD`
+
+## 웨딩 프로젝트와 청첩장
+
+- `POST /api/weddings` 생성(사용자당 5개까지), `GET /api/weddings` 내 목록, `GET/PATCH/DELETE /api/weddings/{id}`, `POST /api/weddings/{id}/complete`, `POST /api/weddings/{id}/reopen`
+- `PUT /api/weddings/{id}/invitation` 청첩장 저장(없으면 만들고 있으면 바꿈), `GET` 조회, `POST .../invitation/publish`(`link` 또는 `public`), `POST .../invitation/unpublish`
+- `GET /api/invitations/{slug}` 하객용 공개 조회. 로그인이 필요 없고, 비공개 청첩장은 404다.
+- 멤버가 아닌 사람에게는 웨딩이 없는 것처럼 404를 돌려준다. 권한이 모자라면 403이다.
+- 템플릿, 색 프리셋, 글꼴은 서버의 허용 목록으로 다시 검증한다. 공개 중에는 주소(slug)를 바꿀 수 없다.
