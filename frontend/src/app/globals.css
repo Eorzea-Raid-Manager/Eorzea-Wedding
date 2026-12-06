@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #faf9f6;
+  color: #292b2f;
+  font-family:
+    "Pretendard Variable", Pretendard, "Noto Sans KR", system-ui, sans-serif;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+/* ---------- 메인 페이지 ---------- */
+.font-display {
+  font-family: "Cormorant Garamond", "Noto Serif KR", serif;
+}
+.font-serif-kr {
+  font-family: "Noto Serif KR", serif;
+}
+
+@keyframes badge-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.badge-spin {
+  animation: badge-spin 18s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-spin {
+    animation: none;
+  }
+}
