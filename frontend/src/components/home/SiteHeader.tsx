@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useAuth } from "@/lib/auth/AuthProvider";
 
 const NAV: [string, string][] = [
   ["/samples", "샘플"],
@@ -11,6 +12,7 @@ const NAV: [string, string][] = [
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const { user, logout } = useAuth();
   return (
     <header className="sticky top-0 z-40 border-b border-[#E9E5DD] bg-[#FAF9F6]/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center px-6">
@@ -23,6 +25,23 @@ export default function SiteHeader() {
               {label}
             </Link>
           ))}
+          {user === null && (
+            <Link href="/login" className="text-[14px] text-[#292B2F] hover:text-[#8A6E43]">
+              로그인
+            </Link>
+          )}
+          {user && (
+            <span className="flex items-center gap-3 text-[14px] text-[#292B2F]">
+              {user.nickname}
+              <button
+                type="button"
+                onClick={logout}
+                className="text-[13px] text-[#89857E] underline underline-offset-4 hover:text-[#292B2F]"
+              >
+                로그아웃
+              </button>
+            </span>
+          )}
           <Link
             href="/preview"
             className="border border-[#292B2F] px-4 py-2 text-[13px] text-[#292B2F] hover:bg-[#292B2F] hover:text-[#FAF9F6]"
@@ -54,6 +73,30 @@ export default function SiteHeader() {
               {label}
             </Link>
           ))}
+          {user === null && (
+            <Link
+              href="/login"
+              onClick={() => setOpen(false)}
+              className="block border-b border-[#E9E5DD] py-4 text-[16px] text-[#292B2F]"
+            >
+              로그인
+            </Link>
+          )}
+          {user && (
+            <div className="flex items-center justify-between border-b border-[#E9E5DD] py-4 text-[16px] text-[#292B2F]">
+              {user.nickname}
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  logout();
+                }}
+                className="text-[14px] text-[#89857E] underline underline-offset-4"
+              >
+                로그아웃
+              </button>
+            </div>
+          )}
           <Link
             href="/preview"
             onClick={() => setOpen(false)}
