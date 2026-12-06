@@ -1,4 +1,12 @@
-# 운영 설정. 비밀 값(DB 비밀번호 등)은 환경 변수나 Secret Manager로 주입한다.
+# 운영 설정. 비밀 값은 환경 변수(Secret Manager 연결)로 주입하고 기본값을 두지 않는다.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  flyway:
+    enabled: true
+
 logging:
   level:
     root: info
