@@ -27,7 +27,13 @@ export type SavedContent = Partial<
     InvitationContent,
     "groomName" | "brideName" | "world" | "ceremonyAt" | "place" | "meetingPlace" | "directions" | "message"
   >
->;
+> & {
+  /** 업로드 API가 돌려준 주소 (/api/images/{key}) */
+  coverImage?: string | null;
+  photos?: string[] | null;
+  /** 사진 주소 → 보여 줄 중심점(%) */
+  focus?: Record<string, { x: number; y: number; zoom?: number }> | null;
+};
 
 export type SavedInvitation = {
   id: number;
@@ -75,6 +81,24 @@ const json = (method: string, body?: unknown): RequestInit => ({
 export const listWeddings = () => authed<Wedding[]>("/api/weddings");
 export const createWedding = (input: WeddingInput) => authed<Wedding>("/api/weddings", json("POST", input));
 export const deleteWedding = (id: number) => authed<void>(`/api/weddings/${id}`, json("DELETE"));
+
+export type UploadedImage = { key: string; url: string };
+
+/** 사진 한 장을 올린다. multipart 라서 Content-Type 은 브라우저가 정하도록 둔다. */
+export async function uploadImage(weddingId: number, file: File): Promise<ApiResult<UploadedImage>> {
+  const send = () => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<UploadedImage>(`/api/weddings/${weddingId}/images`, { method: "POST", body: form });
+  };
+  let res = await send();
+  if (!res.ok && res.status === 401) {
+    const refreshed = await request<unknown>("/api/auth/refresh", { method: "POST" });
+    if (!refreshed.ok) return res;
+    res = await send();
+  }
+  return res;
+}
 
 export const getInvitation = (weddingId: number) => authed<SavedInvitation>(`/api/weddings/${weddingId}/invitation`);
 export const saveInvitation = (weddingId: number, input: InvitationInput) =>

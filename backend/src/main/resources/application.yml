@@ -1,6 +1,10 @@
 spring:
   application:
     name: eorzea-wedding-backend
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
   profiles:
     default: local
   jpa:
@@ -22,3 +26,6 @@ app:
     access-ttl: 15m
     refresh-ttl: 14d
     cookie-secure: true
+  storage:
+    type: local            # 배포할 때 Cloud Storage 구현을 만들어 gcs 로 바꾼다. (Cloud Run 디스크는 임시)
+    local-dir: ./uploads

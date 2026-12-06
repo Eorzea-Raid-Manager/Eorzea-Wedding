@@ -1,6 +1,8 @@
 package com.eorzeawedding.invitation;
 
 import com.eorzeawedding.common.ApiException;
+import com.eorzeawedding.image.ImageService;
+import com.eorzeawedding.image.InvitationImageRepository;
 import com.eorzeawedding.invitation.InvitationDtos.InvitationRequest;
 import com.eorzeawedding.invitation.InvitationDtos.InvitationResponse;
 import com.eorzeawedding.invitation.InvitationDtos.PublicInvitationResponse;
@@ -9,6 +11,8 @@ import com.eorzeawedding.wedding.Permission;
 import com.eorzeawedding.wedding.WeddingAccess;
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,11 +25,16 @@ public class InvitationService {
 
     private final InvitationRepository invitations;
     private final WeddingAccess access;
+    private final InvitationImageRepository images;
+    private final ImageService imageService;
     private final SecureRandom random = new SecureRandom();
 
-    public InvitationService(InvitationRepository invitations, WeddingAccess access) {
+    public InvitationService(InvitationRepository invitations, WeddingAccess access,
+                             InvitationImageRepository images, ImageService imageService) {
         this.invitations = invitations;
         this.access = access;
+        this.images = images;
+        this.imageService = imageService;
     }
 
     /** 웨딩의 청첩장을 저장한다. 없으면 만들고, 있으면 바꾼다. */
@@ -33,6 +42,7 @@ public class InvitationService {
     public InvitationResponse save(Long userId, Long weddingId, InvitationRequest req) {
         access.require(userId, weddingId, Permission.WRITE);
         validateOptions(req);
+        Set<String> usedImages = validateImages(weddingId, req.content());
 
         Invitation invitation = invitations.findByWeddingId(weddingId)
                 .orElseGet(() -> new Invitation(weddingId, newSlug(req.slug())));
@@ -42,7 +52,9 @@ public class InvitationService {
         invitation.edit(req.templateId(), req.themePreset(), req.fontChoice(), req.decorationOn(),
                 req.title().trim(), blankToNull(req.introduction()),
                 req.content() != null ? req.content() : InvitationContent.empty());
-        return InvitationResponse.of(invitations.save(invitation));
+        Invitation saved = invitations.save(invitation);
+        imageService.retainOnly(weddingId, usedImages);
+        return InvitationResponse.of(saved);
     }
 
     @Transactional(readOnly = true)
@@ -92,6 +104,32 @@ public class InvitationService {
         if (!InvitationOptions.isFontChoice(req.fontChoice())) {
             throw invalid("지원하지 않는 글꼴입니다.");
         }
+    }
+
+    /** 청첩장에 넣은 사진은 이 웨딩에 올린 것만 허용한다. 다른 웨딩의 사진 주소를 끼워 넣을 수 없다. */
+    private Set<String> validateImages(Long weddingId, InvitationContent content) {
+        Set<String> keys = new HashSet<>();
+        if (content == null) {
+            return keys;
+        }
+        if (content.coverImage() != null) {
+            keys.add(content.coverImage().substring(ImageService.URL_PREFIX.length()));
+        }
+        if (content.photos() != null) {
+            content.photos().forEach(url -> keys.add(url.substring(ImageService.URL_PREFIX.length())));
+        }
+        if (content.focus() != null) {
+            // 사진 위치는 청첩장에 실제로 쓰는 사진에 대해서만 받는다.
+            for (String url : content.focus().keySet()) {
+                if (!keys.contains(url.substring(ImageService.URL_PREFIX.length()))) {
+                    throw invalid("사용하지 않는 사진의 위치 정보가 들어 있습니다.");
+                }
+            }
+        }
+        if (!keys.isEmpty() && images.countByWeddingIdAndObjectKeyIn(weddingId, keys) != keys.size()) {
+            throw invalid("이 청첩장에 올리지 않은 사진이 들어 있습니다.");
+        }
+        return keys;
     }
 
     /** 이미 공유한 링크가 끊기지 않도록, 공개 중에는 주소를 바꾸지 못하게 한다. */

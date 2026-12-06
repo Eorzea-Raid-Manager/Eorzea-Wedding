@@ -80,6 +80,50 @@ function dateParts(iso: string) {
 }
 
 /** 렌더러는 하나. 템플릿 설정과 사용자 선택값을 합쳐 화면을 만든다. */
+/** 사진마다 사용자가 고른 중심점. 없으면 가운데. */
+function objectPos(content: InvitationContent, src: string): string {
+  const f = content.focus?.[src];
+  return f ? `${f.x}% ${f.y}%` : "50% 50%";
+}
+
+/** 확대는 고른 중심점을 기준으로 한다. 1배보다 작아지지는 않는다. */
+function zoomStyle(content: InvitationContent, src: string): CSSProperties {
+  const f = content.focus?.[src];
+  const z = Math.min(3, Math.max(1, (f?.zoom ?? 100) / 100));
+  return z === 1 ? {} : { transform: `scale(${z})`, transformOrigin: objectPos(content, src) };
+}
+
+/** 틀(비율)을 고정하고, 사진은 그 안에서 중심점과 확대에 따라 보인다. */
+function FramedImage({
+  content,
+  src,
+  ratio,
+  style,
+}: {
+  content: InvitationContent;
+  src: string;
+  ratio: string;
+  style?: CSSProperties;
+}) {
+  return (
+    <div style={{ width: "100%", aspectRatio: ratio, overflow: "hidden", ...style }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt=""
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          objectPosition: objectPos(content, src),
+          display: "block",
+          ...zoomStyle(content, src),
+        }}
+      />
+    </div>
+  );
+}
+
 export default function InvitationRenderer({
   template,
   content,
@@ -465,13 +509,25 @@ function CoverInner({
       <div
         style={{
           position: "relative",
+          isolation: "isolate",
+          overflow: "hidden",
           minHeight: fullH,
-          background: content.coverImage
-            ? `url("${content.coverImage}") center / cover`
-            : "#3A3C41",
+          background: "#3A3C41",
           color: "#FAF9F6",
         }}
       >
+        {content.coverImage && (
+          <div
+            aria-hidden
+            style={{
+              position: "absolute",
+              inset: 0,
+              zIndex: -1,
+              background: `url("${content.coverImage}") ${objectPos(content, content.coverImage)} / cover`,
+              ...zoomStyle(content, content.coverImage),
+            }}
+          />
+        )}
         <div
           aria-hidden
           style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, rgba(24,25,28,0.10) 0%, rgba(24,25,28,0.10) 35%, rgba(24,25,28,0.72) 100%)" }}
@@ -560,16 +616,11 @@ function CoverInner({
 
   /* 사진: 가운데 정렬은 사진을 먼저, 왼쪽 정렬은 이름을 먼저 */
   const photo = content.coverImage ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <FramedImage
+      content={content}
       src={content.coverImage}
-      alt=""
-      style={{
-        width: "100%",
-        aspectRatio: align === "center" ? "4 / 5" : "1 / 1",
-        objectFit: "cover",
-        display: "block",
-      }}
+      ratio={align === "center" ? "4 / 5" : "1 / 1"}
+      style={{ display: "block" }}
     />
   ) : (
     <Placeholder ratio={align === "center" ? "4 / 5" : "1 / 1"} label="대표 사진" />
@@ -740,19 +791,12 @@ function Gallery({
     const src = content.photos[i];
     const ratio = layout === "stack" ? "4 / 5" : "3 / 4";
     return src ? (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
+      <FramedImage
         key={i}
+        content={content}
         src={src}
-        alt=""
-        style={{
-          width: "100%",
-          aspectRatio: ratio,
-          objectFit: "cover",
-          ...(layout === "strip"
-            ? { flex: "0 0 72%", scrollSnapAlign: "start" }
-            : {}),
-        }}
+        ratio={ratio}
+        style={layout === "strip" ? { flex: "0 0 72%", scrollSnapAlign: "start", width: "auto" } : undefined}
       />
     ) : (
       <Placeholder

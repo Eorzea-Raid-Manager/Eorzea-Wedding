@@ -86,4 +86,13 @@ export interface InvitationContent {
   message: string;
   coverImage?: string;
   photos: string[];
+  /** 사진마다 틀 안에서 보여 줄 중심점(%)과 확대 비율. 사진 주소를 키로 쓴다. 없으면 가운데. */
+  focus?: Record<string, FocusPoint>;
+}
+
+export interface FocusPoint {
+  x: number;
+  y: number;
+  /** 확대 비율(%). 100~300, 없으면 100 */
+  zoom?: number;
 }

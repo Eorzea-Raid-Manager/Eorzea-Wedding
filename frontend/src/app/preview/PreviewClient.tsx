@@ -38,6 +38,12 @@ function initialFields(saved: SavedInvitation | null): EditableFields {
   };
 }
 
+/** 지금 쓰는 사진의 중심점만 보낸다. (빠진 사진의 값은 버린다) */
+function usedFocus(u: Uploads): Record<string, { x: number; y: number; zoom?: number }> {
+  const used = new Set([...(u.cover ? [u.cover] : []), ...u.photos]);
+  return Object.fromEntries(Object.entries(u.focus).filter(([k]) => used.has(k)));
+}
+
 function savedPreset(saved: SavedInvitation | null, fallback: ThemePresetId): ThemePresetId {
   return saved && saved.themePreset in THEME_PRESETS ? (saved.themePreset as ThemePresetId) : fallback;
 }
@@ -68,7 +74,11 @@ export default function PreviewClient({
   const [invitation, setInvitation] = useState<SavedInvitation | null>(saved);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
-  const [uploads, setUploads] = useState<Uploads>({ cover: null, photos: [] });
+  const [uploads, setUploads] = useState<Uploads>({
+    cover: saved?.content?.coverImage ?? null,
+    photos: saved?.content?.photos ?? [],
+    focus: saved?.content?.focus ?? {},
+  });
 
   // 화면을 떠날 때 임시 주소를 정리한다.
   const latest = useRef(uploads);
@@ -90,6 +100,7 @@ export default function PreviewClient({
       ...fields,
       coverImage: uploads.cover ?? art.coverImage,
       photos: uploads.photos.length ? uploads.photos : art.photos,
+      focus: uploads.focus,
     };
   }, [template.id, preset, fields, uploads]);
 
@@ -113,6 +124,9 @@ export default function PreviewClient({
         meetingPlace: fields.meetingPlace,
         directions: fields.directions,
         ...(saved?.content?.message ? { message: saved.content.message } : {}),
+        coverImage: uploads.cover ?? undefined,
+        photos: uploads.photos,
+        focus: usedFocus(uploads),
       },
     });
     setSaving(false);
@@ -203,6 +217,7 @@ export default function PreviewClient({
                 onField={(k, v) => setFields((f) => ({ ...f, [k]: v }))}
                 uploads={uploads}
                 onUploads={setUploads}
+                weddingId={weddingId}
               />
             )}
             {tab === "design" && (

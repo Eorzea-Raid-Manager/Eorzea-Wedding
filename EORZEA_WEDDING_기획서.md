@@ -168,7 +168,7 @@
 주소는 `/preview`, 템플릿별 진입은 `/preview/[템플릿 ID]`이다. 로그인 없이 써 볼 수 있는 체험 화면이고, 저장은 프로젝트 기능이 생긴 뒤에 붙인다.
 
 - **내용 탭:** 신랑·신부 이름, 날짜와 시간, 장소, 초대 문구, 소개, 찾아오는 방법 입력
-- **사진:** 대표 사진과 갤러리 올려보기. 브라우저에서 즉시 미리 보며, 형식(JPG/PNG)·크기(10MB)·개수(20장)를 올리기 전에 검사한다. 서버 저장은 하지 않는다.
+- **사진:** 대표 사진과 갤러리 올려보기. 브라우저에서 즉시 미리 보며, 형식(JPG/PNG/WebP)·크기(10MB)·개수(20장)를 올리기 전에 검사한다. 청첩장을 편집 중이면 서버에 올려 저장하고, 서버도 파일 내용으로 형식을 다시 검증한다. 저장할 때 청첩장에 쓰지 않는 사진은 지운다.
 - **디자인 탭:** 템플릿 선택, 색 프리셋 6종, 글꼴 3종, 장식 켜기/끄기
 - **기기 전환:** 모바일(390), 태블릿(768), 데스크톱(1200) 폭으로 미리보기
 - **공유 탭:** 링크 복사와 QR 코드 생성 (현재 링크는 미리보기 주소이며, 저장 기능 이후 발행 주소로 바뀐다)
@@ -283,7 +283,7 @@
 
 - **인증:** `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/refresh`, `GET /api/users/me`
 - **프로젝트와 멤버:** `GET/POST /api/weddings`(사용자당 5개), `GET/PATCH/DELETE /api/weddings/{id}`, `POST /api/weddings/{id}/complete`, `POST /api/weddings/{id}/reopen`, `GET /api/weddings/{id}/members`, `POST /api/weddings/{id}/invitations`, `PATCH /api/weddings/{id}/members/{memberId}`
-- **템플릿과 청첩장:** `GET /api/templates`, `GET /api/templates/{id}`, `PUT/GET /api/weddings/{id}/invitation`(저장은 upsert), `POST /api/weddings/{id}/invitation/publish`, `POST /api/weddings/{id}/invitation/unpublish`, `GET /api/invitations/{slug}`(공개, 로그인 불필요), `POST /api/invitations/{slug}/responses`
+- **템플릿과 청첩장:** `GET /api/templates`, `GET /api/templates/{id}`, `PUT/GET /api/weddings/{id}/invitation`(저장은 upsert), `POST /api/weddings/{id}/invitation/publish`, `POST /api/weddings/{id}/invitation/unpublish`, `GET /api/invitations/{slug}`(공개, 로그인 불필요), `POST /api/weddings/{id}/images`(사진 업로드), `DELETE /api/weddings/{id}/images/{key}`, `GET /api/images/{key}`(공개, 무작위 키), `POST /api/invitations/{slug}/responses`
 - **하객과 좌석:** `GET/POST /api/weddings/{id}/guests`, `PATCH/DELETE /api/guests/{id}`, `GET /api/weddings/{id}/seating`, `PATCH /api/guests/{id}/seat`
 - **일정, 사진, 방명록:** `GET/POST /api/weddings/{id}/schedules`, `PATCH /api/schedules/{id}`, `GET/POST /api/weddings/{id}/checklists`, `PATCH /api/checklists/{id}`, `GET/POST /api/weddings/{id}/albums`, `PATCH /api/albums/{id}`, `POST /api/albums/{id}/photos`, `GET /api/albums/{id}/download`, `DELETE /api/photos/{id}`, `GET/POST /api/weddings/{id}/guestbook`, `DELETE /api/guestbook/{id}`
 - **신고 (최소):** `POST /api/reports`, `GET /api/admin/reports`, `PATCH /api/admin/reports/{id}`

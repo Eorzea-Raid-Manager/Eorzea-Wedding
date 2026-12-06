@@ -16,3 +16,5 @@ app:
   auth:
     jwt-secret: test-only-secret-for-unit-tests-0123456789
     cookie-secure: false
+  storage:
+    local-dir: build/test-uploads

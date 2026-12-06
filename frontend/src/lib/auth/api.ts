@@ -7,7 +7,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<ApiR
     const res = await fetch(path, {
       ...init,
       credentials: "same-origin",
-      headers: init?.body ? { "Content-Type": "application/json" } : undefined,
+      headers: init?.body && typeof init.body === "string" ? { "Content-Type": "application/json" } : undefined,
     });
     if (res.ok) {
       const data = res.status === 204 ? (undefined as T) : ((await res.json()) as T);

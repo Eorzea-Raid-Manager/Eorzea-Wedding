@@ -39,7 +39,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/api/auth/**", "/api/invitation/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/invitations/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/invitations/**", "/api/images/**").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .bearerTokenResolver(cookieTokenResolver())
@@ -73,7 +73,7 @@ public class SecurityConfig {
         if (path.startsWith("/api/auth/") || path.startsWith("/api/invitation/") || path.equals("/actuator/health")) {
             return true;
         }
-        return HttpMethod.GET.matches(request.getMethod()) && path.startsWith("/api/invitations/");
+        return HttpMethod.GET.matches(request.getMethod()) && (path.startsWith("/api/invitations/") || path.startsWith("/api/images/"));
     }
 
     @Bean

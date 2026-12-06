@@ -36,9 +36,13 @@ export default function PublicInvitationView() {
     const font = (["serif_a", "serif_b", "serif_c"].includes(d.fontChoice) ? d.fontChoice : template.defaultFont) as FontChoiceId;
     const art = sampleContentFor(template.id, THEME_PRESETS[preset].tokens);
     const c = d.content ?? {};
-    // 사진 저장은 아직 없으므로 템플릿의 기본 그림을 쓴다.
+    // 올린 사진이 없으면 템플릿의 기본 그림을 쓴다.
+    const photos = c.photos?.length ? c.photos : art.photos;
     const content = {
       ...art,
+      coverImage: c.coverImage ?? art.coverImage,
+      photos,
+      focus: c.focus ?? {},
       title: d.title,
       introduction: d.introduction ?? "",
       groomName: c.groomName ?? "",

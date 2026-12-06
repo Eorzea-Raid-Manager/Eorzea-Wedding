@@ -36,3 +36,11 @@ Java 21, Spring Boot 3.5, Gradle.
 - `GET /api/invitations/{slug}` 하객용 공개 조회. 로그인이 필요 없고, 비공개 청첩장은 404다.
 - 멤버가 아닌 사람에게는 웨딩이 없는 것처럼 404를 돌려준다. 권한이 모자라면 403이다.
 - 템플릿, 색 프리셋, 글꼴은 서버의 허용 목록으로 다시 검증한다. 공개 중에는 주소(slug)를 바꿀 수 없다.
+
+## 사진 업로드
+
+- `POST /api/weddings/{id}/images` (multipart, 필드 이름 `file`) 업로드. 응답의 `url`(`/api/images/{key}`)을 청첩장 `content.coverImage`, `content.photos`에 넣어 저장한다.
+- `DELETE /api/weddings/{id}/images/{key}` 삭제, `GET /api/images/{key}` 공개 조회(하객용, 키는 무작위라 주소를 알아야 볼 수 있다).
+- JPG, PNG, WebP만 받고 파일 내용으로 형식을 판단한다. 장당 10MB, 웨딩마다 40장까지이며 청첩장에는 20장까지 넣을 수 있다.
+- 청첩장을 저장할 때 쓰지 않는 사진은 지운다. 다른 웨딩에 올린 사진 주소는 넣을 수 없다.
+- 파일은 `app.storage.local-dir`(기본 `./uploads`)에 저장한다. **Cloud Run 디스크는 임시이므로 배포 전에 Cloud Storage 구현(`ImageStorage`)으로 바꿔야 한다.**
