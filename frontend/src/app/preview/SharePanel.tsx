@@ -2,17 +2,48 @@
 
 import QRCode from "qrcode";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { publishInvitation, unpublishInvitation, type SavedInvitation } from "@/lib/wedding/api";
 import { INK, LINE, MUTED, labelStyle, linkButton, solidButton } from "./ui";
 
 const noopSubscribe = () => () => {};
 
-export default function SharePanel({ templateId }: { templateId: string }) {
+export default function SharePanel({
+  templateId,
+  weddingId,
+  invitation = null,
+  onInvitation,
+}: {
+  templateId: string;
+  weddingId?: number;
+  invitation?: SavedInvitation | null;
+  onInvitation?: (next: SavedInvitation) => void;
+}) {
   const origin = useSyncExternalStore(
     noopSubscribe,
     () => window.location.origin,
     () => "",
   );
-  const link = origin ? `${origin}/preview/${templateId}` : "";
+  const editing = weddingId !== undefined;
+  const published = invitation !== null && invitation.visibility !== "private";
+  const link = !origin
+    ? ""
+    : !editing
+      ? `${origin}/preview/${templateId}`
+      : published
+        ? `${origin}/i/${invitation.slug}`
+        : "";
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function togglePublish() {
+    if (weddingId === undefined || !invitation || busy) return;
+    setBusy(true);
+    setError("");
+    const res = await (published ? unpublishInvitation(weddingId) : publishInvitation(weddingId));
+    setBusy(false);
+    if (res.ok) onInvitation?.(res.data);
+    else setError(res.messages[0] ?? "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+  }
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState<"done" | "fail" | null>(null);
 
@@ -39,6 +70,33 @@ export default function SharePanel({ templateId }: { templateId: string }) {
 
   return (
     <div>
+      {editing && (
+        <div style={{ margin: "0 0 28px" }}>
+          <span style={labelStyle}>공개 상태</span>
+          {invitation === null ? (
+            <p style={{ fontSize: 13, color: MUTED, lineHeight: 1.7, margin: 0 }}>
+              먼저 위쪽의 저장 버튼으로 청첩장을 저장해 주세요. 저장하면 공개할 수 있습니다.
+            </p>
+          ) : (
+            <>
+              <p style={{ fontSize: 14, margin: "0 0 10px" }}>
+                {published ? "링크를 아는 사람은 누구나 볼 수 있습니다." : "나만 볼 수 있습니다. (비공개)"}
+              </p>
+              <button type="button" style={solidButton} onClick={togglePublish} disabled={busy}>
+                {busy ? "처리 중…" : published ? "공개 중지" : "공개하기"}
+              </button>
+              <p style={{ fontSize: 12, color: MUTED, lineHeight: 1.7, margin: "10px 0 0" }}>
+                공개한 뒤에 내용을 고치면, 저장한 즉시 하객이 보는 화면에도 반영됩니다.
+              </p>
+              {error && (
+                <p role="alert" style={{ fontSize: 13, color: "#A33B2F", margin: "8px 0 0" }}>
+                  {error}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      )}
       <label style={labelStyle} htmlFor="share-link">
         청첩장 주소
       </label>
@@ -65,12 +123,15 @@ export default function SharePanel({ templateId }: { templateId: string }) {
         </button>
       </div>
       <p style={{ fontSize: 12, color: MUTED, lineHeight: 1.7, margin: "0 0 28px" }}>
-        서버가 연결되기 전에는 이 미리보기 화면의 주소로 연결됩니다. 서버가 생기면
-        청첩장마다 고유한 주소가 만들어집니다.
+        {editing
+          ? published
+            ? "하객에게 이 주소를 보내 주세요."
+            : "공개하면 하객에게 보낼 수 있는 주소가 만들어집니다."
+          : "샘플 미리보기 주소입니다. 로그인해서 만들면 청첩장마다 고유한 주소가 생깁니다."}
       </p>
 
       <span style={labelStyle}>QR 코드</span>
-      {qr ? (
+      {qr && link ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={qr}
@@ -82,7 +143,7 @@ export default function SharePanel({ templateId }: { templateId: string }) {
       ) : (
         <div style={{ width: 200, height: 200, border: `1px dashed ${LINE}`, marginBottom: 12 }} />
       )}
-      {qr && (
+      {qr && link && (
         <a href={qr} download={`eorzea-wedding-${templateId}-qr.png`} style={linkButton}>
           QR 이미지 저장
         </a>

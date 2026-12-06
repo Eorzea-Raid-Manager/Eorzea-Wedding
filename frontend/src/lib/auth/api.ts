@@ -1,8 +1,8 @@
 export type AuthUser = { id: number; email: string; nickname: string };
 
-export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; messages: string[] };
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; messages: string[]; code?: string };
 
-async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
+export async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
   try {
     const res = await fetch(path, {
       ...init,
@@ -14,13 +14,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T
       return { ok: true, data };
     }
     let messages: string[] = [];
+    let code: string | undefined;
     try {
-      const body = (await res.json()) as { messages?: string[] };
+      const body = (await res.json()) as { messages?: string[]; error?: string };
       messages = body.messages ?? [];
+      code = body.error;
     } catch {
       // 본문이 없는 응답(예: 401)
     }
-    return { ok: false, status: res.status, messages };
+    return { ok: false, status: res.status, messages, code };
   } catch {
     return { ok: false, status: 0, messages: ["서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요."] };
   }

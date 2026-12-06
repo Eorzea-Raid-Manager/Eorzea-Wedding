@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import InvitationRenderer from "@/components/invitation/InvitationRenderer";
 import { THEME_PRESETS } from "@/lib/invitation/presets";
+import { useAuth } from "@/lib/auth/AuthProvider";
+import { saveInvitation, type SavedInvitation } from "@/lib/wedding/api";
 import { SAMPLE_CONTENT, sampleContentFor } from "@/lib/invitation/sample";
 import { TEMPLATES, getTemplate } from "@/lib/invitation/templates";
 import type { FontChoiceId, ThemePresetId } from "@/lib/invitation/types";
@@ -11,7 +13,7 @@ import ContentPanel, { type EditableFields, type Uploads } from "./ContentPanel"
 import DesignPanel from "./DesignPanel";
 import DeviceStage, { type DeviceId } from "./DeviceStage";
 import SharePanel from "./SharePanel";
-import { INK, MUTED } from "./ui";
+import { INK, MUTED, solidButton } from "./ui";
 
 type Tab = "content" | "design" | "share";
 const TABS: [Tab, string][] = [
@@ -20,36 +22,52 @@ const TABS: [Tab, string][] = [
   ["share", "공유"],
 ];
 
-function initialFields(): EditableFields {
+function initialFields(saved: SavedInvitation | null): EditableFields {
   const c = SAMPLE_CONTENT;
+  const s = saved?.content ?? {};
   return {
-    title: c.title,
-    groomName: c.groomName,
-    brideName: c.brideName,
-    world: c.world,
-    ceremonyAt: c.ceremonyAt,
-    place: c.place,
-    meetingPlace: c.meetingPlace,
-    directions: c.directions,
-    introduction: c.introduction,
+    title: saved?.title ?? c.title,
+    groomName: s.groomName ?? c.groomName,
+    brideName: s.brideName ?? c.brideName,
+    world: s.world ?? c.world,
+    ceremonyAt: s.ceremonyAt ?? c.ceremonyAt,
+    place: s.place ?? c.place,
+    meetingPlace: s.meetingPlace ?? c.meetingPlace,
+    directions: s.directions ?? c.directions,
+    introduction: saved?.introduction ?? c.introduction,
   };
+}
+
+function savedPreset(saved: SavedInvitation | null, fallback: ThemePresetId): ThemePresetId {
+  return saved && saved.themePreset in THEME_PRESETS ? (saved.themePreset as ThemePresetId) : fallback;
 }
 
 export default function PreviewClient({
   initialTemplateId,
+  weddingId,
+  saved = null,
 }: {
   initialTemplateId: string;
+  /** 있으면 내 웨딩을 편집하는 화면이고, 없으면 로그인 없이 보는 샘플 미리보기다. */
+  weddingId?: number;
+  saved?: SavedInvitation | null;
 }) {
+  const { user } = useAuth();
   const [tab, setTab] = useState<Tab>("content");
   const [device, setDevice] = useState<DeviceId>("mobile");
 
   const [templateId, setTemplateId] = useState(initialTemplateId);
   const template = getTemplate(templateId);
-  const [preset, setPreset] = useState<ThemePresetId>(template.defaultPreset);
-  const [font, setFont] = useState<FontChoiceId>(template.defaultFont);
-  const [decorationOn, setDecorationOn] = useState(true);
+  const [preset, setPreset] = useState<ThemePresetId>(savedPreset(saved, template.defaultPreset));
+  const [font, setFont] = useState<FontChoiceId>(
+    saved && ["serif_a", "serif_b", "serif_c"].includes(saved.fontChoice) ? (saved.fontChoice as FontChoiceId) : template.defaultFont,
+  );
+  const [decorationOn, setDecorationOn] = useState(saved?.decorationOn ?? true);
 
-  const [fields, setFields] = useState<EditableFields>(initialFields);
+  const [fields, setFields] = useState<EditableFields>(() => initialFields(saved));
+  const [invitation, setInvitation] = useState<SavedInvitation | null>(saved);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
   const [uploads, setUploads] = useState<Uploads>({ cover: null, photos: [] });
 
   // 화면을 떠날 때 임시 주소를 정리한다.
@@ -75,6 +93,40 @@ export default function PreviewClient({
     };
   }, [template.id, preset, fields, uploads]);
 
+  async function save() {
+    if (weddingId === undefined || saving) return;
+    setSaving(true);
+    setNotice(null);
+    const res = await saveInvitation(weddingId, {
+      templateId,
+      themePreset: preset,
+      fontChoice: font,
+      decorationOn,
+      title: fields.title,
+      introduction: fields.introduction,
+      content: {
+        groomName: fields.groomName,
+        brideName: fields.brideName,
+        world: fields.world,
+        ceremonyAt: fields.ceremonyAt,
+        place: fields.place,
+        meetingPlace: fields.meetingPlace,
+        directions: fields.directions,
+        ...(saved?.content?.message ? { message: saved.content.message } : {}),
+      },
+    });
+    setSaving(false);
+    if (res.ok) {
+      setInvitation(res.data);
+      setNotice({ text: "저장했습니다.", error: false });
+    } else {
+      setNotice({
+        text: res.status === 401 ? "로그인이 만료됐습니다. 다시 로그인해 주세요." : res.messages[0] ?? "저장하지 못했습니다.",
+        error: true,
+      });
+    }
+  }
+
   function pickTemplate(id: string) {
     const next = getTemplate(id);
     setTemplateId(next.id);
@@ -86,11 +138,34 @@ export default function PreviewClient({
     <div style={{ background: "#F1EFEA", minHeight: "100vh" }}>
       <div className="mx-auto max-w-[1360px] px-5 py-6">
         <div style={{ display: "flex", alignItems: "baseline", gap: 16, marginBottom: 20 }}>
-          <Link href="/samples" style={{ fontSize: 13, color: MUTED, textDecoration: "underline" }}>
-            샘플 목록
+          <Link
+            href={weddingId === undefined ? "/samples" : "/my"}
+            style={{ fontSize: 13, color: MUTED, textDecoration: "underline" }}
+          >
+            {weddingId === undefined ? "샘플 목록" : "내 청첩장"}
           </Link>
-          <h1 style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>청첩장 미리보기</h1>
+          <h1 style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>
+            {weddingId === undefined ? "청첩장 미리보기" : "청첩장 편집"}
+          </h1>
           <span style={{ fontSize: 13, color: MUTED }}>{TEMPLATES.length}개 샘플 중 {template.name}</span>
+          <span style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 12 }}>
+            {notice && (
+              <span role={notice.error ? "alert" : "status"} style={{ fontSize: 13, color: notice.error ? "#A33B2F" : MUTED }}>
+                {notice.text}
+              </span>
+            )}
+            {weddingId === undefined ? (
+              user !== undefined && (
+                <Link href={`/my?template=${templateId}`} style={{ ...solidButton, textDecoration: "none" }}>
+                  이 샘플로 제작하기
+                </Link>
+              )
+            ) : (
+              <button type="button" onClick={save} disabled={saving} style={{ ...solidButton, opacity: saving ? 0.5 : 1 }}>
+                {saving ? "저장 중…" : "저장"}
+              </button>
+            )}
+          </span>
         </div>
 
         <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[340px_minmax(0,1fr)]">
@@ -142,7 +217,14 @@ export default function PreviewClient({
                 onDecoration={setDecorationOn}
               />
             )}
-            {tab === "share" && <SharePanel templateId={templateId} />}
+            {tab === "share" && (
+              <SharePanel
+                templateId={templateId}
+                weddingId={weddingId}
+                invitation={invitation}
+                onInvitation={setInvitation}
+              />
+            )}
           </aside>
 
           <main style={{ minWidth: 0 }}>
