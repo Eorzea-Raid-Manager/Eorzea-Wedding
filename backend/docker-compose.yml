@@ -1,0 +1,16 @@
+# 로컬 개발용 PostgreSQL. 운영 DB는 Cloud SQL을 쓴다.
+services:
+  db:
+    image: postgres:16
+    container_name: eorzea-wedding-db
+    environment:
+      POSTGRES_DB: eorzea_wedding
+      POSTGRES_USER: eorzea
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-eorzea_local_only}
+    ports:
+      - "5432:5432"
+    volumes:
+      - eorzea-wedding-db:/var/lib/postgresql/data
+
+volumes:
+  eorzea-wedding-db:

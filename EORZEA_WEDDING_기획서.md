@@ -239,10 +239,9 @@
 | 테이블 | 주요 컬럼 |
 |---|---|
 | users | id, email, password_hash, nickname, created_at |
-| weddings | id, owner_id, title, groom_character, bride_character, world, ceremony_date, ceremony_location, status, visibility |
-| wedding_members | id, wedding_id, user_id, role, permission |
-| templates | id, creator_id, title, layout (JSON), theme (JSON), visibility |
-| invitations | id, wedding_id, slug, template_id, theme_preset, font_choice, decoration_on, title, introduction, visibility, published_at |
+| weddings | id, owner_id, title, groom_character, bride_character, world, ceremony_date, ceremony_location, status(planning/completed), completed_at, visibility |
+| wedding_members | id, wedding_id, user_id, role(owner/partner/helper), permission(read/write/manage) |
+| invitations | id, wedding_id(웨딩당 1개), slug, template_id, theme_preset, font_choice, decoration_on, title, introduction, content(JSON), visibility, published_at |
 | guests | id, wedding_id, character_name, world, invitation_status, attendance_status, seat_table_id, notes |
 | invitation_responses | id, invitation_id, guest_name, character_name, attendance_status, companion_count, message |
 | seating_tables | id, wedding_id, table_name, capacity |
@@ -265,13 +264,17 @@
 
 | 테이블 | 주요 컬럼 |
 |---|---|
+| templates | id, creator_id, title, layout (JSON), theme (JSON), visibility (사용자 템플릿 공유용) |
 | articles | id, author_id, category, title, content, status, created_at |
 | posts | id, author_id, board_id, title, content, status, created_at |
 | comments | id, post_id, author_id, content, created_at |
 | post_likes | id, post_id, user_id |
 | bookmarks | id, post_id, user_id |
 
-인덱스, 외래키, 소프트 삭제 정책은 상세 설계 단계에서 확정한다.
+- 1차 기본 테이블(users, weddings, wedding_members, invitations, invitation_responses)은 Flyway `V1__init_core.sql`에 반영했다.
+- 템플릿은 코드의 설정 데이터라 1차에는 `templates` 테이블을 두지 않는다. 사용자 템플릿 공유(3차)에서 추가한다.
+- `invitations.content`에는 텍스트 입력값(이름, 날짜, 장소, 초대 문구 등)을 JSON으로 저장한다.
+- 소프트 삭제 정책은 상세 설계 단계에서 확정한다.
 
 ## 8. API
 
