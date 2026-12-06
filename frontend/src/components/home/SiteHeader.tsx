@@ -31,6 +31,11 @@ export default function SiteHeader() {
             </Link>
           )}
           {user && (
+            <Link href="/my" className="text-[14px] text-[#292B2F] hover:text-[#8A6E43]">
+              내 청첩장
+            </Link>
+          )}
+          {user && (
             <span className="flex items-center gap-3 text-[14px] text-[#292B2F]">
               {user.nickname}
               <button
@@ -80,6 +85,15 @@ export default function SiteHeader() {
               className="block border-b border-[#E9E5DD] py-4 text-[16px] text-[#292B2F]"
             >
               로그인
+            </Link>
+          )}
+          {user && (
+            <Link
+              href="/my"
+              onClick={() => setOpen(false)}
+              className="block border-b border-[#E9E5DD] py-4 text-[16px] text-[#292B2F]"
+            >
+              내 청첩장
             </Link>
           )}
           {user && (
