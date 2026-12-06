@@ -1,0 +1,36 @@
+package com.eorzeawedding.invitation;
+
+import java.util.List;
+
+/**
+ * 청첩장에서 사용자가 고를 수 있는 값의 허용 목록.
+ * 프론트엔드의 templates.ts / presets.ts 와 같은 값을 유지해야 한다.
+ * 서버는 이 목록에 없는 값을 저장하지 않는다. (기획서 4.5)
+ */
+public final class InvitationOptions {
+
+    public static final List<String> TEMPLATE_IDS = List.of(
+            "classic", "minimal", "letter", "photo", "spring",
+            "typo-note", "typo-gold", "night", "midnight-typo", "forest");
+
+    public static final List<String> THEME_PRESETS = List.of(
+            "champagne", "mono", "rose", "beige", "charcoal", "sage");
+
+    public static final List<String> FONT_CHOICES = List.of(
+            "serif_a", "serif_b", "serif_c");
+
+    private InvitationOptions() {
+    }
+
+    public static boolean isTemplate(String id) {
+        return id != null && TEMPLATE_IDS.contains(id);
+    }
+
+    public static boolean isThemePreset(String id) {
+        return id != null && THEME_PRESETS.contains(id);
+    }
+
+    public static boolean isFontChoice(String id) {
+        return id != null && FONT_CHOICES.contains(id);
+    }
+}

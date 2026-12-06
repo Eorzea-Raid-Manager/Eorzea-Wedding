@@ -1,0 +1,4 @@
+# 운영 설정. 비밀 값(DB 비밀번호 등)은 환경 변수나 Secret Manager로 주입한다.
+logging:
+  level:
+    root: info
