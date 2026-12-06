@@ -1,0 +1,32 @@
+### IntelliJ HTTP 클라이언트용 요청 모음. 각 요청 왼쪽의 ▶ 버튼으로 실행한다.
+### 위에서부터 순서대로 실행하면 쿠키가 자동으로 이어진다. (로컬 서버: localhost:8080)
+
+### 1. 가입
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{"email": "test@example.com", "password": "password-1234", "nickname": "서늬"}
+
+### 2. 로그인 (응답에 access_token, refresh_token 쿠키가 내려온다)
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"email": "test@example.com", "password": "password-1234"}
+
+### 3. 내 정보 (로그인 쿠키가 있으면 200, 없으면 401)
+GET http://localhost:8080/api/users/me
+
+### 4. 토큰 갱신 (응답에 새 쿠키가 내려온다. 같은 요청을 한 번 더 보내도 쿠키가 새것으로 바뀌어 성공한다)
+POST http://localhost:8080/api/auth/refresh
+
+### 5. 로그아웃 (쿠키가 지워지고 갱신 토큰이 폐기된다)
+POST http://localhost:8080/api/auth/logout
+
+### 6. 로그아웃 후 내 정보 (401이어야 한다)
+GET http://localhost:8080/api/users/me
+
+### 7. 잘못된 비밀번호 (401)
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"email": "test@example.com", "password": "wrong-password"}
