@@ -7,6 +7,7 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -21,6 +22,7 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenResolv
 import org.springframework.security.web.SecurityFilterChain;
 
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 
 @Configuration
 @EnableConfigurationProperties(AuthProperties.class)
@@ -37,6 +39,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/api/auth/**", "/api/invitation/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/invitations/**").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .bearerTokenResolver(cookieTokenResolver())
@@ -47,8 +50,9 @@ public class SecurityConfig {
     /** Authorization 헤더가 아니라 HttpOnly 쿠키에서 액세스 토큰을 읽는다. */
     private BearerTokenResolver cookieTokenResolver() {
         return request -> {
-            // 인증 API는 만료된 쿠키가 있어도 통과해야 한다. (갱신, 재로그인)
-            if (request.getRequestURI().startsWith("/api/auth/")) {
+            // 로그인이 필요 없는 주소는 만료되거나 잘못된 쿠키가 있어도 막지 않는다.
+            // (인증 API, 템플릿 옵션, 하객이 보는 공개 청첩장)
+            if (isPublicPath(request)) {
                 return null;
             }
             Cookie[] cookies = request.getCookies();
@@ -62,6 +66,14 @@ public class SecurityConfig {
             }
             return null;
         };
+    }
+
+    private static boolean isPublicPath(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        if (path.startsWith("/api/auth/") || path.startsWith("/api/invitation/") || path.equals("/actuator/health")) {
+            return true;
+        }
+        return HttpMethod.GET.matches(request.getMethod()) && path.startsWith("/api/invitations/");
     }
 
     @Bean

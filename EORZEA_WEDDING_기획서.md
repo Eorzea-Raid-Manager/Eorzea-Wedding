@@ -282,8 +282,8 @@
 ### 8.1 1차
 
 - **인증:** `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/refresh`, `GET /api/users/me`
-- **프로젝트와 멤버:** `GET/POST /api/weddings`, `GET/PATCH/DELETE /api/weddings/{id}`, `GET /api/weddings/{id}/members`, `POST /api/weddings/{id}/invitations`, `PATCH /api/weddings/{id}/members/{memberId}`
-- **템플릿과 청첩장:** `GET /api/templates`, `GET /api/templates/{id}`, `POST /api/weddings/{id}/invitation`, `GET /api/invitations/{slug}`, `PATCH /api/invitations/{id}`, `POST /api/invitations/{slug}/responses`
+- **프로젝트와 멤버:** `GET/POST /api/weddings`(사용자당 5개), `GET/PATCH/DELETE /api/weddings/{id}`, `POST /api/weddings/{id}/complete`, `POST /api/weddings/{id}/reopen`, `GET /api/weddings/{id}/members`, `POST /api/weddings/{id}/invitations`, `PATCH /api/weddings/{id}/members/{memberId}`
+- **템플릿과 청첩장:** `GET /api/templates`, `GET /api/templates/{id}`, `PUT/GET /api/weddings/{id}/invitation`(저장은 upsert), `POST /api/weddings/{id}/invitation/publish`, `POST /api/weddings/{id}/invitation/unpublish`, `GET /api/invitations/{slug}`(공개, 로그인 불필요), `POST /api/invitations/{slug}/responses`
 - **하객과 좌석:** `GET/POST /api/weddings/{id}/guests`, `PATCH/DELETE /api/guests/{id}`, `GET /api/weddings/{id}/seating`, `PATCH /api/guests/{id}/seat`
 - **일정, 사진, 방명록:** `GET/POST /api/weddings/{id}/schedules`, `PATCH /api/schedules/{id}`, `GET/POST /api/weddings/{id}/checklists`, `PATCH /api/checklists/{id}`, `GET/POST /api/weddings/{id}/albums`, `PATCH /api/albums/{id}`, `POST /api/albums/{id}/photos`, `GET /api/albums/{id}/download`, `DELETE /api/photos/{id}`, `GET/POST /api/weddings/{id}/guestbook`, `DELETE /api/guestbook/{id}`
 - **신고 (최소):** `POST /api/reports`, `GET /api/admin/reports`, `PATCH /api/admin/reports/{id}`
