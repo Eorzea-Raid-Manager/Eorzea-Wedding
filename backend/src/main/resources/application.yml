@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: eorzea-wedding-backend
+  profiles:
+    default: local
+
+server:
+  port: ${PORT:8080}   # Cloud Run은 PORT 환경 변수로 포트를 전달한다.
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
