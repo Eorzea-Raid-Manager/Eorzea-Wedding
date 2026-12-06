@@ -239,6 +239,7 @@
 | 테이블 | 주요 컬럼 |
 |---|---|
 | users | id, email, password_hash, nickname, created_at |
+| refresh_tokens | id, user_id, token_hash, expires_at, revoked_at, created_at |
 | weddings | id, owner_id, title, groom_character, bride_character, world, ceremony_date, ceremony_location, status(planning/completed), completed_at, visibility |
 | wedding_members | id, wedding_id, user_id, role(owner/partner/helper), permission(read/write/manage) |
 | invitations | id, wedding_id(웨딩당 1개), slug, template_id, theme_preset, font_choice, decoration_on, title, introduction, content(JSON), visibility, published_at |
@@ -271,7 +272,7 @@
 | post_likes | id, post_id, user_id |
 | bookmarks | id, post_id, user_id |
 
-- 1차 기본 테이블(users, weddings, wedding_members, invitations, invitation_responses)은 Flyway `V1__init_core.sql`에 반영했다.
+- 1차 기본 테이블(users, weddings, wedding_members, invitations, invitation_responses)은 Flyway `V1__init_core.sql`, 갱신 토큰(refresh_tokens)은 `V2__refresh_tokens.sql`에 반영했다.
 - 템플릿은 코드의 설정 데이터라 1차에는 `templates` 테이블을 두지 않는다. 사용자 템플릿 공유(3차)에서 추가한다.
 - `invitations.content`에는 텍스트 입력값(이름, 날짜, 장소, 초대 문구 등)을 JSON으로 저장한다.
 - 소프트 삭제 정책은 상세 설계 단계에서 확정한다.
@@ -297,6 +298,16 @@
 - `GET/POST /api/articles`, `GET /api/articles/{id}`
 - `GET/POST /api/posts`, `GET/PATCH/DELETE /api/posts/{id}`, `POST /api/posts/{id}/comments`, `POST /api/posts/{id}/like`, `POST /api/posts/{id}/bookmark`
 
+### 8.4 인증 방식
+
+- **방식:** JWT를 HttpOnly 쿠키에 담는다. 자바스크립트가 토큰을 읽을 수 없다.
+- **쿠키:** `access_token`(15분, 경로 `/`), `refresh_token`(14일, 경로 `/api/auth`). HttpOnly, SameSite=Lax, 운영은 Secure.
+- **갱신 토큰:** 난수 값을 만들고 DB에는 SHA-256 해시만 저장한다. 한 번 쓰면 폐기하고 새 토큰을 발급한다(회전). 이미 쓴 토큰이 다시 오면 탈취로 보고 해당 사용자의 모든 갱신 토큰을 폐기한다. 로그아웃은 갱신 토큰을 폐기하고 쿠키를 지운다.
+- **비밀번호:** BCrypt 해시. 8자 이상 72바이트 이하.
+- **이메일:** 소문자로 정규화해 저장하고 대소문자 구분 없이 중복을 막는다.
+- **호출 방식:** 프론트엔드는 `/api/*`를 같은 출처로 프록시해 호출한다(Next.js rewrites). 도메인이 다르면 쿠키가 막히기 때문이다.
+- **구현 범위(1단계):** 가입, 로그인, 갱신, 로그아웃, 내 정보 조회. 이메일 인증과 비밀번호 재설정은 보류.
+
 API의 요청과 응답 DTO, 검증 규칙, 오류 코드는 상세 설계에서 확정한다.
 
 ## 9. 기술 스택
@@ -321,6 +332,8 @@ API의 요청과 응답 DTO, 검증 규칙, 오류 코드는 상세 설계에서
 ## 11. 확인 필요 사항
 
 - FFXIV 팬메이드 고지 문구와 Square Enix 팬 콘텐츠 가이드라인 확인
+- 로그인 시도 횟수 제한과 CSRF 대응 방식 확정 (현재는 SameSite=Lax와 같은 출처 호출을 전제)
+- 이메일 인증과 비밀번호 재설정 도입 시점
 - 방명록과 참석 회신의 스팸 방지 방식 (rate limit과 신고)
 - 샘플 10종의 실제 폰트 로딩과 모바일 실기기 확인
 - 무료·비상업 운영 여부와 사이트 내 고지 문구

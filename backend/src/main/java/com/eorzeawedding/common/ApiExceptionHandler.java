@@ -19,4 +19,10 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("error", "invalid_request", "messages", messages));
     }
+
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<Map<String, Object>> handleApi(ApiException e) {
+        return ResponseEntity.status(e.status())
+                .body(Map.of("error", e.code(), "messages", List.of(e.getMessage())));
+    }
 }

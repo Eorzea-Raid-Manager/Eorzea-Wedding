@@ -3,6 +3,10 @@ spring:
     name: eorzea-wedding-backend
   profiles:
     default: local
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # 스키마는 Flyway가 관리하고, 엔티티와 맞는지만 시작할 때 검사한다.
 
 server:
   port: ${PORT:8080}   # Cloud Run은 PORT 환경 변수로 포트를 전달한다.
@@ -12,3 +16,9 @@ management:
     web:
       exposure:
         include: health
+
+app:
+  auth:
+    access-ttl: 15m
+    refresh-ttl: 14d
+    cookie-secure: true

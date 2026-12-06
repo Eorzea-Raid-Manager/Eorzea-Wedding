@@ -19,4 +19,12 @@ Java 21, Spring Boot 3.5, Gradle.
 - 마이그레이션은 Flyway로 관리한다: `src/main/resources/db/migration/V{번호}__{설명}.sql`
 - 한 번 적용된 마이그레이션 파일은 고치지 않고 새 번호로 추가한다.
 - 운영은 환경 변수 `DB_URL`, `DB_USER`, `DB_PASSWORD`로 연결한다. (Cloud SQL)
-- 테스트 프로필(`test`)은 DB 없이 실행된다.
+- 테스트 프로필(`test`)은 Docker 없이 메모리 DB(H2)로 실행된다. 스키마는 엔티티로 만들고 Flyway는 끈다.
+- `ddl-auto: validate`라서 엔티티와 Flyway 스키마가 다르면 서버가 시작할 때 오류가 난다.
+
+## 인증 (JWT + HttpOnly 쿠키)
+- `POST /api/auth/register` 가입, `POST /api/auth/login` 로그인, `POST /api/auth/refresh` 갱신, `POST /api/auth/logout` 로그아웃, `GET /api/users/me` 내 정보
+- 로그인하면 쿠키 두 개가 내려온다. `access_token`(15분, 경로 `/`), `refresh_token`(14일, 경로 `/api/auth`). 둘 다 HttpOnly, SameSite=Lax이고 운영에서는 Secure다.
+- 갱신 토큰은 DB에 SHA-256 해시로만 저장하고 한 번만 쓸 수 있다. 이미 쓴 토큰이 다시 오면 그 사용자의 모든 갱신 토큰을 폐기한다.
+- 프론트엔드는 `/api/*`를 같은 출처로 프록시해서 호출한다. (Next.js rewrites) 서로 다른 도메인에서 직접 호출하면 쿠키가 막힌다.
+- 환경 변수: `JWT_SECRET`(32바이트 이상, 운영 필수), `DB_URL`, `DB_USER`, `DB_PASSWORD`
