@@ -14,7 +14,10 @@ import type {
   CoverVariant,
   DecorationSet,
   GalleryLayout,
+  Attendance,
+  GuestbookApi,
   InvitationContent,
+  RsvpHandler,
   InvitationCustomization,
   TemplateBlock,
   TemplateConfig,
@@ -27,6 +30,10 @@ interface Props {
   customization: InvitationCustomization;
   /** 앞에서부터 이 개수의 블록만 그린다 (샘플 목록의 썸네일용) */
   limit?: number;
+  /** 있으면 참석 회신을 실제로 보낸다. 없으면(미리보기) 전송하지 않는다. */
+  onRsvp?: RsvpHandler;
+  /** 있으면 방명록을 실제로 보여 주고 남긴다. 없으면(미리보기) 예시 글을 보여 준다. */
+  guestbook?: GuestbookApi;
 }
 
 type Deco = DecorationSet | null;
@@ -129,6 +136,8 @@ export default function InvitationRenderer({
   content,
   customization,
   limit,
+  onRsvp,
+  guestbook,
 }: Props) {
   const theme = THEME_PRESETS[customization.themePreset].tokens;
   const font = FONT_CHOICES[customization.fontChoice].tokens;
@@ -181,6 +190,8 @@ export default function InvitationRenderer({
             deco={deco}
             align={template.align}
             hasOrnament={font.ornament !== null}
+            onRsvp={onRsvp}
+            guestbook={guestbook}
           />
         ))}
       </WideContext.Provider>
@@ -194,12 +205,16 @@ function Block({
   deco,
   align,
   hasOrnament,
+  onRsvp,
+  guestbook,
 }: {
   block: TemplateBlock;
   content: InvitationContent;
   deco: Deco;
   align: TextAlign;
   hasOrnament: boolean;
+  onRsvp?: RsvpHandler;
+  guestbook?: GuestbookApi;
 }) {
   switch (block.type) {
     case "cover":
@@ -226,9 +241,9 @@ function Block({
         />
       );
     case "rsvp":
-      return <Rsvp deco={deco} align={align} />;
+      return <Rsvp deco={deco} align={align} onRsvp={onRsvp} />;
     case "guestbook":
-      return <Guestbook deco={deco} align={align} />;
+      return <Guestbook deco={deco} align={align} api={guestbook} />;
   }
 }
 
@@ -839,14 +854,26 @@ function Gallery({
   );
 }
 
-function Rsvp({ deco, align }: { deco: Deco; align: TextAlign }) {
-  const [status, setStatus] = useState<"attend" | "decline" | "undecided">(
-    "attend",
-  );
+function Rsvp({
+  deco,
+  align,
+  onRsvp,
+}: {
+  deco: Deco;
+  align: TextAlign;
+  onRsvp?: RsvpHandler;
+}) {
+  const [status, setStatus] = useState<Attendance>("attending");
+  const [name, setName] = useState("");
+  const [world, setWorld] = useState("");
+  const [companions, setCompanions] = useState(0);
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
-  const options: [typeof status, string][] = [
-    ["attend", "참석"],
-    ["decline", "불참"],
+  const options: [Attendance, string][] = [
+    ["attending", "참석"],
+    ["declined", "불참"],
     ["undecided", "미정"],
   ];
   const field: CSSProperties = {
@@ -859,95 +886,297 @@ function Rsvp({ deco, align }: { deco: Deco; align: TextAlign }) {
     fontSize: 15,
     fontFamily: "inherit",
     outline: "none",
+    borderRadius: 0,
   };
+
+  async function submit() {
+    if (!onRsvp) {
+      setSent(true);
+      return;
+    }
+    if (!name.trim()) {
+      setError("캐릭터명을 입력해 주세요.");
+      return;
+    }
+    setSending(true);
+    setError("");
+    const failure = await onRsvp({
+      guestName: name.trim(),
+      world: world.trim(),
+      attendanceStatus: status,
+      companionCount: status === "attending" ? companions : 0,
+      message: message.trim(),
+    });
+    setSending(false);
+    if (failure) setError(failure);
+    else setSent(true);
+  }
+
   return (
     <Section label="RSVP" deco={deco} align={align}>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          setSent(true);
-        }}
-        style={{ textAlign: "left" }}
-      >
-        <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
-          {options.map(([value, label]) => {
-            const on = status === value;
-            return (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setStatus(value)}
-                aria-pressed={on}
+      {sent && onRsvp ? (
+        <p style={{ margin: 0, fontSize: 15, textAlign: "center" }}>
+          회신을 보냈습니다. 감사합니다.
+        </p>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+          style={{ textAlign: "left" }}
+        >
+          <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
+            {options.map(([value, label]) => {
+              const on = status === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setStatus(value)}
+                  aria-pressed={on}
+                  style={{
+                    flex: 1,
+                    padding: "10px 0",
+                    fontSize: 14,
+                    cursor: "pointer",
+                    border: "1px solid var(--accent)",
+                    background: on ? "var(--accent)" : "transparent",
+                    color: on ? "var(--bg)" : "var(--text)",
+                    fontFamily: "inherit",
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <input
+            style={field}
+            placeholder="캐릭터명"
+            aria-label="캐릭터명"
+            maxLength={50}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <input
+            style={field}
+            placeholder="서버"
+            aria-label="서버"
+            maxLength={30}
+            value={world}
+            onChange={(e) => setWorld(e.target.value)}
+          />
+          {status === "attending" && (
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "12px 0",
+                borderBottom: "1px solid var(--border)",
+                fontSize: 15,
+              }}
+            >
+              함께 오는 인원
+              <select
+                value={companions}
+                onChange={(e) => setCompanions(Number(e.target.value))}
                 style={{
-                  flex: 1,
-                  padding: "10px 0",
-                  fontSize: 14,
-                  cursor: "pointer",
-                  border: "1px solid var(--accent)",
-                  background: on ? "var(--accent)" : "transparent",
-                  color: on ? "var(--bg)" : "var(--text)",
+                  border: 0,
+                  background: "transparent",
+                  color: "var(--text)",
+                  fontSize: 15,
                   fontFamily: "inherit",
                 }}
               >
-                {label}
-              </button>
-            );
-          })}
-        </div>
-        <input style={field} placeholder="캐릭터명" aria-label="캐릭터명" />
-        <input style={field} placeholder="서버" aria-label="서버" />
-        <input
-          style={{ ...field, marginBottom: 24 }}
-          placeholder="전달 사항"
-          aria-label="전달 사항"
-        />
-        <button
-          type="submit"
-          style={{
-            width: "100%",
-            padding: "14px 0",
-            border: 0,
-            cursor: "pointer",
-            background: "var(--text)",
-            color: "var(--bg)",
-            fontSize: 15,
-            fontFamily: "inherit",
-          }}
-        >
-          회신 보내기
-        </button>
-        {sent && (
-          <p style={{ margin: "12px 0 0", fontSize: 13, color: "var(--muted)" }}>
-            미리보기에서는 실제로 전송되지 않습니다.
-          </p>
-        )}
-      </form>
+                {Array.from({ length: 11 }, (_, n) => (
+                  <option key={n} value={n}>
+                    {n === 0 ? "혼자" : `${n}명`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <input
+            style={{ ...field, marginBottom: 24 }}
+            placeholder="전달 사항"
+            aria-label="전달 사항"
+            maxLength={500}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+          />
+          <button
+            type="submit"
+            disabled={sending}
+            style={{
+              width: "100%",
+              padding: "14px 0",
+              border: 0,
+              cursor: "pointer",
+              background: "var(--text)",
+              color: "var(--bg)",
+              fontSize: 15,
+              fontFamily: "inherit",
+              opacity: sending ? 0.6 : 1,
+            }}
+          >
+            {sending ? "보내는 중…" : "회신 보내기"}
+          </button>
+          {error && (
+            <p role="alert" style={{ margin: "12px 0 0", fontSize: 13, color: "var(--text)" }}>
+              {error}
+            </p>
+          )}
+          {sent && !onRsvp && (
+            <p style={{ margin: "12px 0 0", fontSize: 13, color: "var(--muted)" }}>
+              미리보기에서는 실제로 전송되지 않습니다.
+            </p>
+          )}
+        </form>
+      )}
     </Section>
   );
 }
 
-function Guestbook({ deco, align }: { deco: Deco; align: TextAlign }) {
-  const entries = [
-    { name: "하객 캐릭터 A", text: "두 분의 앞날을 진심으로 축하드립니다." },
-    { name: "하객 캐릭터 B", text: "행복하게 지내세요. 그날 뵙겠습니다." },
-  ];
+const SAMPLE_GUESTBOOK = [
+  { name: "하객 캐릭터 A", text: "두 분의 앞날을 진심으로 축하드립니다." },
+  { name: "하객 캐릭터 B", text: "행복하게 지내세요. 그날 뵙겠습니다." },
+];
+
+function Guestbook({
+  deco,
+  align,
+  api,
+}: {
+  deco: Deco;
+  align: TextAlign;
+  api?: GuestbookApi;
+}) {
+  const [name, setName] = useState("");
+  const [world, setWorld] = useState("");
+  const [content, setContent] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  const entries = api
+    ? api.entries.map((e, i) => ({
+        key: `${i}-${e.createdAt ?? ""}`,
+        name: e.world ? `${e.authorName} · ${e.world}` : e.authorName,
+        text: e.content,
+      }))
+    : SAMPLE_GUESTBOOK.map((e) => ({ key: e.name, name: e.name, text: e.text }));
+
+  const field: CSSProperties = {
+    width: "100%",
+    padding: "12px 0",
+    border: 0,
+    borderBottom: "1px solid var(--border)",
+    background: "transparent",
+    color: "var(--text)",
+    fontSize: 15,
+    fontFamily: "inherit",
+    outline: "none",
+    borderRadius: 0,
+  };
+
+  async function submit() {
+    if (!api) return;
+    if (!name.trim() || !content.trim()) {
+      setError("캐릭터명과 내용을 입력해 주세요.");
+      return;
+    }
+    setSending(true);
+    setError("");
+    const failure = await api.onSubmit({ authorName: name.trim(), world: world.trim(), content: content.trim() });
+    setSending(false);
+    if (failure) {
+      setError(failure);
+    } else {
+      setContent("");
+    }
+  }
+
   return (
     <Section label="GUESTBOOK" deco={deco} align={align}>
-      <ul style={{ listStyle: "none", margin: 0, padding: 0, textAlign: "left" }}>
-        {entries.map((e) => (
-          <li
-            key={e.name}
+      {api && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+          style={{ textAlign: "left", marginBottom: 28 }}
+        >
+          <div style={{ display: "flex", gap: 16 }}>
+            <input
+              style={field}
+              placeholder="캐릭터명"
+              aria-label="캐릭터명"
+              maxLength={50}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <input
+              style={field}
+              placeholder="서버"
+              aria-label="서버"
+              maxLength={30}
+              value={world}
+              onChange={(e) => setWorld(e.target.value)}
+            />
+          </div>
+          <textarea
+            style={{ ...field, resize: "none", marginBottom: 20, lineHeight: 1.7 }}
+            rows={3}
+            placeholder="축하의 말을 남겨 주세요"
+            aria-label="방명록 내용"
+            maxLength={300}
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+          />
+          <button
+            type="submit"
+            disabled={sending}
             style={{
+              width: "100%",
               padding: "14px 0",
-              borderBottom: "1px solid var(--border)",
-              fontSize: 14,
+              border: 0,
+              cursor: "pointer",
+              background: "var(--text)",
+              color: "var(--bg)",
+              fontSize: 15,
+              fontFamily: "inherit",
+              opacity: sending ? 0.6 : 1,
             }}
           >
-            <strong style={{ fontWeight: 600 }}>{e.name}</strong>
-            <p style={{ margin: "4px 0 0", color: "var(--muted)" }}>{e.text}</p>
-          </li>
-        ))}
-      </ul>
+            {sending ? "남기는 중…" : "방명록 남기기"}
+          </button>
+          {error && (
+            <p role="alert" style={{ margin: "12px 0 0", fontSize: 13, color: "var(--text)" }}>
+              {error}
+            </p>
+          )}
+        </form>
+      )}
+      {api && entries.length === 0 ? (
+        <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>첫 번째 방명록을 남겨 주세요.</p>
+      ) : (
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, textAlign: "left" }}>
+          {entries.map((e) => (
+            <li
+              key={e.key}
+              style={{
+                padding: "14px 0",
+                borderBottom: "1px solid var(--border)",
+                fontSize: 14,
+              }}
+            >
+              <strong style={{ fontWeight: 600 }}>{e.name}</strong>
+              <p style={{ margin: "4px 0 0", color: "var(--muted)", whiteSpace: "pre-wrap" }}>{e.text}</p>
+            </li>
+          ))}
+        </ul>
+      )}
     </Section>
   );
 }

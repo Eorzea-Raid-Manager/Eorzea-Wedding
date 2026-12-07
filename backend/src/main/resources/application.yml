@@ -14,6 +14,7 @@ spring:
 
 server:
   port: ${PORT:8080}   # Cloud Run은 PORT 환경 변수로 포트를 전달한다.
+  forward-headers-strategy: framework   # 프록시(Cloud Run) 뒤에서 하객의 실제 IP를 읽는다. (회신 횟수 제한에 사용)
 
 management:
   endpoints:
@@ -29,3 +30,6 @@ app:
   storage:
     type: local            # 배포할 때 Cloud Storage 구현을 만들어 gcs 로 바꾼다. (Cloud Run 디스크는 임시)
     local-dir: ./uploads
+  rsvp:
+    max-per-window: 5      # 같은 사람이 같은 청첩장에 보낼 수 있는 회신 수
+    window: 10m

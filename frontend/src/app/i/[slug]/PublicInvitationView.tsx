@@ -8,13 +8,15 @@ import { THEME_PRESETS } from "@/lib/invitation/presets";
 import { SAMPLE_CONTENT, sampleContentFor } from "@/lib/invitation/sample";
 import { getTemplate } from "@/lib/invitation/templates";
 import type { FontChoiceId, ThemePresetId } from "@/lib/invitation/types";
-import { getPublicInvitation, type PublicInvitation } from "@/lib/wedding/api";
+import { getGuestbook, getPublicInvitation, submitGuestbook, submitResponse, type PublicInvitation } from "@/lib/wedding/api";
+import type { GuestbookApi, GuestbookEntryView, RsvpHandler } from "@/lib/invitation/types";
 
 type State = { kind: "loading" } | { kind: "missing" } | { kind: "error" } | { kind: "ok"; data: PublicInvitation };
 
 export default function PublicInvitationView() {
   const { slug } = useParams<{ slug: string }>();
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [entries, setEntries] = useState<GuestbookEntryView[]>([]);
 
   useEffect(() => {
     let alive = true;
@@ -22,6 +24,16 @@ export default function PublicInvitationView() {
       if (!alive) return;
       if (res.ok) setState({ kind: "ok", data: res.data });
       else setState({ kind: res.status === 404 ? "missing" : "error" });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [slug]);
+
+  useEffect(() => {
+    let alive = true;
+    getGuestbook(slug).then((res) => {
+      if (alive && res.ok) setEntries(res.data);
     });
     return () => {
       alive = false;
@@ -57,8 +69,39 @@ export default function PublicInvitationView() {
     return { template, content, customization: { themePreset: preset, fontChoice: font, decorationOn: d.decorationOn } };
   }, [state]);
 
+  const onRsvp: RsvpHandler = async (input) => {
+    const res = await submitResponse(slug, input);
+    if (res.ok) return null;
+    if (res.status === 429) return "잠시 후에 다시 보내 주세요. 짧은 시간에 너무 많이 보냈습니다.";
+    if (res.status === 404) return "이 청첩장은 더 이상 회신을 받지 않습니다.";
+    return res.messages[0] ?? "보내지 못했습니다. 잠시 후 다시 시도해 주세요.";
+  };
+
+  const guestbook: GuestbookApi = {
+    entries,
+    onSubmit: async (input) => {
+      const res = await submitGuestbook(slug, input);
+      if (!res.ok) {
+        if (res.status === 429) return "잠시 후에 다시 남겨 주세요. 짧은 시간에 너무 많이 남겼습니다.";
+        if (res.status === 404) return "이 청첩장은 더 이상 방명록을 받지 않습니다.";
+        return res.messages[0] ?? "남기지 못했습니다. 잠시 후 다시 시도해 주세요.";
+      }
+      const latest = await getGuestbook(slug);
+      if (latest.ok) setEntries(latest.data);
+      return null;
+    },
+  };
+
   if (view) {
-    return <InvitationRenderer template={view.template} content={view.content} customization={view.customization} />;
+    return (
+      <InvitationRenderer
+        template={view.template}
+        content={view.content}
+        customization={view.customization}
+        onRsvp={onRsvp}
+        guestbook={guestbook}
+      />
+    );
   }
 
   return (

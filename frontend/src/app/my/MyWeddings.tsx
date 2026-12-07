@@ -130,6 +130,9 @@ export default function MyWeddings() {
                 <Link href={editHref(w.id)} className="text-[14px] underline underline-offset-4">
                   편집
                 </Link>
+                <Link href={`/weddings/${w.id}/responses`} className="text-[14px] underline underline-offset-4">
+                  회신
+                </Link>
                 {w.myRole === "owner" && (
                   <button
                     type="button"

@@ -44,3 +44,16 @@ Java 21, Spring Boot 3.5, Gradle.
 - JPG, PNG, WebP만 받고 파일 내용으로 형식을 판단한다. 장당 10MB, 웨딩마다 40장까지이며 청첩장에는 20장까지 넣을 수 있다.
 - 청첩장을 저장할 때 쓰지 않는 사진은 지운다. 다른 웨딩에 올린 사진 주소는 넣을 수 없다.
 - 파일은 `app.storage.local-dir`(기본 `./uploads`)에 저장한다. **Cloud Run 디스크는 임시이므로 배포 전에 Cloud Storage 구현(`ImageStorage`)으로 바꿔야 한다.**
+
+## 참석 회신 (RSVP)
+
+- `POST /api/invitations/{slug}/responses` 하객이 로그인 없이 보내는 회신 (캐릭터명, 서버, 참석/불참/미정, 동행 인원, 전달 사항). 공개 중인 청첩장에만 보낼 수 있다.
+- `GET /api/weddings/{id}/responses` 회신 목록과 집계(참석 인원은 동행 포함), `GET .../responses.csv` CSV 내려받기, `DELETE .../responses/{responseId}` 삭제.
+- 스팸 방지: 같은 IP가 같은 청첩장에 10분에 5번까지(`app.rsvp.*`), 청첩장마다 500건까지. 횟수는 서버 한 대의 메모리로만 세므로 인스턴스가 여러 개이면 각각 센다. 더 강한 방어(캡차, 신고)는 확인 필요 항목으로 남겨 둔다.
+- CSV는 엑셀에서 수식으로 읽히지 않도록 `=`, `+`, `-`, `@`로 시작하는 값 앞에 `'`를 붙인다.
+
+## 방명록
+
+- `POST /api/invitations/{slug}/guestbook` 하객이 로그인 없이 남기는 글 (캐릭터명, 서버, 내용 300자). `GET /api/invitations/{slug}/guestbook` 공개 목록(숨긴 글 제외, 최근 50개). 공개 중인 청첩장에만 쓸 수 있다.
+- `GET /api/weddings/{id}/guestbook` 주인용 목록(숨긴 글 포함), `PATCH .../guestbook/{entryId}` 숨기기/다시 보이기(`visible`/`hidden`), `DELETE .../guestbook/{entryId}` 삭제.
+- 스팸 방지는 회신과 같은 방식이다. 같은 IP가 같은 청첩장에 10분에 5번까지, 웨딩마다 300건까지. 신고 기능은 아직 없다.

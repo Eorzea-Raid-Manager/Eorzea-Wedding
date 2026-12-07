@@ -10,7 +10,9 @@ export async function request<T>(path: string, init?: RequestInit): Promise<ApiR
       headers: init?.body && typeof init.body === "string" ? { "Content-Type": "application/json" } : undefined,
     });
     if (res.ok) {
-      const data = res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+      // 201/204 처럼 본문이 없는 성공 응답도 있다.
+      const text = res.status === 204 ? "" : await res.text();
+      const data = (text ? JSON.parse(text) : undefined) as T;
       return { ok: true, data };
     }
     let messages: string[] = [];

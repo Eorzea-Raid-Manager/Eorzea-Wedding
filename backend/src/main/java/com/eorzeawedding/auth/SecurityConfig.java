@@ -40,6 +40,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/api/auth/**", "/api/invitation/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/invitations/**", "/api/images/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/invitations/*/responses", "/api/invitations/*/guestbook")
+                        .permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .bearerTokenResolver(cookieTokenResolver())
@@ -72,6 +74,9 @@ public class SecurityConfig {
         String path = request.getRequestURI();
         if (path.startsWith("/api/auth/") || path.startsWith("/api/invitation/") || path.equals("/actuator/health")) {
             return true;
+        }
+        if (HttpMethod.POST.matches(request.getMethod())) {
+            return path.startsWith("/api/invitations/") && (path.endsWith("/responses") || path.endsWith("/guestbook"));
         }
         return HttpMethod.GET.matches(request.getMethod()) && (path.startsWith("/api/invitations/") || path.startsWith("/api/images/"));
     }

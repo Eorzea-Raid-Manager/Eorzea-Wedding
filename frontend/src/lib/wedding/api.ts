@@ -1,5 +1,10 @@
 import { request, type ApiResult } from "@/lib/auth/api";
-import type { InvitationContent } from "@/lib/invitation/types";
+import type {
+  GuestbookEntryView,
+  GuestbookInput,
+  InvitationContent,
+  RsvpInput,
+} from "@/lib/invitation/types";
 
 export type Wedding = {
   id: number;
@@ -81,6 +86,51 @@ const json = (method: string, body?: unknown): RequestInit => ({
 export const listWeddings = () => authed<Wedding[]>("/api/weddings");
 export const createWedding = (input: WeddingInput) => authed<Wedding>("/api/weddings", json("POST", input));
 export const deleteWedding = (id: number) => authed<void>(`/api/weddings/${id}`, json("DELETE"));
+
+export type RsvpItem = {
+  id: number;
+  guestName: string;
+  world: string | null;
+  attendanceStatus: "attending" | "declined" | "undecided";
+  companionCount: number;
+  message: string | null;
+  createdAt: string | null;
+};
+
+export type RsvpList = {
+  summary: { attending: number; attendingHeadcount: number; declined: number; undecided: number };
+  items: RsvpItem[];
+};
+
+export const listResponses = (weddingId: number) => authed<RsvpList>(`/api/weddings/${weddingId}/responses`);
+export const deleteResponse = (weddingId: number, id: number) =>
+  authed<void>(`/api/weddings/${weddingId}/responses/${id}`, json("DELETE"));
+
+/** 하객용. 로그인이 필요 없다. */
+export const submitResponse = (slug: string, input: RsvpInput) =>
+  request<void>(`/api/invitations/${encodeURIComponent(slug)}/responses`, json("POST", input));
+
+export type OwnerGuestbookEntry = {
+  id: number;
+  authorName: string;
+  world: string | null;
+  content: string;
+  visibility: "visible" | "hidden";
+  createdAt: string | null;
+};
+
+export const listGuestbookForOwner = (weddingId: number) =>
+  authed<OwnerGuestbookEntry[]>(`/api/weddings/${weddingId}/guestbook`);
+export const setGuestbookVisibility = (weddingId: number, id: number, visibility: "visible" | "hidden") =>
+  authed<OwnerGuestbookEntry>(`/api/weddings/${weddingId}/guestbook/${id}`, json("PATCH", { visibility }));
+export const deleteGuestbookEntry = (weddingId: number, id: number) =>
+  authed<void>(`/api/weddings/${weddingId}/guestbook/${id}`, json("DELETE"));
+
+/** 하객용. 로그인이 필요 없다. */
+export const getGuestbook = (slug: string) =>
+  request<GuestbookEntryView[]>(`/api/invitations/${encodeURIComponent(slug)}/guestbook`);
+export const submitGuestbook = (slug: string, input: GuestbookInput) =>
+  request<void>(`/api/invitations/${encodeURIComponent(slug)}/guestbook`, json("POST", input));
 
 export type UploadedImage = { key: string; url: string };
 

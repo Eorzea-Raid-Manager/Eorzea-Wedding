@@ -90,6 +90,41 @@ export interface InvitationContent {
   focus?: Record<string, FocusPoint>;
 }
 
+/** 하객이 보내는 참석 회신 */
+export type Attendance = "attending" | "declined" | "undecided";
+
+export interface RsvpInput {
+  guestName: string;
+  world: string;
+  attendanceStatus: Attendance;
+  companionCount: number;
+  message: string;
+}
+
+/** 회신을 보내는 함수. 실패하면 사용자에게 보여 줄 문구를, 성공하면 null 을 돌려준다. */
+export type RsvpHandler = (input: RsvpInput) => Promise<string | null>;
+
+/** 방명록 글 (하객이 보는 형태) */
+export interface GuestbookEntryView {
+  authorName: string;
+  world: string | null;
+  content: string;
+  createdAt: string | null;
+}
+
+export interface GuestbookInput {
+  authorName: string;
+  world: string;
+  content: string;
+}
+
+/** 방명록 연결. 없으면(미리보기) 예시 글만 보여 준다. */
+export interface GuestbookApi {
+  entries: GuestbookEntryView[];
+  /** 실패하면 보여 줄 문구를, 성공하면 null 을 돌려준다. */
+  onSubmit: (input: GuestbookInput) => Promise<string | null>;
+}
+
 export interface FocusPoint {
   x: number;
   y: number;
