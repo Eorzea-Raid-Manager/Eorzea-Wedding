@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import PreviewClient from "@/app/preview/PreviewClient";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { loginHref } from "@/lib/auth/redirect";
 import { TEMPLATES, hasTemplate } from "@/lib/invitation/templates";
 import { getInvitation, type SavedInvitation } from "@/lib/wedding/api";
 
@@ -13,7 +14,10 @@ type Loaded = { saved: SavedInvitation | null } | { error: string };
 export default function EditorLoader() {
   const { id } = useParams<{ id: string }>();
   const weddingId = Number(id);
-  const wanted = useSearchParams().get("template") ?? "";
+  const search = useSearchParams();
+  const wanted = search.get("template") ?? "";
+  const pathname = usePathname();
+  const here = search.toString() ? `${pathname}?${search.toString()}` : pathname;
   const { user } = useAuth();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
 
@@ -38,7 +42,7 @@ export default function EditorLoader() {
     return (
       <div className={box}>
         <p>로그인이 필요합니다.</p>
-        <Link href="/login" className="mt-4 inline-block underline underline-offset-4">
+        <Link href={loginHref(here)} className="mt-4 inline-block underline underline-offset-4">
           로그인
         </Link>
       </div>

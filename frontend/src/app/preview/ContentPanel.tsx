@@ -146,6 +146,16 @@ export default function ContentPanel({ fields, onField, uploads, onUploads, wedd
     });
   }
 
+  /** 갤러리 사진의 순서를 한 칸 옮긴다. (대표 사진은 순서가 없다) */
+  function movePhoto(src: string, step: -1 | 1) {
+    const i = uploads.photos.indexOf(src);
+    const j = i + step;
+    if (i < 0 || j < 0 || j >= uploads.photos.length) return;
+    const photos = [...uploads.photos];
+    [photos[i], photos[j]] = [photos[j], photos[i]];
+    onUploads({ ...uploads, photos });
+  }
+
   function removeShot(src: string) {
     const isCover = uploads.cover === src;
     const focus = { ...uploads.focus };
@@ -311,6 +321,29 @@ export default function ContentPanel({ fields, onField, uploads, onUploads, wedd
             <button type="button" style={linkButton} onClick={() => setFocus(current, null)}>
               가운데로
             </button>
+            {uploads.photos.includes(current) && (
+              <>
+                <button
+                  type="button"
+                  style={{ ...linkButton, opacity: uploads.photos.indexOf(current) === 0 ? 0.35 : 1 }}
+                  disabled={uploads.photos.indexOf(current) === 0}
+                  onClick={() => movePhoto(current, -1)}
+                >
+                  앞으로
+                </button>
+                <button
+                  type="button"
+                  style={{
+                    ...linkButton,
+                    opacity: uploads.photos.indexOf(current) === uploads.photos.length - 1 ? 0.35 : 1,
+                  }}
+                  disabled={uploads.photos.indexOf(current) === uploads.photos.length - 1}
+                  onClick={() => movePhoto(current, 1)}
+                >
+                  뒤로
+                </button>
+              </>
+            )}
             <button type="button" style={linkButton} onClick={() => removeShot(current)}>
               이 사진 빼기
             </button>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { loginHref } from "@/lib/auth/redirect";
 import { hasTemplate } from "@/lib/invitation/templates";
 import { createWedding, deleteWedding, listWeddings, type Wedding } from "@/lib/wedding/api";
 
@@ -18,6 +19,7 @@ export default function MyWeddings() {
   const { user } = useAuth();
   const wanted = params.get("template") ?? "";
   const template = hasTemplate(wanted) ? wanted : "";
+  const myPath = template ? `/my?template=${template}` : "/my";
 
   const [weddings, setWeddings] = useState<Wedding[] | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -79,13 +81,13 @@ export default function MyWeddings() {
       <main className="mx-auto w-full max-w-[560px] px-6 pb-24 pt-16 md:pt-24">
         <h1 className="text-[24px] font-semibold text-[#292B2F]">내 청첩장</h1>
         <p className="mt-3 text-[15px] leading-7 text-[#89857E]">
-          청첩장을 저장하려면 로그인이 필요합니다. 로그인한 뒤 이 화면으로 다시 와 주세요.
+          청첩장을 저장하려면 로그인이 필요합니다. 로그인하면 이 화면으로 돌아옵니다.
         </p>
         <div className="mt-8 flex gap-6 text-[15px]">
-          <Link href="/login" className="underline underline-offset-4">
+          <Link href={loginHref(myPath)} className="underline underline-offset-4">
             로그인
           </Link>
-          <Link href="/signup" className="underline underline-offset-4">
+          <Link href={loginHref(myPath, "/signup")} className="underline underline-offset-4">
             회원가입
           </Link>
         </div>

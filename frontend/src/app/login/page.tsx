@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import AuthForm from "@/components/auth/AuthForm";
 import SiteHeader from "@/components/home/SiteHeader";
 
@@ -8,7 +9,9 @@ export default function LoginPage() {
   return (
     <>
       <SiteHeader />
-      <AuthForm mode="login" />
+      <Suspense fallback={null}>
+        <AuthForm mode="login" />
+      </Suspense>
     </>
   );
 }

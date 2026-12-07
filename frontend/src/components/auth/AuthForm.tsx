@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { login, register } from "@/lib/auth/api";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { loginHref, safeNext } from "@/lib/auth/redirect";
 
 type Mode = "login" | "signup";
 
@@ -35,6 +36,7 @@ const label = "mb-1 block text-[12px] text-[#89857E]";
 
 export default function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
+  const next = safeNext(useSearchParams().get("next"));
   const { setUser } = useAuth();
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -82,7 +84,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     }
     formEl.reset();
     setUser(res.data);
-    router.push("/");
+    router.push(next);
   }
 
   return (
@@ -139,7 +141,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
 
       <p className="mt-8 text-[13px] text-[#89857E]">
         {copy.switchText}{" "}
-        <Link href={copy.switchLink} className="text-[#292B2F] underline underline-offset-4">
+        <Link href={loginHref(next, copy.switchLink)} className="text-[#292B2F] underline underline-offset-4">
           {copy.switchLabel}
         </Link>
       </p>
