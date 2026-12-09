@@ -1,6 +1,8 @@
 "use client";
 
 import VerifyBanner from "@/components/auth/VerifyBanner";
+import NotifyForm from "./NotifyForm";
+import PasswordForm from "./PasswordForm";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -139,6 +141,8 @@ export default function AccountView() {
           )}
         </div>
       </form>
+      <NotifyForm />
+      <PasswordForm />
       <p className="mt-6 text-[13px] text-[#89857E]">
         <Link href="/my" className="underline underline-offset-4">
           내 청첩장

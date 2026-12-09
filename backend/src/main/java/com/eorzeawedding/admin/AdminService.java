@@ -17,6 +17,7 @@ import com.eorzeawedding.oauth.UserIdentity;
 import com.eorzeawedding.oauth.UserIdentityRepository;
 import com.eorzeawedding.report.ReportRepository;
 import com.eorzeawedding.user.AccountService;
+import com.eorzeawedding.user.EmailBanService;
 import com.eorzeawedding.user.User;
 import com.eorzeawedding.user.UserRepository;
 import com.eorzeawedding.wedding.Wedding;
@@ -55,11 +56,12 @@ public class AdminService {
     private final RefreshTokenRepository refreshTokens;
     private final AccountService accounts;
     private final AdminActionRepository actions;
+    private final EmailBanService emailBan;
 
     public AdminService(AdminGuard guard, ReportRepository reports, InvitationRepository invitations,
                         GuestbookEntryRepository entries, UserRepository users, WeddingRepository weddings,
                         UserIdentityRepository identities, RefreshTokenRepository refreshTokens,
-                        AccountService accounts, AdminActionRepository actions) {
+                        AccountService accounts, AdminActionRepository actions, EmailBanService emailBan) {
         this.guard = guard;
         this.reports = reports;
         this.invitations = invitations;
@@ -70,6 +72,7 @@ public class AdminService {
         this.refreshTokens = refreshTokens;
         this.accounts = accounts;
         this.actions = actions;
+        this.emailBan = emailBan;
     }
 
     private static final int PAGE_SIZE = 30;
@@ -81,7 +84,8 @@ public class AdminService {
         long publicCount = invitations.countByVisibilityNot(Invitation.PRIVATE);
         return new Overview(users.count(), users.countByCreatedAtAfter(Instant.now().minus(Duration.ofDays(7))),
                 users.countBySuspendedAtIsNotNull(), total, publicCount, invitations.countByBlockedAtIsNotNull(),
-                reports.countByStatus(Report.OPEN));
+                reports.countByStatus(Report.OPEN),
+                reports.countByStatusAndCreatedAtAfter(Report.OPEN, Instant.now().minus(Duration.ofHours(24))));
     }
 
     @Transactional(readOnly = true)
@@ -124,13 +128,27 @@ public class AdminService {
         record(adminId, "unsuspend_user", "user", userId, null);
     }
 
-    /** 강제 탈퇴: 본인 탈퇴와 같은 삭제를 한다. 함께 편집 중인 웨딩이 있으면 막히므로 그때는 정지를 쓴다. */
+    /**
+     * 강제 탈퇴: 본인 탈퇴와 같은 삭제를 한다. 함께 편집 중인 웨딩이 있으면 막히므로 그때는 정지를 쓴다.
+     * 같은 이메일로 다시 가입하지 못하도록 이메일의 해시를 남긴다. (원문은 남기지 않는다)
+     */
     @Transactional
     public void deleteUser(Long adminId, Long userId, String reason) {
         guard.require(adminId);
-        target(adminId, userId);
+        String email = target(adminId, userId).getEmail();
         accounts.deleteAccount(userId);
+        emailBan.ban(email);
         record(adminId, "delete_user", "user", userId, reason.trim());
+    }
+
+    /** 잘못 막은 이메일의 재가입 차단을 푼다. 기록에는 이메일 없이 사유만 남긴다. */
+    @Transactional
+    public void releaseEmailBan(Long adminId, String email, String reason) {
+        guard.require(adminId);
+        if (!emailBan.release(email)) {
+            throw WeddingAccess.notFound();
+        }
+        record(adminId, "release_email_ban", "email", null, reason.trim());
     }
 
     @Transactional(readOnly = true)

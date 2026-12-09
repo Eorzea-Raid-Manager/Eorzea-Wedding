@@ -33,7 +33,7 @@ public final class AuthDtos {
     }
 
     public record UserResponse(Long id, String email, String nickname, String world, boolean emailVerified,
-                               boolean hasPassword) {
+                               boolean hasPassword, boolean replyNotify) {
     }
 
     public record TokenRequest(@NotBlank(message = "링크가 올바르지 않습니다.") String token) {
@@ -58,6 +58,16 @@ public final class AuthDtos {
             String nickname,
             @Size(max = 30, message = "서버 이름은 30자 이하로 입력해 주세요.")
             String world) {
+    }
+
+    public record NotificationRequest(boolean replyNotify) {
+    }
+
+    public record PasswordChangeRequest(
+            @NotBlank(message = "현재 비밀번호를 입력해 주세요.") String currentPassword,
+            @NotBlank(message = "새 비밀번호를 입력해 주세요.")
+            @Size(min = 8, max = 72, message = "비밀번호는 8자 이상 72자 이하로 입력해 주세요.")
+            String newPassword) {
     }
 
     public record WithdrawRequest(@NotBlank(message = "비밀번호를 입력해 주세요.") String password) {

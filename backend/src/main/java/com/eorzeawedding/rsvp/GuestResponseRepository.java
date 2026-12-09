@@ -12,5 +12,8 @@ public interface GuestResponseRepository extends JpaRepository<GuestResponse, Lo
 
     long countByInvitationId(Long invitationId);
 
+    /** 알림 메일용: 이 시각 뒤에 받은 회신. */
+    List<GuestResponse> findAllByCreatedAtAfter(java.time.Instant since);
+
     void deleteByInvitationId(Long invitationId);
 }

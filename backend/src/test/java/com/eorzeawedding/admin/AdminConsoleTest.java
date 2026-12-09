@@ -228,4 +228,39 @@ class AdminConsoleTest {
         assertEquals("기록 확인", hits.get(0));
         assertTrue(!body.contains(email));
     }
+
+    @Test
+    void 강제_탈퇴된_이메일은_다시_가입할_수_없고_운영자가_풀_수_있다() throws Exception {
+        Cookie admin = admin();
+        String email = "ban-" + UUID.randomUUID() + "@example.com";
+        signup(email);
+        long id = userId(email);
+
+        postJson(admin, "/api/admin/users/" + id + "/delete", "{\"reason\":\"반복 신고\"}", 204);
+
+        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"email":"%s","password":"%s","nickname":"재가입","agreedToTerms":true}
+                        """.formatted(email.toUpperCase(), PASSWORD)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("email_banned"));
+        // 이메일 원문은 남기지 않고 해시만 둔다.
+        assertEquals(0, jdbc.queryForObject("select count(*) from banned_emails where email_hash = ?",
+                Integer.class, email));
+
+        postJson(admin, "/api/admin/email-bans/release",
+                "{\"email\":\"%s\",\"reason\":\"오조치\"}".formatted(email), 204);
+        signup(email);
+        postJson(admin, "/api/admin/email-bans/release",
+                "{\"email\":\"%s\",\"reason\":\"다시\"}".formatted(email), 404);
+    }
+
+    @Test
+    void 본인_탈퇴한_이메일은_막지_않는다() throws Exception {
+        String email = "wd-" + UUID.randomUUID() + "@example.com";
+        Cookie c = newUser(email);
+        mvc.perform(post("/api/users/me/withdraw").cookie(c).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"password\":\"" + PASSWORD + "\"}")).andExpect(status().isNoContent());
+        signup(email);
+    }
 }

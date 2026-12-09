@@ -197,6 +197,12 @@ export default function DesignPanel(p: Props) {
 
       <span style={labelStyle}>배경음악</span>
       <MusicPicker value={p.music} onChange={p.onMusic} />
+      {p.music !== "none" && p.intro === "none" && (
+        <p style={{ margin: "8px 0 0", fontSize: 12, lineHeight: 1.7, color: MUTED }}>
+          첫 화면을 &lsquo;없음&rsquo;으로 하면 하객이 오른쪽 아래 &lsquo;음악 켜기&rsquo; 버튼을 눌러야 음악이 나옵니다. 브라우저가
+          자동 재생을 막기 때문입니다. 첫 화면을 하나 고르면 하객이 그 화면을 누르는 순간 음악이 시작됩니다.
+        </p>
+      )}
 
       <button
         type="button"

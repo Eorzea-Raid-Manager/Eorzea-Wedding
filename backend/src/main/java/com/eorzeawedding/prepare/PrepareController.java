@@ -23,9 +23,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class PrepareController {
 
     private final ChecklistService checklist;
+    private final DashboardService dashboard;
 
-    public PrepareController(ChecklistService checklist) {
+    public PrepareController(ChecklistService checklist, DashboardService dashboard) {
         this.checklist = checklist;
+        this.dashboard = dashboard;
+    }
+
+    @GetMapping("/api/weddings/{weddingId}/dashboard")
+    public DashboardService.Dashboard dashboard(@AuthenticationPrincipal Jwt jwt, @PathVariable Long weddingId) {
+        return dashboard.get(Principals.userId(jwt), weddingId);
     }
 
     @GetMapping("/api/weddings/{weddingId}/checklist")

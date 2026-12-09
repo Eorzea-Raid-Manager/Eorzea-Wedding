@@ -5,6 +5,7 @@ import { useParams, usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { loginHref } from "@/lib/auth/redirect";
 import ChecklistTab from "./ChecklistTab";
+import SummaryPanel from "./SummaryPanel";
 
 export default function PrepareView() {
   const { id } = useParams<{ id: string }>();
@@ -34,6 +35,7 @@ export default function PrepareView() {
       </Link>
       <h1 className="mt-3 text-[24px] font-semibold text-[#292B2F]">예식 준비</h1>
 
+      <SummaryPanel weddingId={weddingId} />
       <ChecklistTab weddingId={weddingId} />
     </main>
   );

@@ -9,6 +9,7 @@ import {
   type AdminUser,
   type PageOf,
 } from "@/lib/wedding/api";
+import BanRelease from "./BanRelease";
 import { btn, field, formatTime } from "./ui";
 
 export default function UsersTab({ onChanged }: { onChanged: () => void }) {
@@ -199,6 +200,8 @@ export default function UsersTab({ onChanged }: { onChanged: () => void }) {
           </button>
         </div>
       )}
+
+      <BanRelease />
     </section>
   );
 }

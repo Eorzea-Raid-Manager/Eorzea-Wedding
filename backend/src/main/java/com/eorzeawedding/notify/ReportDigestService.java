@@ -1,0 +1,59 @@
+package com.eorzeawedding.notify;
+
+import com.eorzeawedding.admin.AdminGuard;
+import com.eorzeawedding.mail.MailSender;
+import com.eorzeawedding.report.Report;
+import com.eorzeawedding.report.ReportRepository;
+import java.time.Duration;
+import java.time.Instant;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** 처리 대기 중인 신고가 있으면 운영자에게 요약 메일을 보낸다. 신고 내용은 담지 않고 건수와 운영자 화면 주소만 담는다. */
+@Service
+public class ReportDigestService {
+
+    private static final Logger log = LoggerFactory.getLogger(ReportDigestService.class);
+
+    public record Result(long open, long recent, int sent) {
+    }
+
+    private final ReportRepository reports;
+    private final AdminGuard admins;
+    private final MailSender mail;
+    private final String siteUrl;
+
+    public ReportDigestService(ReportRepository reports, AdminGuard admins, MailSender mail,
+                               @Value("${app.site-url}") String siteUrl) {
+        this.reports = reports;
+        this.admins = admins;
+        this.mail = mail;
+        this.siteUrl = siteUrl.endsWith("/") ? siteUrl.substring(0, siteUrl.length() - 1) : siteUrl;
+    }
+
+    @Transactional(readOnly = true)
+    public Result send(Instant now) {
+        long open = reports.countByStatus(Report.OPEN);
+        if (open == 0) {
+            return new Result(0, 0, 0);
+        }
+        long recent = reports.countByStatusAndCreatedAtAfter(Report.OPEN, now.minus(Duration.ofHours(24)));
+        String body = "처리를 기다리는 신고가 " + open + "건 있습니다. (최근 24시간에 들어온 신고 " + recent + "건)\n\n"
+                + siteUrl + "/admin\n\n"
+                + "신고 내용은 메일에 담지 않았습니다. 운영자 화면에서 확인해 주세요.";
+        int sent = 0;
+        for (String to : admins.emails()) {
+            try {
+                mail.send(to, "[EORZEA WEDDING] 처리 대기 신고 " + open + "건", body);
+                sent++;
+            } catch (RuntimeException e) {
+                log.warn("신고 알림 메일을 보내지 못했습니다.", e);
+            }
+        }
+        log.info("신고 알림: 대기={} 최근={} 발송={}", open, recent, sent);
+        return new Result(open, recent, sent);
+    }
+}

@@ -1,4 +1,4 @@
-export type AuthUser = { id: number; email: string; nickname: string; world: string | null; emailVerified: boolean; hasPassword: boolean };
+export type AuthUser = { id: number; email: string; nickname: string; world: string | null; emailVerified: boolean; hasPassword: boolean; replyNotify: boolean };
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; messages: string[]; code?: string };
 
@@ -50,6 +50,21 @@ export function updateProfile(nickname: string, world: string) {
   return request<AuthUser>("/api/users/me", {
     method: "PATCH",
     body: JSON.stringify({ nickname, world }),
+  });
+}
+
+export function setReplyNotify(replyNotify: boolean) {
+  return request<AuthUser>("/api/users/me/notifications", {
+    method: "PATCH",
+    body: JSON.stringify({ replyNotify }),
+  });
+}
+
+/** 로그인한 상태에서 비밀번호를 바꾼다. 다른 기기는 로그아웃되고 지금 기기만 이어진다. */
+export function changePassword(currentPassword: string, newPassword: string) {
+  return request<AuthUser>("/api/users/me/password", {
+    method: "POST",
+    body: JSON.stringify({ currentPassword, newPassword }),
   });
 }
 

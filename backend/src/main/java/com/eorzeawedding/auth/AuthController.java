@@ -95,6 +95,6 @@ public class AuthController {
 
     static UserResponse toResponse(User user) {
         return new UserResponse(user.getId(), user.getEmail(), user.getNickname(), user.getWorld(),
-                user.isEmailVerified(), user.hasPassword());
+                user.isEmailVerified(), user.hasPassword(), user.isReplyNotify());
     }
 }

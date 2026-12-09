@@ -1,6 +1,8 @@
 package com.eorzeawedding.user;
 
 import com.eorzeawedding.auth.AuthCookies;
+import com.eorzeawedding.auth.AuthDtos.NotificationRequest;
+import com.eorzeawedding.auth.AuthDtos.PasswordChangeRequest;
 import com.eorzeawedding.auth.AuthDtos.ProfileRequest;
 import com.eorzeawedding.auth.AuthDtos.UserResponse;
 import com.eorzeawedding.auth.AuthDtos.WithdrawRequest;
@@ -47,9 +49,28 @@ public class UserController {
         return toResponse(accountService.updateProfile(Principals.userId(jwt), request.nickname(), request.world()));
     }
 
+    @PatchMapping("/me/notifications")
+    public UserResponse updateNotifications(@AuthenticationPrincipal Jwt jwt,
+                                            @RequestBody NotificationRequest request) {
+        return toResponse(accountService.setReplyNotify(Principals.userId(jwt), request.replyNotify()));
+    }
+
     private static UserResponse toResponse(User user) {
         return new UserResponse(user.getId(), user.getEmail(), user.getNickname(), user.getWorld(),
-                user.isEmailVerified(), user.hasPassword());
+                user.isEmailVerified(), user.hasPassword(), user.isReplyNotify());
+    }
+
+    /** 비밀번호를 바꾸고, 지금 쓰는 기기만 새 로그인으로 이어 준다. 다른 기기는 로그아웃된다. */
+    @PostMapping("/me/password")
+    public ResponseEntity<UserResponse> changePassword(@AuthenticationPrincipal Jwt jwt,
+                                                       @Valid @RequestBody PasswordChangeRequest request) {
+        User user = accountService.changePassword(Principals.userId(jwt), request.currentPassword(),
+                request.newPassword());
+        AuthService.AuthResult session = authService.loginAs(user);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cookies.access(session.accessToken()))
+                .header(HttpHeaders.SET_COOKIE, cookies.refresh(session.refreshToken()))
+                .body(toResponse(session.user()));
     }
 
     /** 인증 메일을 다시 보낸다. */

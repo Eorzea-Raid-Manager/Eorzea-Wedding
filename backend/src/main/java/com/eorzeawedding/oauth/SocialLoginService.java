@@ -3,6 +3,7 @@ package com.eorzeawedding.oauth;
 import com.eorzeawedding.auth.AuthService;
 import com.eorzeawedding.auth.RefreshTokenRepository;
 import com.eorzeawedding.common.ApiException;
+import com.eorzeawedding.user.EmailBanService;
 import com.eorzeawedding.user.User;
 import com.eorzeawedding.user.UserRepository;
 import java.time.Instant;
@@ -29,13 +30,16 @@ public class SocialLoginService {
     private final UserIdentityRepository identities;
     private final RefreshTokenRepository refreshTokens;
     private final AuthService authService;
+    private final EmailBanService emailBan;
 
     public SocialLoginService(UserRepository users, UserIdentityRepository identities,
-                              RefreshTokenRepository refreshTokens, AuthService authService) {
+                              RefreshTokenRepository refreshTokens, AuthService authService,
+                              EmailBanService emailBan) {
         this.users = users;
         this.identities = identities;
         this.refreshTokens = refreshTokens;
         this.authService = authService;
+        this.emailBan = emailBan;
     }
 
     @Transactional
@@ -73,6 +77,7 @@ public class SocialLoginService {
         if (!allowSignup) {
             throw new ApiException(HttpStatus.NOT_FOUND, "no_account", "가입된 계정이 없습니다.");
         }
+        emailBan.requireNotBanned(email);
         try {
             User user = new User(email, null, nickname(profile.name(), email), null, now, AuthService.TERMS_VERSION);
             user.markEmailVerified(now);

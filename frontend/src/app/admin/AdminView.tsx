@@ -113,6 +113,7 @@ export default function AdminView() {
             <Stat label="공개 중인 청첩장" value={overview.publicInvitations} />
             <Stat label="차단된 청첩장" value={overview.blockedInvitations} />
             <Stat label="처리 전 신고" value={overview.openReports} warn />
+            <Stat label="최근 24시간 새 신고" value={overview.newReportsLast24h} />
           </div>
         )}
         {tab === "reports" && <ReportsTab onChanged={loadOverview} />}

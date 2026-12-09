@@ -50,6 +50,10 @@ public class User {
     @Column(name = "suspend_reason")
     private String suspendReason;
 
+    /** 새 회신이 오면 하루 한 번 요약 메일을 받을지. 기본은 켜짐. */
+    @Column(name = "reply_notify", nullable = false)
+    private boolean replyNotify = true;
+
     protected User() {
     }
 
@@ -95,6 +99,14 @@ public class User {
 
     public boolean isEmailVerified() {
         return emailVerifiedAt != null;
+    }
+
+    public boolean isReplyNotify() {
+        return replyNotify;
+    }
+
+    public void setReplyNotify(boolean replyNotify) {
+        this.replyNotify = replyNotify;
     }
 
     public void markEmailVerified(Instant now) {

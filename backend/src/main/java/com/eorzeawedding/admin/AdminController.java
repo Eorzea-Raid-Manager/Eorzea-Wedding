@@ -5,6 +5,7 @@ import com.eorzeawedding.admin.AdminDtos.AdminLog;
 import com.eorzeawedding.admin.AdminDtos.AdminUser;
 import com.eorzeawedding.admin.AdminDtos.Overview;
 import com.eorzeawedding.admin.AdminDtos.PageOf;
+import com.eorzeawedding.admin.AdminDtos.BanReleaseRequest;
 import com.eorzeawedding.admin.AdminDtos.ReasonRequest;
 import com.eorzeawedding.auth.Principals;
 import com.eorzeawedding.report.ReportDtos.ActionRequest;
@@ -72,6 +73,13 @@ public class AdminController {
     public void deleteUser(@AuthenticationPrincipal Jwt jwt, @PathVariable Long userId,
                            @Valid @RequestBody ReasonRequest request) {
         service.deleteUser(Principals.userId(jwt), userId, request.reason());
+    }
+
+    /** 강제 탈퇴로 막힌 이메일의 재가입 차단을 푼다. 막혀 있지 않은 이메일이면 404. */
+    @PostMapping("/api/admin/email-bans/release")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void releaseEmailBan(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody BanReleaseRequest request) {
+        service.releaseEmailBan(Principals.userId(jwt), request.email(), request.reason());
     }
 
     @GetMapping("/api/admin/invitations")

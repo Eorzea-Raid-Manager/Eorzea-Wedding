@@ -61,12 +61,56 @@ public class AccountService {
         this.maxWrongPasswords = maxWrongPasswords;
     }
 
+    /**
+     * 로그인한 상태에서 비밀번호를 바꾼다. 현재 비밀번호를 다시 확인하고, 바꾸면 모든 기기의 로그인을 끊는다.
+     * (호출한 쪽이 새 로그인 쿠키를 발급해 지금 쓰는 기기만 이어 간다)
+     */
+    @Transactional
+    public User changePassword(Long userId, String currentPassword, String newPassword) {
+        String key = "change-password|" + userId;
+        if (limiter.isBlocked(key, maxWrongPasswords)) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "too_many_attempts",
+                    "시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.");
+        }
+        User user = users.findById(userId).orElseThrow(() ->
+                new ApiException(HttpStatus.UNAUTHORIZED, "invalid_session", "다시 로그인해 주세요."));
+        if (!user.hasPassword()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "no_password",
+                    "비밀번호 없이 가입한 계정입니다. 로그인 화면의 '비밀번호 재설정'으로 비밀번호를 만들 수 있습니다.");
+        }
+        if (newPassword.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "비밀번호가 너무 깁니다.");
+        }
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            limiter.record(key);
+            throw new ApiException(HttpStatus.FORBIDDEN, "wrong_password", "현재 비밀번호가 올바르지 않습니다.");
+        }
+        if (passwordEncoder.matches(newPassword, user.getPasswordHash())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "same_password", "현재 비밀번호와 다른 비밀번호를 입력해 주세요.");
+        }
+        user.changePassword(passwordEncoder.encode(newPassword));
+        // 아래 일괄 갱신은 영속성 컨텍스트를 비우므로, 바뀐 내용을 먼저 DB 에 반영한다.
+        users.flush();
+        refreshTokens.revokeAllForUser(userId, java.time.Instant.now());
+        limiter.clear(key);
+        return user;
+    }
+
     /** 닉네임과 서버를 바꾼다. 서버는 비워 둘 수 있다. */
     @Transactional
     public User updateProfile(Long userId, String nickname, String world) {
         User user = users.findById(userId).orElseThrow(() ->
                 new ApiException(HttpStatus.UNAUTHORIZED, "invalid_session", "다시 로그인해 주세요."));
         user.changeProfile(nickname.trim(), AuthService.blankToNull(world));
+        return user;
+    }
+
+    /** 새 회신 메일 알림을 켜거나 끈다. */
+    @Transactional
+    public User setReplyNotify(Long userId, boolean on) {
+        User user = users.findById(userId).orElseThrow(() ->
+                new ApiException(HttpStatus.UNAUTHORIZED, "invalid_session", "다시 로그인해 주세요."));
+        user.setReplyNotify(on);
         return user;
     }
 

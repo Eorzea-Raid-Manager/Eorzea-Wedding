@@ -29,6 +29,11 @@ public class AdminGuard {
                 .collect(Collectors.toUnmodifiableSet());
     }
 
+    /** 운영자 이메일 목록. 알림 메일을 보낼 때 쓴다. */
+    public Set<String> emails() {
+        return adminEmails;
+    }
+
     public boolean isAdminEmail(String email) {
         return email != null && adminEmails.contains(email.trim().toLowerCase(Locale.ROOT));
     }

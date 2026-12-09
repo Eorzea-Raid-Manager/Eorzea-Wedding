@@ -26,6 +26,9 @@
 - 내 청첩장 목록에서 관리 권한이 있는 사람이 **예식 완료 처리**를 하면 `completed_at`이 기록되고, 그날부터 180일(`PhotoRetention.DAYS`, 처리방침·약관과 같은 값) 뒤에 올린 사진과 받은 회신이 삭제됩니다. 처리 전에 화면에서 이를 알리고, 처리 후에는 삭제 예정일·남은 날짜·사진 내려받기를 보여 줍니다. 완료 되돌리기를 하면 기간이 초기화됩니다.
 - 삭제 대상: 사진 파일과 `invitation_images` 기록, 청첩장 안의 사진 주소(커버·갤러리·사진 위치). 하객 화면에는 사진 대신 템플릿 기본 그림이 보입니다. 하객이 보낸 회신(`invitation_responses`)도 같은 때에 지웁니다. 청첩장 글, 체크리스트, 방명록, 웨딩 자체는 남습니다. 삭제한 시각은 `weddings.photos_purged_at`(V16)입니다.
 - 삭제는 `POST /api/internal/retention/purge`가 합니다. 헤더 `X-Cron-Secret`이 환경 변수 `CRON_SECRET`과 같을 때만 실행하고, 비어 있거나 틀리면 404입니다. Cloud Run은 접속이 없으면 서버가 꺼져 내부 스케줄러가 돌지 않으므로 Cloud Scheduler가 하루에 한 번 호출합니다. (`docs/배포.md`)
+- 알림 메일: `POST /api/internal/notify/reports`(운영자에게 처리 대기 신고 건수), `POST /api/internal/notify/responses`(주인에게 최근 24시간 새 회신 건수)도 같은 비밀 값으로 하루 한 번 호출합니다. 메일에는 건수와 주소만 담고 하객 이름은 담지 않습니다. 회신 알림은 `users.reply_notify`(V19)로 끌 수 있습니다.
+- 강제 탈퇴한 이메일은 SHA-256 해시만 `banned_emails`(V18)에 두어 재가입을 막고, 운영자 화면에서 풀 수 있습니다.
+- 주인용 요약은 `GET /api/weddings/{id}/dashboard`(회신·체크리스트·방명록 개수, 방문 수는 모으지 않음), 운영자 개요에는 최근 24시간 새 신고가 더해졌습니다.
 - 웨딩마다 따로 처리해 한 곳의 실패가 다른 곳을 막지 않으며, 결과는 `{purged, failed}`로 돌려주고 로그에도 남깁니다.
 
 ## 신고와 운영자 화면

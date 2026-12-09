@@ -13,6 +13,8 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
 
     long countByStatus(String status);
 
+    long countByStatusAndCreatedAtAfter(String status, Instant since);
+
     /** 웨딩의 방명록 글별로 처리 전 신고가 몇 건인지. [글 번호, 건수] */
     @Query("select r.targetId, count(r) from Report r where r.weddingId = :weddingId "
             + "and r.kind = 'guestbook' and r.status = 'open' group by r.targetId")

@@ -190,6 +190,7 @@ export type AdminOverview = {
   publicInvitations: number;
   blockedInvitations: number;
   openReports: number;
+  newReportsLast24h: number;
 };
 export type AdminUser = {
   id: number;
@@ -228,12 +229,27 @@ export type AdminLog = {
 };
 export type PageOf<T> = { items: T[]; page: number; hasNext: boolean };
 
+export type WeddingDashboard = {
+  ceremonyDate: string | null;
+  status: string;
+  replies: number;
+  attending: number;
+  declined: number;
+  undecided: number;
+  checklistTotal: number;
+  checklistDone: number;
+  guestbook: number;
+};
+export const getDashboard = (weddingId: number) => authed<WeddingDashboard>(`/api/weddings/${weddingId}/dashboard`);
+
 export const getAdminOverview = () => authed<AdminOverview>("/api/admin/overview");
 export const searchAdminUsers = (q: string, page: number) =>
   authed<PageOf<AdminUser>>(`/api/admin/users?q=${encodeURIComponent(q)}&page=${page}`);
 export const suspendUser = (userId: number, reason: string) =>
   authed<void>(`/api/admin/users/${userId}/suspend`, json("POST", { reason }));
 export const unsuspendUser = (userId: number) => authed<void>(`/api/admin/users/${userId}/unsuspend`, json("POST"));
+export const releaseEmailBan = (email: string, reason: string) =>
+  authed<void>("/api/admin/email-bans/release", json("POST", { email, reason }));
 export const forceDeleteUser = (userId: number, reason: string) =>
   authed<void>(`/api/admin/users/${userId}/delete`, json("POST", { reason }));
 export const searchAdminInvitations = (q: string, page: number) =>

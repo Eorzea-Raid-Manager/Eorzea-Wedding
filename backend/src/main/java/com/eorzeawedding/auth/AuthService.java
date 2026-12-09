@@ -1,6 +1,7 @@
 package com.eorzeawedding.auth;
 
 import com.eorzeawedding.common.ApiException;
+import com.eorzeawedding.user.EmailBanService;
 import com.eorzeawedding.user.User;
 import com.eorzeawedding.user.UserRepository;
 import java.nio.charset.StandardCharsets;
@@ -28,6 +29,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthProperties props;
     private final AttemptLimiter limiter;
+    private final EmailBanService emailBan;
     private final int loginPerPair;
     private final int loginPerEmail;
     private final int loginPerIp;
@@ -37,6 +39,7 @@ public class AuthService {
 
     public AuthService(UserRepository users, RefreshTokenRepository refreshTokens, TokenService tokens,
                        PasswordEncoder passwordEncoder, AuthProperties props, AttemptLimiter limiter,
+                       EmailBanService emailBan,
                        @Value("${app.throttle.login-per-pair:5}") int loginPerPair,
                        @Value("${app.throttle.login-per-email:15}") int loginPerEmail,
                        @Value("${app.throttle.login-per-ip:30}") int loginPerIp,
@@ -47,6 +50,7 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.props = props;
         this.limiter = limiter;
+        this.emailBan = emailBan;
         this.loginPerPair = loginPerPair;
         this.loginPerEmail = loginPerEmail;
         this.loginPerIp = loginPerIp;
@@ -71,6 +75,7 @@ public class AuthService {
         if (users.existsByEmail(normalized)) {
             throw emailTaken();
         }
+        emailBan.requireNotBanned(normalized);
         try {
             return users.saveAndFlush(new User(normalized, passwordEncoder.encode(password), nickname.trim(),
                     blankToNull(world), Instant.now(), TERMS_VERSION));
