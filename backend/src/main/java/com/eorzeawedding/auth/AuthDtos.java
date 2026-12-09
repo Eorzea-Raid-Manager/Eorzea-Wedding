@@ -1,5 +1,6 @@
 package com.eorzeawedding.auth;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -19,7 +20,9 @@ public final class AuthDtos {
             String password,
             @NotBlank(message = "닉네임을 입력해 주세요.")
             @Size(min = 2, max = 20, message = "닉네임은 2자 이상 20자 이하로 입력해 주세요.")
-            String nickname) {
+            String nickname,
+            @AssertTrue(message = "이용약관과 개인정보 처리방침에 동의해 주세요.")
+            boolean agreedToTerms) {
     }
 
     public record LoginRequest(
@@ -28,5 +31,8 @@ public final class AuthDtos {
     }
 
     public record UserResponse(Long id, String email, String nickname) {
+    }
+
+    public record WithdrawRequest(@NotBlank(message = "비밀번호를 입력해 주세요.") String password) {
     }
 }

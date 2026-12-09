@@ -1,10 +1,18 @@
 package com.eorzeawedding.user;
 
+import com.eorzeawedding.auth.AuthCookies;
 import com.eorzeawedding.auth.AuthDtos.UserResponse;
+import com.eorzeawedding.auth.AuthDtos.WithdrawRequest;
 import com.eorzeawedding.auth.AuthService;
+import com.eorzeawedding.auth.Principals;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -13,14 +21,29 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController {
 
     private final AuthService authService;
+    private final AccountService accountService;
+    private final AuthCookies cookies;
 
-    public UserController(AuthService authService) {
+    public UserController(AuthService authService, AccountService accountService, AuthCookies cookies) {
         this.authService = authService;
+        this.accountService = accountService;
+        this.cookies = cookies;
     }
 
     @GetMapping("/me")
     public UserResponse me(@AuthenticationPrincipal Jwt jwt) {
-        User user = authService.currentUser(Long.valueOf(jwt.getSubject()));
+        User user = authService.currentUser(Principals.userId(jwt));
         return new UserResponse(user.getId(), user.getEmail(), user.getNickname());
+    }
+
+    /** 회원 탈퇴. 비밀번호를 다시 받고, 끝나면 로그인 쿠키도 함께 지운다. */
+    @PostMapping("/me/withdraw")
+    public ResponseEntity<Void> withdraw(@AuthenticationPrincipal Jwt jwt,
+                                         @Valid @RequestBody WithdrawRequest request) {
+        accountService.withdraw(Principals.userId(jwt), request.password());
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, cookies.clearAccess())
+                .header(HttpHeaders.SET_COOKIE, cookies.clearRefresh())
+                .build();
     }
 }

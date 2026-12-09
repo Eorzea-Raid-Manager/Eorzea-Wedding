@@ -1023,6 +1023,12 @@ function Rsvp({
           >
             {sending ? "보내는 중…" : "회신 보내기"}
           </button>
+          <p style={{ margin: "14px 0 0", fontSize: 12, lineHeight: 1.7, color: "var(--muted)" }}>
+            보내는 이름과 내용은 신랑·신부와 함께 준비하는 분께 전달됩니다.{" "}
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>
+              개인정보 처리방침
+            </a>
+          </p>
           {error && (
             <p role="alert" style={{ margin: "12px 0 0", fontSize: 13, color: "var(--text)" }}>
               {error}
@@ -1151,6 +1157,12 @@ function Guestbook({
           >
             {sending ? "남기는 중…" : "방명록 남기기"}
           </button>
+          <p style={{ margin: "14px 0 0", fontSize: 12, lineHeight: 1.7, color: "var(--muted)" }}>
+            남긴 이름과 내용은 청첩장을 보는 모든 분께 공개됩니다.{" "}
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>
+              개인정보 처리방침
+            </a>
+          </p>
           {error && (
             <p role="alert" style={{ margin: "12px 0 0", fontSize: 13, color: "var(--text)" }}>
               {error}

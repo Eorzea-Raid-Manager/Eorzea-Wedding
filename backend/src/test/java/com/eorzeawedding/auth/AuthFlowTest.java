@@ -16,6 +16,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -29,6 +30,8 @@ class AuthFlowTest {
 
     @Autowired
     MockMvc mockMvc;
+    @Autowired
+    JdbcTemplate jdbc;
 
     private static String uniqueEmail() {
         return "user-" + UUID.randomUUID() + "@example.com";
@@ -38,7 +41,7 @@ class AuthFlowTest {
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"email":"%s","password":"%s","nickname":"서늬"}
+                                {"email":"%s","password":"%s","nickname":"서늬","agreedToTerms":true}
                                 """.formatted(email, PASSWORD)))
                 .andExpect(status().isCreated());
     }
@@ -86,7 +89,7 @@ class AuthFlowTest {
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"email":"%s","password":"%s","nickname":"다른이름"}
+                                {"email":"%s","password":"%s","nickname":"다른이름","agreedToTerms":true}
                                 """.formatted(email.toUpperCase(), PASSWORD)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error").value("email_taken"));
@@ -106,10 +109,32 @@ class AuthFlowTest {
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"email":"not-an-email","password":"short","nickname":"a"}
+                                {"email":"not-an-email","password":"short","nickname":"a","agreedToTerms":true}
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("invalid_request"));
+    }
+
+    @Test
+    void 약관에_동의하지_않으면_가입할_수_없다() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"%s","password":"%s","nickname":"서늬"}
+                                """.formatted(uniqueEmail(), PASSWORD)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messages[0]").value("이용약관과 개인정보 처리방침에 동의해 주세요."));
+    }
+
+    @Test
+    void 가입하면_동의한_시각과_약관_판이_기록된다() throws Exception {
+        String email = uniqueEmail();
+        register(email);
+        String version = jdbc.queryForObject("select terms_version from users where email = ?", String.class, email);
+        Integer agreed = jdbc.queryForObject(
+                "select count(*) from users where email = ? and terms_agreed_at is not null", Integer.class, email);
+        assertEquals(AuthService.TERMS_VERSION, version);
+        assertEquals(1, agreed);
     }
 
     @Test

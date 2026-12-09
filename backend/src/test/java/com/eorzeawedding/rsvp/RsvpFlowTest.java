@@ -35,7 +35,7 @@ class RsvpFlowTest {
         String email = "rsvp-" + UUID.randomUUID() + "@example.com";
         mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"email":"%s","password":"%s","nickname":"테스터"}
+                        {"email":"%s","password":"%s","nickname":"테스터","agreedToTerms":true}
                         """.formatted(email, PASSWORD))).andExpect(status().isCreated());
         MvcResult r = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("""

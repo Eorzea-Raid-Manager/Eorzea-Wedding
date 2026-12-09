@@ -195,6 +195,20 @@ export default function MyWeddings() {
           </form>
         )}
       </section>
+
+      <p className="mt-16 border-t border-[#E9E5DD] pt-6 text-[13px] text-[#89857E]">
+        <Link href="/account" className="underline underline-offset-4">
+          계정
+        </Link>
+        <span className="mx-2">·</span>
+        <Link href="/terms" className="underline underline-offset-4">
+          이용약관
+        </Link>
+        <span className="mx-2">·</span>
+        <Link href="/privacy" className="underline underline-offset-4">
+          개인정보 처리방침
+        </Link>
+      </p>
     </main>
   );
 }

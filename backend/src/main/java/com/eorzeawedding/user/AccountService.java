@@ -1,0 +1,93 @@
+package com.eorzeawedding.user;
+
+import com.eorzeawedding.auth.AttemptLimiter;
+import com.eorzeawedding.auth.RefreshTokenRepository;
+import com.eorzeawedding.common.ApiException;
+import com.eorzeawedding.image.ImageService;
+import com.eorzeawedding.image.InvitationImageRepository;
+import com.eorzeawedding.member.WeddingInviteRepository;
+import com.eorzeawedding.wedding.Wedding;
+import com.eorzeawedding.wedding.WeddingMemberRepository;
+import com.eorzeawedding.wedding.WeddingRepository;
+import java.util.List;
+import java.util.Set;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 회원 탈퇴.
+ * 내가 만든 웨딩은 청첩장, 회신, 방명록, 사진 파일까지 모두 지운다. (되돌릴 수 없다)
+ * 다른 사람이 만든 웨딩에서는 내 멤버 기록만 지우고, 내가 올린 사진은 그 웨딩에 남긴다.
+ */
+@Service
+public class AccountService {
+
+    private final UserRepository users;
+    private final RefreshTokenRepository refreshTokens;
+    private final WeddingRepository weddings;
+    private final WeddingMemberRepository members;
+    private final ImageService images;
+    private final InvitationImageRepository imageRows;
+    private final WeddingInviteRepository invites;
+    private final PasswordEncoder passwordEncoder;
+    private final AttemptLimiter limiter;
+    private final int maxWrongPasswords;
+
+    public AccountService(UserRepository users, RefreshTokenRepository refreshTokens, WeddingRepository weddings,
+                          WeddingMemberRepository members, ImageService images,
+                          InvitationImageRepository imageRows, WeddingInviteRepository invites,
+                          PasswordEncoder passwordEncoder, AttemptLimiter limiter,
+                          @Value("${app.throttle.login-per-pair:5}") int maxWrongPasswords) {
+        this.users = users;
+        this.refreshTokens = refreshTokens;
+        this.weddings = weddings;
+        this.members = members;
+        this.images = images;
+        this.imageRows = imageRows;
+        this.invites = invites;
+        this.passwordEncoder = passwordEncoder;
+        this.limiter = limiter;
+        this.maxWrongPasswords = maxWrongPasswords;
+    }
+
+    @Transactional
+    public void withdraw(Long userId, String password) {
+        // 로그인 중인 사람이어도 비밀번호를 다시 확인한다. (자리를 비운 사이에 계정이 지워지는 일을 막는다)
+        String key = "withdraw|" + userId;
+        if (limiter.isBlocked(key, maxWrongPasswords)) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "too_many_attempts",
+                    "시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.");
+        }
+        User user = users.findById(userId).orElseThrow(() ->
+                new ApiException(HttpStatus.UNAUTHORIZED, "invalid_session", "다시 로그인해 주세요."));
+        if (!passwordEncoder.matches(password, user.getPasswordHash())) {
+            limiter.record(key);
+            throw new ApiException(HttpStatus.FORBIDDEN, "wrong_password", "비밀번호가 올바르지 않습니다.");
+        }
+
+        // 함께 쓰는 웨딩을 말없이 지우면 배우자의 청첩장까지 사라진다. 먼저 정리하도록 막는다.
+        List<Wedding> owned = weddings.findAllByOwnerId(userId);
+        for (Wedding wedding : owned) {
+            if (members.countByWeddingId(wedding.getId()) > 1) {
+                throw new ApiException(HttpStatus.CONFLICT, "shared_wedding",
+                        "함께 편집 중인 웨딩 '" + wedding.getTitle() + "'이(가) 있습니다. "
+                                + "멤버를 내보내거나 웨딩을 삭제한 뒤 탈퇴해 주세요.");
+            }
+        }
+
+        for (Wedding wedding : owned) {
+            images.retainOnly(wedding.getId(), Set.of());
+            weddings.delete(wedding);
+        }
+        members.deleteAllForUser(userId);
+        imageRows.clearUploader(userId);
+        invites.clearCreator(userId);
+        invites.clearUsedBy(userId);
+        refreshTokens.deleteAllForUser(userId);
+        users.deleteById(userId);
+        limiter.clear(key);
+    }
+}

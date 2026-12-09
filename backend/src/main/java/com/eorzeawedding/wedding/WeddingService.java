@@ -1,10 +1,12 @@
 package com.eorzeawedding.wedding;
 
 import com.eorzeawedding.common.ApiException;
+import com.eorzeawedding.image.ImageService;
 import com.eorzeawedding.wedding.WeddingDtos.WeddingRequest;
 import com.eorzeawedding.wedding.WeddingDtos.WeddingResponse;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,11 +20,14 @@ public class WeddingService {
     private final WeddingRepository weddings;
     private final WeddingMemberRepository members;
     private final WeddingAccess access;
+    private final ImageService images;
 
-    public WeddingService(WeddingRepository weddings, WeddingMemberRepository members, WeddingAccess access) {
+    public WeddingService(WeddingRepository weddings, WeddingMemberRepository members, WeddingAccess access,
+                          ImageService images) {
         this.weddings = weddings;
         this.members = members;
         this.access = access;
+        this.images = images;
     }
 
     @Transactional
@@ -87,6 +92,7 @@ public class WeddingService {
         if (!me.isOwner()) {
             throw new ApiException(HttpStatus.FORBIDDEN, "forbidden", "웨딩을 만든 사람만 삭제할 수 있습니다.");
         }
+        images.retainOnly(weddingId, Set.of());
         weddings.delete(load(weddingId));
     }
 

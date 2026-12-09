@@ -19,7 +19,7 @@ public class InvitationImage {
     @Column(name = "wedding_id", nullable = false)
     private Long weddingId;
 
-    @Column(name = "uploader_id", nullable = false)
+    @Column(name = "uploader_id")
     private Long uploaderId;
 
     @Column(name = "object_key", nullable = false)

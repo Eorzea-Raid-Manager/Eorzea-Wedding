@@ -1,6 +1,7 @@
 package com.eorzeawedding.guestbook;
 
 import com.eorzeawedding.auth.Principals;
+import com.eorzeawedding.common.ClientIpResolver;
 import com.eorzeawedding.guestbook.GuestbookDtos.GuestbookRequest;
 import com.eorzeawedding.guestbook.GuestbookDtos.OwnerEntry;
 import com.eorzeawedding.guestbook.GuestbookDtos.PublicEntry;
@@ -24,9 +25,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class GuestbookController {
 
     private final GuestbookService service;
+    private final ClientIpResolver clientIp;
 
-    public GuestbookController(GuestbookService service) {
+    public GuestbookController(GuestbookService service, ClientIpResolver clientIp) {
         this.service = service;
+        this.clientIp = clientIp;
     }
 
     /** 하객용. 로그인이 필요 없다. */
@@ -39,7 +42,7 @@ public class GuestbookController {
     @ResponseStatus(HttpStatus.CREATED)
     public void submit(@PathVariable String slug, @Valid @RequestBody GuestbookRequest request,
                        HttpServletRequest http) {
-        service.submit(slug, request, http.getRemoteAddr());
+        service.submit(slug, request, clientIp.resolve(http));
     }
 
     @GetMapping("/api/weddings/{weddingId}/guestbook")

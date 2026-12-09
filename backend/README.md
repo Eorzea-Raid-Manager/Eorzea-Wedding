@@ -64,3 +64,53 @@ Java 21, Spring Boot 3.5, Gradle.
 - 받은 사람은 로그인한 뒤 `GET /api/invites/{token}` 으로 미리 보기, `POST /api/invites/{token}/accept` 로 합류한다. 이미 멤버이면 링크를 쓰지 않고 그대로 둔다.
 - `GET /api/weddings/{id}/members` 멤버 목록, `PATCH .../members/{userId}` 권한 변경(`read`/`write`), `DELETE .../members/{userId}` 내보내기 또는(자기 자신이면) 나가기. 만든 사람은 바꾸거나 나갈 수 없다.
 - 웨딩 하나에 최대 5명이고, 쓰지 않은 초대도 자리를 차지한다. 웨딩 삭제는 만든 사람만 할 수 있다.
+
+## 사진 저장소 (Cloud Storage)
+- `app.storage.type` 으로 고른다. `local`(기본)은 내 PC 의 `./uploads`, `gcs` 는 Cloud Storage 이다. 운영 프로필(`prod`)은 `gcs` 로 고정되어 있고, Cloud Run 의 디스크는 재시작하면 사라지므로 `local` 을 쓰면 안 된다.
+- `gcs` 일 때는 환경 변수 `GCS_BUCKET` 에 버킷 이름이 꼭 있어야 하고, 없으면 서버가 시작하지 않는다. 객체는 `images/{키}` 로 저장한다.
+- 인증은 키 파일 없이 실행 환경의 서비스 계정(Application Default Credentials)을 쓴다. 버킷은 비공개이고, 사진은 `/api/images/{key}` 를 거쳐서만 보인다.
+- 준비 절차 (한 번만):
+  1. 버킷 만들기: `gcloud storage buckets create gs://버킷이름 --location=asia-northeast3 --uniform-bucket-level-access --public-access-prevention`
+  2. Cloud Run 서비스 계정에 권한 주기: `gcloud storage buckets add-iam-policy-binding gs://버킷이름 --member=serviceAccount:서비스계정 --role=roles/storage.objectUser`
+  3. Cloud Run 환경 변수에 `GCS_BUCKET=버킷이름` 추가
+- 내 PC 에서 진짜 버킷으로 시험하려면 `gcloud auth application-default login` 을 한 뒤 환경 변수 `APP_STORAGE_TYPE=gcs`, `GCS_BUCKET=버킷이름` 을 주고 실행한다.
+- `GcsImageStorageTest` 는 실제 버킷 없이 클라이언트를 흉내 내어 이름 규칙과 오류 처리만 확인한다. 실제 버킷과의 연결은 위 방법으로 한 번 확인해야 한다.
+- 아직 없는 것: 예식 후 180일이 지난 사진의 자동 삭제 (기획서의 보관 기간). 기획서대로 매일 실행하는 배치 작업으로 따로 만들어야 한다. (버킷 수명 주기 규칙은 생성일 기준이라 예식 완료일과 맞지 않는다.)
+
+## 로그인·가입 횟수 제한
+
+같은 접속자가 비밀번호를 계속 틀리면 잠시 막습니다. 서버 메모리로만 세므로 서버를 재시작하면 초기화되고, 서버가 여러 대면 대수만큼 한도가 늘어납니다.
+
+| 설정 | 기본값 | 의미 |
+|---|---|---|
+| `app.throttle.window` | 10m | 횟수를 세는 시간 |
+| `app.throttle.login-per-pair` | 5 | 같은 IP + 같은 이메일 실패 한도 |
+| `app.throttle.login-per-email` | 15 | 같은 이메일 실패 한도 (IP가 바뀌어도) |
+| `app.throttle.login-per-ip` | 30 | 같은 IP 실패 한도 |
+| `app.throttle.register-per-ip` | 10 | 같은 IP 가입 시도 한도 |
+
+한도를 넘으면 `429 too_many_attempts`를 돌려줍니다. 없는 이메일로 시도해도 횟수에 들어갑니다.
+
+## 요청 로그와 요청 ID
+
+- 요청마다 `X-Request-Id`를 응답 헤더에 붙이고, 로그에 `requestId`로 남깁니다. 요청이 헤더로 값을 보내면 그대로 이어 씁니다.
+- 한 요청에 한 줄(`메서드 경로 상태 ms`)을 INFO로 남깁니다. `/actuator/health`는 제외하고, 초대 토큰(`/api/invites/*`)과 사진 키(`/api/images/*`)는 경로에서 가립니다.
+- `prod` 프로필은 Cloud Logging 형식(JSON)으로 출력합니다.
+
+## 접속자 IP 설정
+
+`app.client-ip.trusted-entries`는 `X-Forwarded-For`에서 **오른쪽 몇 번째 값을 접속자로 볼지**입니다.
+
+- `0`(기본): 헤더를 쓰지 않고 연결 주소를 씁니다. 로컬 개발용입니다.
+- 1 이상: 오른쪽에서 그 번째 값을 씁니다. 값이 없거나 형식이 이상하면 연결 주소로 돌아갑니다.
+- 환경변수로는 `APP_CLIENTIP_TRUSTEDENTRIES`입니다. 배포 후 맞는 값을 찾는 방법은 `docs/배포.md` 5번을 보세요.
+
+## 회원 탈퇴와 약관 동의
+
+- `POST /api/users/me/withdraw` `{"password": "..."}`: 비밀번호를 다시 확인한 뒤 탈퇴합니다. 성공하면 204와 함께 로그인 쿠키를 지웁니다.
+  - 내가 만든 웨딩은 청첩장, 회신, 방명록, 사진 파일까지 모두 삭제합니다.
+  - 함께 편집 중인 멤버가 있는 웨딩이 있으면 `409 shared_wedding`으로 막습니다. 멤버를 내보내거나 웨딩을 삭제해야 합니다.
+  - 다른 사람의 웨딩에 참여만 한 경우 내 멤버 기록만 지우고, 내가 올린 사진은 남기되 올린 사람 표시만 비웁니다. (V7)
+  - 비밀번호를 연속으로 틀리면 `429`로 잠시 막습니다. (`app.throttle.login-per-pair` 기준)
+- 가입할 때 `agreedToTerms: true`가 있어야 합니다. 동의한 시각과 약관 판은 `users.terms_agreed_at`, `users.terms_version`에 남깁니다. (V8)
+- 약관·방침 내용을 바꾸면 `AuthService.TERMS_VERSION`과 프론트 `src/lib/legal.ts`의 날짜를 함께 바꿉니다.

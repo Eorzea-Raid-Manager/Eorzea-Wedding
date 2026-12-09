@@ -6,6 +6,7 @@ import com.eorzeawedding.user.UserRepository;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Locale;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,6 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AuthService {
 
+    /** 지금 시행 중인 이용약관·개인정보 처리방침의 날짜. 내용을 바꾸면 프론트(legal.ts)의 날짜와 함께 바꾼다. */
+    public static final String TERMS_VERSION = "2026-12-09";
+
     /** BCrypt 는 72바이트를 넘는 비밀번호를 처리하지 못한다. */
     private static final int MAX_PASSWORD_BYTES = 72;
 
@@ -23,16 +27,30 @@ public class AuthService {
     private final TokenService tokens;
     private final PasswordEncoder passwordEncoder;
     private final AuthProperties props;
+    private final AttemptLimiter limiter;
+    private final int loginPerPair;
+    private final int loginPerEmail;
+    private final int loginPerIp;
+    private final int registerPerIp;
     /** 없는 이메일로 로그인할 때도 해시 비교 시간을 비슷하게 맞추기 위한 값. */
     private final String dummyHash;
 
     public AuthService(UserRepository users, RefreshTokenRepository refreshTokens, TokenService tokens,
-                       PasswordEncoder passwordEncoder, AuthProperties props) {
+                       PasswordEncoder passwordEncoder, AuthProperties props, AttemptLimiter limiter,
+                       @Value("${app.throttle.login-per-pair:5}") int loginPerPair,
+                       @Value("${app.throttle.login-per-email:15}") int loginPerEmail,
+                       @Value("${app.throttle.login-per-ip:30}") int loginPerIp,
+                       @Value("${app.throttle.register-per-ip:10}") int registerPerIp) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.tokens = tokens;
         this.passwordEncoder = passwordEncoder;
         this.props = props;
+        this.limiter = limiter;
+        this.loginPerPair = loginPerPair;
+        this.loginPerEmail = loginPerEmail;
+        this.loginPerIp = loginPerIp;
+        this.registerPerIp = registerPerIp;
         this.dummyHash = passwordEncoder.encode("dummy-password-for-timing");
     }
 
@@ -40,7 +58,12 @@ public class AuthService {
     }
 
     @Transactional
-    public User register(String email, String password, String nickname) {
+    public User register(String email, String password, String nickname, String ip) {
+        String registerKey = "register|" + ip;
+        if (limiter.isBlocked(registerKey, registerPerIp)) {
+            throw tooManyAttempts();
+        }
+        limiter.record(registerKey);
         String normalized = normalize(email);
         if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "비밀번호가 너무 깁니다.");
@@ -49,21 +72,37 @@ public class AuthService {
             throw emailTaken();
         }
         try {
-            return users.saveAndFlush(new User(normalized, passwordEncoder.encode(password), nickname.trim()));
+            return users.saveAndFlush(new User(normalized, passwordEncoder.encode(password), nickname.trim(),
+                    Instant.now(), TERMS_VERSION));
         } catch (DataIntegrityViolationException e) {
             throw emailTaken();
         }
     }
 
     @Transactional
-    public AuthResult login(String email, String password) {
-        User user = users.findByEmail(normalize(email)).orElse(null);
+    public AuthResult login(String email, String password, String ip) {
+        String normalized = normalize(email);
+        // 같은 곳에서 같은 계정, 여러 곳에서 같은 계정, 한 곳에서 여러 계정. 세 방향을 모두 센다.
+        // 없는 이메일도 똑같이 세어서, 응답만으로 가입 여부를 알아내지 못하게 한다.
+        String pairKey = "login|" + ip + "|" + normalized;
+        String emailKey = "login-email|" + normalized;
+        String ipKey = "login-ip|" + ip;
+        if (limiter.isBlocked(pairKey, loginPerPair)
+                || limiter.isBlocked(emailKey, loginPerEmail)
+                || limiter.isBlocked(ipKey, loginPerIp)) {
+            throw tooManyAttempts();
+        }
+        User user = users.findByEmail(normalized).orElse(null);
         String hash = user != null ? user.getPasswordHash() : dummyHash;
         boolean matches = passwordEncoder.matches(password, hash);
         if (user == null || !matches) {
+            limiter.record(pairKey);
+            limiter.record(emailKey);
+            limiter.record(ipKey);
             throw new ApiException(HttpStatus.UNAUTHORIZED, "invalid_credentials",
                     "이메일 또는 비밀번호가 올바르지 않습니다.");
         }
+        limiter.clear(pairKey);
         return issue(user);
     }
 
@@ -111,6 +150,11 @@ public class AuthService {
 
     private static String normalize(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private static ApiException tooManyAttempts() {
+        return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "too_many_attempts",
+                "시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.");
     }
 
     private static ApiException emailTaken() {

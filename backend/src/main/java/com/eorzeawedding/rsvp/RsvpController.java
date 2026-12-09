@@ -1,6 +1,7 @@
 package com.eorzeawedding.rsvp;
 
 import com.eorzeawedding.auth.Principals;
+import com.eorzeawedding.common.ClientIpResolver;
 import com.eorzeawedding.rsvp.RsvpDtos.RsvpList;
 import com.eorzeawedding.rsvp.RsvpDtos.RsvpRequest;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,9 +25,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class RsvpController {
 
     private final RsvpService service;
+    private final ClientIpResolver clientIp;
 
-    public RsvpController(RsvpService service) {
+    public RsvpController(RsvpService service, ClientIpResolver clientIp) {
         this.service = service;
+        this.clientIp = clientIp;
     }
 
     /** 하객이 로그인 없이 보내는 참석 회신. */
@@ -34,7 +37,7 @@ public class RsvpController {
     @ResponseStatus(HttpStatus.CREATED)
     public void submit(@PathVariable String slug, @Valid @RequestBody RsvpRequest request,
                        HttpServletRequest http) {
-        service.submit(slug, request, http.getRemoteAddr());
+        service.submit(slug, request, clientIp.resolve(http));
     }
 
     @GetMapping("/api/weddings/{weddingId}/responses")

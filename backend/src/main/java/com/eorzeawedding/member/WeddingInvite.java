@@ -28,7 +28,7 @@ public class WeddingInvite {
     @Column(nullable = false)
     private String permission;
 
-    @Column(name = "created_by", nullable = false)
+    @Column(name = "created_by")
     private Long createdBy;
 
     @Column(name = "expires_at", nullable = false)

@@ -28,8 +28,19 @@ app:
     refresh-ttl: 14d
     cookie-secure: true
   storage:
-    type: local            # 배포할 때 Cloud Storage 구현을 만들어 gcs 로 바꾼다. (Cloud Run 디스크는 임시)
+    type: local            # local: 내 PC 디스크, gcs: Cloud Storage. (Cloud Run 디스크는 임시라서 운영은 gcs)
     local-dir: ./uploads
+    gcs:
+      bucket: ${GCS_BUCKET:}   # type 이 gcs 일 때만 쓴다. 비어 있으면 시작하지 않는다.
+      prefix: images/
+  client-ip:
+    trusted-entries: 0     # 0: 직접 연결 주소 사용(내 PC). 운영은 X-Forwarded-For 의 오른쪽에서 몇 번째가 접속자인지 (docs/배포.md)
+  throttle:
+    window: 10m            # 로그인 실패·가입 시도를 세는 시간
+    login-per-pair: 5      # 같은 곳에서 같은 계정으로 실패할 수 있는 횟수
+    login-per-email: 15    # 여러 곳에서 같은 계정으로 실패할 수 있는 횟수
+    login-per-ip: 30       # 한 곳에서 여러 계정으로 실패할 수 있는 횟수
+    register-per-ip: 10    # 한 곳에서 가입을 시도할 수 있는 횟수
   invite:
     ttl: 7d                # 공동 편집자 초대 링크가 유효한 기간
   rsvp:

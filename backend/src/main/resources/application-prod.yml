@@ -10,7 +10,12 @@ spring:
 app:
   auth:
     jwt-secret: ${JWT_SECRET}
+  storage:
+    type: gcs              # 운영은 Cloud Storage. GCS_BUCKET 환경 변수에 버킷 이름을 넣는다.
 
 logging:
+  structured:
+    format:
+      console: gcp         # Cloud Logging 이 심각도와 요청 ID(MDC)를 바로 읽는 JSON 형식
   level:
     root: info

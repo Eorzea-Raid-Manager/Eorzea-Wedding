@@ -26,4 +26,13 @@ public interface WeddingInviteRepository extends JpaRepository<WeddingInvite, Lo
     @Query("update WeddingInvite i set i.usedAt = :now, i.usedBy = :userId "
             + "where i.id = :id and i.usedAt is null and i.expiresAt > :now")
     int consume(@Param("id") Long id, @Param("userId") Long userId, @Param("now") Instant now);
+
+    /** 회원 탈퇴 때 초대 기록에 남은 사용자 표시를 비운다. */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("update WeddingInvite i set i.createdBy = null where i.createdBy = :userId")
+    int clearCreator(@Param("userId") Long userId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("update WeddingInvite i set i.usedBy = null where i.usedBy = :userId")
+    int clearUsedBy(@Param("userId") Long userId);
 }

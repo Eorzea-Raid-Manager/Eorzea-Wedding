@@ -94,13 +94,20 @@ export default function PublicInvitationView() {
 
   if (view) {
     return (
-      <InvitationRenderer
-        template={view.template}
-        content={view.content}
-        customization={view.customization}
-        onRsvp={onRsvp}
-        guestbook={guestbook}
-      />
+      <>
+        <InvitationRenderer
+          template={view.template}
+          content={view.content}
+          customization={view.customization}
+          onRsvp={onRsvp}
+          guestbook={guestbook}
+        />
+        <p className="px-6 py-6 text-center text-[11px] leading-6 text-[#89857E]">
+          EORZEA WEDDING으로 만든 청첩장 · 개인이 만든 팬 서비스이며 스퀘어 에닉스와 관계가 없습니다.
+          <br />
+          FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.
+        </p>
+      </>
     );
   }
 

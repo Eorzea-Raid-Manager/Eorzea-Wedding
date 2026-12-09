@@ -49,7 +49,7 @@ class MemberFlowTest {
         String email = "u-" + UUID.randomUUID() + "@example.com";
         mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"email":"%s","password":"%s","nickname":"%s"}
+                        {"email":"%s","password":"%s","nickname":"%s","agreedToTerms":true}
                         """.formatted(email, PASSWORD, nickname))).andExpect(status().isCreated());
         MvcResult r = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("""

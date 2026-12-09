@@ -55,6 +55,10 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     const form = new FormData(formEl);
     const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
+    if (mode === "signup" && form.get("agree") !== "on") {
+      setErrors(["이용약관과 개인정보 처리방침에 동의해 주세요."]);
+      return;
+    }
     setBusy(true);
     setErrors([]);
 
@@ -121,6 +125,24 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             className={input}
           />
         </div>
+
+        {mode === "signup" && (
+          <div className="mb-3">
+            <label className="flex items-start gap-3 text-[13px] leading-6 text-[#4A4741]">
+              <input type="checkbox" name="agree" className="mt-[5px] h-4 w-4 shrink-0 accent-[#8A6E43]" />
+              <span>
+                <Link href="/terms" target="_blank" className="underline underline-offset-4">
+                  이용약관
+                </Link>
+                과{" "}
+                <Link href="/privacy" target="_blank" className="underline underline-offset-4">
+                  개인정보 처리방침
+                </Link>
+                을 읽었고 동의합니다. (필수, 만 14세 이상)
+              </span>
+            </label>
+          </div>
+        )}
 
         <div aria-live="polite" className="min-h-[1.5rem]">
           {errors.map((m) => (

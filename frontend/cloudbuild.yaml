@@ -1,0 +1,8 @@
+# 프론트 이미지를 Cloud Build 로 만든다. 백엔드 주소는 빌드 인자로 넘긴다.
+# 사용: gcloud builds submit frontend --config frontend/cloudbuild.yaml \
+#         --substitutions=_BACKEND_URL=https://백엔드주소,_IMAGE=지역-docker.pkg.dev/프로젝트/저장소/eorzea-frontend
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "${_IMAGE}", "--build-arg", "BACKEND_URL=${_BACKEND_URL}", "."]
+images:
+  - ${_IMAGE}

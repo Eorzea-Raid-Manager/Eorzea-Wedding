@@ -30,10 +30,11 @@ export async function request<T>(path: string, init?: RequestInit): Promise<ApiR
   }
 }
 
+/** 약관 동의는 가입 화면에서 확인한 뒤에만 호출한다. */
 export function register(email: string, password: string, nickname: string) {
   return request<AuthUser>("/api/auth/register", {
     method: "POST",
-    body: JSON.stringify({ email, password, nickname }),
+    body: JSON.stringify({ email, password, nickname, agreedToTerms: true }),
   });
 }
 
@@ -41,6 +42,14 @@ export function login(email: string, password: string) {
   return request<AuthUser>("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
+  });
+}
+
+/** 회원 탈퇴. 비밀번호를 다시 확인하고, 만든 웨딩과 사진까지 모두 지운다. */
+export function withdraw(password: string) {
+  return request<void>("/api/users/me/withdraw", {
+    method: "POST",
+    body: JSON.stringify({ password }),
   });
 }
 
