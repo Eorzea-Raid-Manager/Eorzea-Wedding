@@ -21,6 +21,8 @@ public final class AuthDtos {
             @NotBlank(message = "닉네임을 입력해 주세요.")
             @Size(min = 2, max = 20, message = "닉네임은 2자 이상 20자 이하로 입력해 주세요.")
             String nickname,
+            @Size(max = 30, message = "서버 이름은 30자 이하로 입력해 주세요.")
+            String world,
             @AssertTrue(message = "이용약관과 개인정보 처리방침에 동의해 주세요.")
             boolean agreedToTerms) {
     }
@@ -30,7 +32,15 @@ public final class AuthDtos {
             @NotBlank(message = "비밀번호를 입력해 주세요.") String password) {
     }
 
-    public record UserResponse(Long id, String email, String nickname) {
+    public record UserResponse(Long id, String email, String nickname, String world) {
+    }
+
+    public record ProfileRequest(
+            @NotBlank(message = "닉네임을 입력해 주세요.")
+            @Size(min = 2, max = 20, message = "닉네임은 2자 이상 20자 이하로 입력해 주세요.")
+            String nickname,
+            @Size(max = 30, message = "서버 이름은 30자 이하로 입력해 주세요.")
+            String world) {
     }
 
     public record WithdrawRequest(@NotBlank(message = "비밀번호를 입력해 주세요.") String password) {

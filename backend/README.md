@@ -114,3 +114,9 @@ Java 21, Spring Boot 3.5, Gradle.
   - 비밀번호를 연속으로 틀리면 `429`로 잠시 막습니다. (`app.throttle.login-per-pair` 기준)
 - 가입할 때 `agreedToTerms: true`가 있어야 합니다. 동의한 시각과 약관 판은 `users.terms_agreed_at`, `users.terms_version`에 남깁니다. (V8)
 - 약관·방침 내용을 바꾸면 `AuthService.TERMS_VERSION`과 프론트 `src/lib/legal.ts`의 날짜를 함께 바꿉니다.
+
+## 닉네임@서버
+
+- 가입할 때 `world`(서버, 선택, 30자 이하)를 받아 `users.world`에 저장합니다. (V9)
+- `GET /api/users/me`와 로그인 응답에 `world`가 들어갑니다. `PATCH /api/users/me` `{"nickname","world"}`로 바꿀 수 있고, 서버는 비워 둘 수 있습니다.
+- 멤버 목록과 초대 미리보기의 이름은 서버가 있으면 `닉네임@서버`로 내려갑니다. (`User.displayName()`)

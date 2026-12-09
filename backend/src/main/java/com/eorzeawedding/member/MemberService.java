@@ -97,7 +97,9 @@ public class MemberService {
         WeddingInvite invite = usable(token);
         Wedding wedding = weddings.findById(invite.getWeddingId()).orElseThrow(MemberService::invalidInvite);
         boolean already = members.findByWeddingIdAndUserId(wedding.getId(), userId).isPresent();
-        String inviter = users.findById(invite.getCreatedBy()).map(User::getNickname).orElse("");
+        // 만든 사람이 탈퇴했으면 값이 비어 있다.
+        String inviter = invite.getCreatedBy() == null ? ""
+                : users.findById(invite.getCreatedBy()).map(User::displayName).orElse("");
         return new InvitePreview(wedding.getTitle(), inviter, invite.getRole(), invite.getPermission(), already,
                 already ? wedding.getId() : null);
     }
@@ -127,7 +129,7 @@ public class MemberService {
         access.require(userId, weddingId, Permission.READ);
         List<WeddingMember> list = members.findAllByWeddingIdOrderByIdAsc(weddingId);
         Map<Long, String> names = users.findAllById(list.stream().map(WeddingMember::getUserId).toList()).stream()
-                .collect(Collectors.toMap(User::getId, User::getNickname, (a, b) -> a));
+                .collect(Collectors.toMap(User::getId, User::displayName, (a, b) -> a));
         return list.stream()
                 .map(m -> new MemberResponse(m.getUserId(), names.getOrDefault(m.getUserId(), ""), m.getRole(),
                         m.getPermission().value(), m.getUserId().equals(userId)))
@@ -143,7 +145,7 @@ public class MemberService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "owner_fixed", "만든 사람의 권한은 바꿀 수 없습니다.");
         }
         target.changePermission(Permission.of(permission));
-        String nickname = users.findById(targetId).map(User::getNickname).orElse("");
+        String nickname = users.findById(targetId).map(User::displayName).orElse("");
         return new MemberResponse(targetId, nickname, target.getRole(), target.getPermission().value(),
                 targetId.equals(userId));
     }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { displayName } from "@/lib/auth/name";
 
 const NAV: [string, string][] = [
   ["/samples", "샘플"],
@@ -37,7 +38,9 @@ export default function SiteHeader() {
           )}
           {user && (
             <span className="flex items-center gap-3 text-[14px] text-[#292B2F]">
-              {user.nickname}
+              <Link href="/account" className="hover:text-[#8A6E43]">
+                {displayName(user)}
+              </Link>
               <button
                 type="button"
                 onClick={logout}
@@ -98,7 +101,9 @@ export default function SiteHeader() {
           )}
           {user && (
             <div className="flex items-center justify-between border-b border-[#E9E5DD] py-4 text-[16px] text-[#292B2F]">
-              {user.nickname}
+              <Link href="/account" onClick={() => setOpen(false)}>
+                {displayName(user)}
+              </Link>
               <button
                 type="button"
                 onClick={() => {

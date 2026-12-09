@@ -1,6 +1,7 @@
 package com.eorzeawedding.user;
 
 import com.eorzeawedding.auth.AttemptLimiter;
+import com.eorzeawedding.auth.AuthService;
 import com.eorzeawedding.auth.RefreshTokenRepository;
 import com.eorzeawedding.common.ApiException;
 import com.eorzeawedding.image.ImageService;
@@ -51,6 +52,15 @@ public class AccountService {
         this.passwordEncoder = passwordEncoder;
         this.limiter = limiter;
         this.maxWrongPasswords = maxWrongPasswords;
+    }
+
+    /** 닉네임과 서버를 바꾼다. 서버는 비워 둘 수 있다. */
+    @Transactional
+    public User updateProfile(Long userId, String nickname, String world) {
+        User user = users.findById(userId).orElseThrow(() ->
+                new ApiException(HttpStatus.UNAUTHORIZED, "invalid_session", "다시 로그인해 주세요."));
+        user.changeProfile(nickname.trim(), AuthService.blankToNull(world));
+        return user;
     }
 
     @Transactional

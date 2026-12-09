@@ -1,6 +1,7 @@
 package com.eorzeawedding.user;
 
 import com.eorzeawedding.auth.AuthCookies;
+import com.eorzeawedding.auth.AuthDtos.ProfileRequest;
 import com.eorzeawedding.auth.AuthDtos.UserResponse;
 import com.eorzeawedding.auth.AuthDtos.WithdrawRequest;
 import com.eorzeawedding.auth.AuthService;
@@ -11,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,7 +35,16 @@ public class UserController {
     @GetMapping("/me")
     public UserResponse me(@AuthenticationPrincipal Jwt jwt) {
         User user = authService.currentUser(Principals.userId(jwt));
-        return new UserResponse(user.getId(), user.getEmail(), user.getNickname());
+        return toResponse(user);
+    }
+
+    @PatchMapping("/me")
+    public UserResponse updateProfile(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ProfileRequest request) {
+        return toResponse(accountService.updateProfile(Principals.userId(jwt), request.nickname(), request.world()));
+    }
+
+    private static UserResponse toResponse(User user) {
+        return new UserResponse(user.getId(), user.getEmail(), user.getNickname(), user.getWorld());
     }
 
     /** 회원 탈퇴. 비밀번호를 다시 받고, 끝나면 로그인 쿠키도 함께 지운다. */

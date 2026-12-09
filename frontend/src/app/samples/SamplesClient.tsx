@@ -27,7 +27,7 @@ export default function SamplesClient() {
   });
 
   return (
-    <div style={{ background: "#FAF9F6", minHeight: "100vh" }}>
+    <div style={{ background: "#FAF9F6", minHeight: "calc(100vh - 64px)" }}>
       <div className="mx-auto max-w-2xl px-5 py-12">
         <p
           style={{

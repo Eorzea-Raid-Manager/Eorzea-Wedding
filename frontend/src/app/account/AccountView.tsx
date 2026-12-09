@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { withdraw } from "@/lib/auth/api";
+import { updateProfile, withdraw } from "@/lib/auth/api";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { displayName } from "@/lib/auth/name";
 import { loginHref } from "@/lib/auth/redirect";
 
 const input =
@@ -17,6 +18,24 @@ export default function AccountView() {
   const [errors, setErrors] = useState<string[]>([]);
   const [shared, setShared] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [profileBusy, setProfileBusy] = useState(false);
+  const [profileMsg, setProfileMsg] = useState<{ text: string; error: boolean } | null>(null);
+
+  async function onProfile(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (profileBusy) return;
+    const form = new FormData(e.currentTarget);
+    setProfileBusy(true);
+    setProfileMsg(null);
+    const res = await updateProfile(String(form.get("nickname") ?? "").trim(), String(form.get("world") ?? "").trim());
+    setProfileBusy(false);
+    if (res.ok) {
+      setUser(res.data);
+      setProfileMsg({ text: "저장했습니다.", error: false });
+    } else {
+      setProfileMsg({ text: res.messages[0] ?? "저장하지 못했습니다. 잠시 후 다시 시도해 주세요.", error: true });
+    }
+  }
 
   async function onWithdraw(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -74,9 +93,50 @@ export default function AccountView() {
       <dl className="mt-8 grid grid-cols-[72px_1fr] gap-y-3 border-t border-[#E9E5DD] pt-6 text-[15px]">
         <dt className="text-[#89857E]">이메일</dt>
         <dd className="break-all text-[#292B2F]">{user.email}</dd>
-        <dt className="text-[#89857E]">닉네임</dt>
-        <dd className="text-[#292B2F]">{user.nickname}</dd>
+        <dt className="text-[#89857E]">표시 이름</dt>
+        <dd className="break-all text-[#292B2F]">{displayName(user)}</dd>
       </dl>
+
+      <form onSubmit={onProfile} className="mt-8" noValidate>
+        <div className="grid grid-cols-2 gap-5">
+          <div>
+            <label htmlFor="nickname" className={label}>
+              닉네임 (2~20자)
+            </label>
+            <input
+              id="nickname"
+              name="nickname"
+              defaultValue={user.nickname}
+              maxLength={20}
+              required
+              className={input}
+            />
+          </div>
+          <div>
+            <label htmlFor="world" className={label}>
+              서버 (선택)
+            </label>
+            <input id="world" name="world" defaultValue={user.world ?? ""} maxLength={30} className={input} />
+          </div>
+        </div>
+        <div className="mt-4 flex items-center gap-4">
+          <button
+            type="submit"
+            disabled={profileBusy}
+            className="bg-[#292B2F] px-5 py-2 text-[14px] text-[#FAF9F6] disabled:opacity-50"
+          >
+            {profileBusy ? "저장 중…" : "저장"}
+          </button>
+          {profileMsg && (
+            <span
+              role={profileMsg.error ? "alert" : "status"}
+              className={`text-[13px] ${profileMsg.error ? "text-[#A33B2F]" : "text-[#89857E]"}`}
+            >
+              {profileMsg.text}
+            </span>
+          )}
+        </div>
+      </form>
       <p className="mt-6 text-[13px] text-[#89857E]">
         <Link href="/my" className="underline underline-offset-4">
           내 청첩장

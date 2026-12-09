@@ -151,7 +151,12 @@ export default function PreviewClient({
   return (
     <div style={{ background: "#F1EFEA", minHeight: "100vh" }}>
       <div className="mx-auto max-w-[1360px] px-5 py-6">
-        <div style={{ display: "flex", alignItems: "baseline", gap: 16, marginBottom: 20 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: 16, rowGap: 10, marginBottom: 20 }}>
+          {weddingId === undefined && (
+            <Link href="/" style={{ fontSize: 13, color: MUTED, textDecoration: "underline" }}>
+              처음 화면
+            </Link>
+          )}
           <Link
             href={weddingId === undefined ? "/samples" : "/my"}
             style={{ fontSize: 13, color: MUTED, textDecoration: "underline" }}

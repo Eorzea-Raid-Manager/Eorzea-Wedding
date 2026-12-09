@@ -34,7 +34,7 @@ public class AuthController {
     public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request,
                                                  HttpServletRequest http) {
         User user = authService.register(request.email(), request.password(), request.nickname(),
-                clientIp.resolve(http));
+                request.world(), clientIp.resolve(http));
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(user));
     }
 
@@ -67,6 +67,6 @@ public class AuthController {
     }
 
     static UserResponse toResponse(User user) {
-        return new UserResponse(user.getId(), user.getEmail(), user.getNickname());
+        return new UserResponse(user.getId(), user.getEmail(), user.getNickname(), user.getWorld());
     }
 }

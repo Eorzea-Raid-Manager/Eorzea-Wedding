@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -176,5 +177,57 @@ class AccountFlowTest {
     void 로그인하지_않으면_탈퇴_요청은_거절된다() throws Exception {
         mvc.perform(post("/api/users/me/withdraw").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"password\":\"%s\"}".formatted(PASSWORD))).andExpect(status().isUnauthorized());
+    }
+
+    private Cookie newUserWithWorld(String nickname, String world) throws Exception {
+        String email = "acc-" + UUID.randomUUID() + "@example.com";
+        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"email":"%s","password":"%s","nickname":"%s","world":"%s","agreedToTerms":true}
+                        """.formatted(email, PASSWORD, nickname, world))).andExpect(status().isCreated());
+        MvcResult r = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"email":"%s","password":"%s"}
+                        """.formatted(email, PASSWORD))).andReturn();
+        return r.getResponse().getCookie("access_token");
+    }
+
+    @Test
+    void 가입할_때_적은_서버는_내_정보와_멤버_목록에_닉네임_골뱅이_서버로_나온다() throws Exception {
+        Cookie c = newUserWithWorld("서늬", "톤베리");
+        mvc.perform(get("/api/users/me").cookie(c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nickname").value("서늬"))
+                .andExpect(jsonPath("$.world").value("톤베리"));
+        long wedding = createWedding(c);
+        mvc.perform(get("/api/weddings/" + wedding + "/members").cookie(c))
+                .andExpect(jsonPath("$[0].nickname").value("서늬@톤베리"));
+    }
+
+    @Test
+    void 서버를_적지_않으면_닉네임만_나온다() throws Exception {
+        Account me = newUser("서버없음");
+        mvc.perform(get("/api/users/me").cookie(me.cookie()))
+                .andExpect(jsonPath("$.world").doesNotExist());
+        long wedding = createWedding(me.cookie());
+        mvc.perform(get("/api/weddings/" + wedding + "/members").cookie(me.cookie()))
+                .andExpect(jsonPath("$[0].nickname").value("서버없음"));
+    }
+
+    @Test
+    void 닉네임과_서버를_바꿀_수_있고_서버는_비울_수_있다() throws Exception {
+        Cookie c = newUserWithWorld("처음이름", "톤베리");
+        mvc.perform(patch("/api/users/me").cookie(c).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nickname\":\"바뀐이름\",\"world\":\"카벙클\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nickname").value("바뀐이름"))
+                .andExpect(jsonPath("$.world").value("카벙클"));
+        mvc.perform(patch("/api/users/me").cookie(c).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nickname\":\"바뀐이름\",\"world\":\"  \"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.world").doesNotExist());
+        mvc.perform(patch("/api/users/me").cookie(c).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nickname\":\"a\",\"world\":\"톤베리\"}"))
+                .andExpect(status().isBadRequest());
     }
 }

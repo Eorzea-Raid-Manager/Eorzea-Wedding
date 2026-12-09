@@ -1,4 +1,4 @@
-export type AuthUser = { id: number; email: string; nickname: string };
+export type AuthUser = { id: number; email: string; nickname: string; world: string | null };
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; messages: string[]; code?: string };
 
@@ -31,10 +31,10 @@ export async function request<T>(path: string, init?: RequestInit): Promise<ApiR
 }
 
 /** 약관 동의는 가입 화면에서 확인한 뒤에만 호출한다. */
-export function register(email: string, password: string, nickname: string) {
+export function register(email: string, password: string, nickname: string, world: string) {
   return request<AuthUser>("/api/auth/register", {
     method: "POST",
-    body: JSON.stringify({ email, password, nickname, agreedToTerms: true }),
+    body: JSON.stringify({ email, password, nickname, world: world || undefined, agreedToTerms: true }),
   });
 }
 
@@ -42,6 +42,14 @@ export function login(email: string, password: string) {
   return request<AuthUser>("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
+  });
+}
+
+/** 닉네임과 서버를 바꾼다. 서버는 비워 둘 수 있다. */
+export function updateProfile(nickname: string, world: string) {
+  return request<AuthUser>("/api/users/me", {
+    method: "PATCH",
+    body: JSON.stringify({ nickname, world }),
   });
 }
 

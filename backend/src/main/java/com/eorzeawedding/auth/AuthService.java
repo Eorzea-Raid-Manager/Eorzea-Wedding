@@ -58,7 +58,7 @@ public class AuthService {
     }
 
     @Transactional
-    public User register(String email, String password, String nickname, String ip) {
+    public User register(String email, String password, String nickname, String world, String ip) {
         String registerKey = "register|" + ip;
         if (limiter.isBlocked(registerKey, registerPerIp)) {
             throw tooManyAttempts();
@@ -73,7 +73,7 @@ public class AuthService {
         }
         try {
             return users.saveAndFlush(new User(normalized, passwordEncoder.encode(password), nickname.trim(),
-                    Instant.now(), TERMS_VERSION));
+                    blankToNull(world), Instant.now(), TERMS_VERSION));
         } catch (DataIntegrityViolationException e) {
             throw emailTaken();
         }
@@ -146,6 +146,11 @@ public class AuthService {
         String refreshValue = tokens.createRefreshTokenValue();
         refreshTokens.save(new RefreshToken(user.getId(), tokens.hash(refreshValue), now.plus(props.refreshTtl())));
         return new AuthResult(user, tokens.createAccessToken(user.getId(), now), refreshValue);
+    }
+
+    /** 서버 이름은 비어 있으면 저장하지 않는다. */
+    public static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private static String normalize(String email) {

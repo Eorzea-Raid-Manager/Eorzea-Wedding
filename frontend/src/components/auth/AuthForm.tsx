@@ -64,7 +64,8 @@ export default function AuthForm({ mode }: { mode: Mode }) {
 
     if (mode === "signup") {
       const nickname = String(form.get("nickname") ?? "").trim();
-      const created = await register(email, password, nickname);
+      const world = String(form.get("world") ?? "").trim();
+      const created = await register(email, password, nickname, world);
       if (!created.ok) {
         setBusy(false);
         clearPassword(formEl);
@@ -110,6 +111,14 @@ export default function AuthForm({ mode }: { mode: Mode }) {
               닉네임 (2~20자)
             </label>
             <input id="nickname" name="nickname" type="text" autoComplete="nickname" required className={input} />
+          </div>
+        )}
+        {mode === "signup" && (
+          <div className="mb-7">
+            <label htmlFor="world" className={label}>
+              서버 (선택, 닉네임 옆에 표시)
+            </label>
+            <input id="world" name="world" type="text" maxLength={30} placeholder="예: 톤베리" className={input} />
           </div>
         )}
         <div className="mb-7">
