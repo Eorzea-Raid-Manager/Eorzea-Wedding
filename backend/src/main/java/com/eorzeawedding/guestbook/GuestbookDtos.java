@@ -26,21 +26,22 @@ public final class GuestbookDtos {
             String visibility) {
     }
 
-    /** 하객이 보는 글. 내부 id 는 내보내지 않는다. */
-    public record PublicEntry(String authorName, String world, String content, Instant createdAt) {
+    /** 하객이 보는 글. id 는 신고할 글을 가리키는 데만 쓴다. 신고는 이 청첩장의 글인지 서버가 다시 확인한다. */
+    public record PublicEntry(Long id, String authorName, String world, String content, Instant createdAt) {
 
         static PublicEntry of(GuestbookEntry e) {
-            return new PublicEntry(e.getAuthorName(), e.getWorld(), e.getContent(), e.getCreatedAt());
+            return new PublicEntry(e.getId(), e.getAuthorName(), e.getWorld(), e.getContent(), e.getCreatedAt());
         }
     }
 
     /** 커플이 관리하는 글. 숨긴 글도 포함한다. */
     public record OwnerEntry(Long id, String authorName, String world, String content, String visibility,
-                             Instant createdAt) {
+                             Instant createdAt, int reportCount) {
 
-        static OwnerEntry of(GuestbookEntry e) {
+        /** reportCount 는 아직 처리되지 않은 신고 건수. */
+        static OwnerEntry of(GuestbookEntry e, int reportCount) {
             return new OwnerEntry(e.getId(), e.getAuthorName(), e.getWorld(), e.getContent(), e.getVisibility(),
-                    e.getCreatedAt());
+                    e.getCreatedAt(), reportCount);
         }
     }
 }

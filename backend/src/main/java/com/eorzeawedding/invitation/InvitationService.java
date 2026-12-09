@@ -72,6 +72,10 @@ public class InvitationService {
         access.require(userId, weddingId, Permission.MANAGE);
         verification.require(userId);
         Invitation invitation = find(weddingId);
+        if (invitation.isBlocked()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "invitation_blocked",
+                    "신고가 접수되어 운영자가 공개를 막은 청첩장입니다. 문의처로 연락해 주세요.");
+        }
         invitation.publish(req.visibility(), Instant.now());
         return InvitationResponse.of(invitation);
     }

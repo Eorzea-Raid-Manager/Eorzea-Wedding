@@ -172,7 +172,10 @@ export default function ResponsesView() {
               <div className="flex items-baseline gap-3">
                 <span className="text-[16px] text-[#292B2F]">{e.authorName}</span>
                 {e.world && <span className="text-[13px] text-[#89857E]">{e.world}</span>}
-                {e.visibility === "hidden" && <span className="ml-auto text-[12px] text-[#A33B2F]">숨김</span>}
+                <span className="ml-auto flex gap-3 text-[12px] text-[#A33B2F]">
+                  {e.reportCount > 0 && <span>신고 {e.reportCount}건</span>}
+                  {e.visibility === "hidden" && <span>숨김</span>}
+                </span>
               </div>
               <p className="mt-2 whitespace-pre-wrap text-[14px] leading-6 text-[#292B2F]">{e.content}</p>
               <div className="mt-2 flex items-center gap-4 text-[12px] text-[#89857E]">

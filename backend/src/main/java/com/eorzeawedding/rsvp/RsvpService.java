@@ -1,6 +1,7 @@
 package com.eorzeawedding.rsvp;
 
 import com.eorzeawedding.common.ApiException;
+import com.eorzeawedding.common.ProfanityFilter;
 import com.eorzeawedding.invitation.Invitation;
 import com.eorzeawedding.invitation.InvitationRepository;
 import com.eorzeawedding.rsvp.RsvpDtos.RsvpItem;
@@ -27,9 +28,11 @@ public class RsvpService {
     private final InvitationRepository invitations;
     private final WeddingAccess access;
     private final RsvpRateLimiter limiter;
+    private final ProfanityFilter profanity;
 
     public RsvpService(GuestResponseRepository responses, InvitationRepository invitations,
-                       WeddingAccess access, RsvpRateLimiter limiter) {
+                       WeddingAccess access, RsvpRateLimiter limiter, ProfanityFilter profanity) {
+        this.profanity = profanity;
         this.responses = responses;
         this.invitations = invitations;
         this.access = access;
@@ -43,6 +46,7 @@ public class RsvpService {
         if (invitation.isPrivate()) {
             throw WeddingAccess.notFound();
         }
+        profanity.require(req.guestName(), req.message());
         if (!limiter.tryAcquire(clientKey + "|" + slug)) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "too_many_requests",
                     "잠시 후에 다시 보내 주세요. 짧은 시간에 너무 많이 보냈습니다.");

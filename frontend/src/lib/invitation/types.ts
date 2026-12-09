@@ -106,6 +106,8 @@ export type RsvpHandler = (input: RsvpInput) => Promise<string | null>;
 
 /** 방명록 글 (하객이 보는 형태) */
 export interface GuestbookEntryView {
+  /** 신고할 글을 가리키는 번호. 미리보기의 예시 글에는 없다. */
+  id?: number;
   authorName: string;
   world: string | null;
   content: string;
@@ -123,6 +125,8 @@ export interface GuestbookApi {
   entries: GuestbookEntryView[];
   /** 실패하면 보여 줄 문구를, 성공하면 null 을 돌려준다. */
   onSubmit: (input: GuestbookInput) => Promise<string | null>;
+  /** 있으면 글마다 신고 버튼을 보여 준다. 실패하면 보여 줄 문구를, 성공하면 null 을 돌려준다. */
+  onReport?: (entryId: number, reason: string) => Promise<string | null>;
 }
 
 export interface FocusPoint {

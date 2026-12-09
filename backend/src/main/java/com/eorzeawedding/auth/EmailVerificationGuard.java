@@ -20,6 +20,10 @@ public class EmailVerificationGuard {
     }
 
     public void require(Long userId) {
+        // 정지된 계정은 이미 받은 로그인이 남아 있어도 공개·초대를 할 수 없다.
+        if (users.findById(userId).map(u -> u.isSuspended()).orElse(false)) {
+            throw AuthService.suspended();
+        }
         if (!required) {
             return;
         }

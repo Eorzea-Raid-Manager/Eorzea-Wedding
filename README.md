@@ -7,6 +7,16 @@
 - 링크의 토큰은 원문을 저장하지 않고 SHA-256 해시만 두며, 한 번만 쓸 수 있습니다. (인증 24시간, 재설정 1시간) 재설정하면 모든 기기가 로그아웃됩니다.
 - 메일 발송: `app.mail.type` 이 `log`(기본, 내 PC)이면 보내지 않고 백엔드 로그에 링크를 찍고, `resend`(운영)이면 Resend 로 보냅니다. 설정은 `docs/배포.md`.
 
+## 신고와 운영자 화면
+
+- 하객은 로그인 없이 방명록 글과 청첩장을 신고할 수 있습니다. (`POST /api/invitations/{slug}/report`, `.../guestbook/{entryId}/report`, IP·청첩장별 횟수 제한) 신고자의 이름·연락처는 받지 않습니다.
+- 운영자는 `ADMIN_EMAILS`에 적힌, 이메일 인증을 마친 계정입니다. `/admin`(`GET /api/admin/reports`, `POST /api/admin/reports/{id}/action`)에서 글 숨기기·삭제, 청첩장 차단·해제, 문제없음 처리를 합니다. 운영자가 아니면 404입니다.
+- 차단된 청첩장은 비공개가 되고 주인이 다시 공개하려 하면 `invitation_blocked`(403)로 막힙니다.
+- 방명록·참석 응답의 이름·글에는 욕설 필터(`profanity.txt`)가 걸립니다. 걸리면 400 `profanity`.
+- 운영자 화면(`/admin`)은 현황·신고·회원·청첩장·기록 탭입니다. 회원 검색, 이용 정지·해제(`suspended_at`), 강제 탈퇴(`AccountService.deleteAccount` 재사용), 청첩장 차단·해제를 하고, 모든 조치는 `admin_actions`에 번호와 사유만 남깁니다. 운영자 계정은 대상이 될 수 없습니다.
+- 정지된 계정은 로그인·토큰 갱신이 `account_suspended`(403)로 막히고, 공개·초대도 막힙니다. 정지하면 공개 중인 청첩장이 비공개가 됩니다.
+- 방명록 주인은 자기 청첩장의 글을 숨기거나 삭제할 수 있고, 신고가 들어온 글에는 건수가 보입니다.
+
 ## Google 로그인
 
 - 브라우저가 `GET /api/auth/google/start?mode=login|signup`으로 들어오면 Google로 보내고(PKCE, state), `GET /api/auth/google/callback`에서 로그인 쿠키를 심고 화면으로 돌려보냅니다. 진행 상태는 10분짜리 HttpOnly 쿠키에 담습니다.

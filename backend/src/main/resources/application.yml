@@ -33,6 +33,10 @@ app:
     google:
       client-id: ${GOOGLE_CLIENT_ID:}          # 비어 있으면 Google 로그인 버튼이 나타나지 않는다
       client-secret: ${GOOGLE_CLIENT_SECRET:}
+  admin:
+    emails: ${ADMIN_EMAILS:}   # 운영자 이메일(쉼표로 구분). 이메일 인증을 마친 계정만 운영자 화면을 쓴다
+  profanity:
+    enabled: true          # 방명록·회신에 욕설이 있으면 받지 않는다
   verification:
     required: ${APP_VERIFICATION_REQUIRED:true}   # true: 이메일 인증 후에만 청첩장 공개·멤버 초대 가능
   email-token:

@@ -139,7 +139,11 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public User currentUser(Long userId) {
-        return users.findById(userId).orElseThrow(AuthService::invalidSession);
+        User user = users.findById(userId).orElseThrow(AuthService::invalidSession);
+        if (user.isSuspended()) {
+            throw invalidSession();
+        }
+        return user;
     }
 
     /** 이미 본인 확인을 마친 사용자(소셜 로그인)에게 로그인 토큰을 발급한다. */
@@ -149,6 +153,9 @@ public class AuthService {
     }
 
     private AuthResult issue(User user) {
+        if (user.isSuspended()) {
+            throw suspended();
+        }
         Instant now = Instant.now();
         String refreshValue = tokens.createRefreshTokenValue();
         refreshTokens.save(new RefreshToken(user.getId(), tokens.hash(refreshValue), now.plus(props.refreshTtl())));
@@ -167,6 +174,11 @@ public class AuthService {
     private static ApiException tooManyAttempts() {
         return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "too_many_attempts",
                 "시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.");
+    }
+
+    public static ApiException suspended() {
+        return new ApiException(HttpStatus.FORBIDDEN, "account_suspended",
+                "운영 정책에 따라 이용이 정지된 계정입니다. 문의처로 연락해 주세요.");
     }
 
     private static ApiException emailTaken() {

@@ -51,6 +51,10 @@ public class Invitation {
     @Column(nullable = false)
     private String visibility = PRIVATE;
 
+    /** 운영자가 차단한 시각. 비어 있지 않으면 주인이 공개할 수 없다. */
+    @Column(name = "blocked_at")
+    private Instant blockedAt;
+
     @Column(name = "published_at")
     private Instant publishedAt;
 
@@ -90,6 +94,20 @@ public class Invitation {
     public void unpublish() {
         this.visibility = PRIVATE;
         this.publishedAt = null;
+    }
+
+    public boolean isBlocked() {
+        return blockedAt != null;
+    }
+
+    /** 차단하면 바로 비공개로 돌린다. */
+    public void block(Instant now) {
+        this.blockedAt = now;
+        unpublish();
+    }
+
+    public void unblock() {
+        this.blockedAt = null;
     }
 
     public boolean isPrivate() {

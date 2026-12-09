@@ -1064,14 +1064,20 @@ function Guestbook({
   const [content, setContent] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  // 신고: 어떤 글의 신고 칸이 열려 있는지, 신고를 마친 글, 사유
+  const [reportingId, setReportingId] = useState<number | null>(null);
+  const [reportedIds, setReportedIds] = useState<number[]>([]);
+  const [reportReason, setReportReason] = useState("abuse");
+  const [reportError, setReportError] = useState("");
 
   const entries = api
     ? api.entries.map((e, i) => ({
+        id: e.id,
         key: `${i}-${e.createdAt ?? ""}`,
         name: e.world ? `${e.authorName} · ${e.world}` : e.authorName,
         text: e.content,
       }))
-    : SAMPLE_GUESTBOOK.map((e) => ({ key: e.name, name: e.name, text: e.text }));
+    : SAMPLE_GUESTBOOK.map((e) => ({ id: undefined, key: e.name, name: e.name, text: e.text }));
 
   const field: CSSProperties = {
     width: "100%",
@@ -1101,6 +1107,18 @@ function Guestbook({
     } else {
       setContent("");
     }
+  }
+
+  async function sendReport(entryId: number) {
+    if (!api?.onReport) return;
+    setReportError("");
+    const failure = await api.onReport(entryId, reportReason);
+    if (failure) {
+      setReportError(failure);
+      return;
+    }
+    setReportedIds((ids) => [...ids, entryId]);
+    setReportingId(null);
   }
 
   return (
@@ -1185,6 +1203,53 @@ function Guestbook({
             >
               <strong style={{ fontWeight: 600 }}>{e.name}</strong>
               <p style={{ margin: "4px 0 0", color: "var(--muted)", whiteSpace: "pre-wrap" }}>{e.text}</p>
+              {api?.onReport && e.id !== undefined && (
+                <div style={{ marginTop: 6, fontSize: 12, color: "var(--muted)" }}>
+                  {reportedIds.includes(e.id) ? (
+                    <span>신고를 받았습니다.</span>
+                  ) : reportingId === e.id ? (
+                    <span style={{ display: "inline-flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
+                      <select
+                        aria-label="신고 사유"
+                        value={reportReason}
+                        onChange={(ev) => setReportReason(ev.target.value)}
+                        style={{ fontSize: 12, fontFamily: "inherit", background: "transparent", color: "inherit" }}
+                      >
+                        <option value="abuse">욕설·비방</option>
+                        <option value="spam">광고·도배</option>
+                        <option value="privacy">개인정보 노출</option>
+                        <option value="other">기타</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => void sendReport(e.id as number)}
+                        style={{ border: 0, background: "none", padding: 0, color: "inherit", textDecoration: "underline", cursor: "pointer", fontFamily: "inherit", fontSize: 12 }}
+                      >
+                        신고하기
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setReportingId(null)}
+                        style={{ border: 0, background: "none", padding: 0, color: "inherit", cursor: "pointer", fontFamily: "inherit", fontSize: 12 }}
+                      >
+                        취소
+                      </button>
+                      {reportError && <span role="alert">{reportError}</span>}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReportingId(e.id as number);
+                        setReportError("");
+                      }}
+                      style={{ border: 0, background: "none", padding: 0, color: "inherit", textDecoration: "underline", cursor: "pointer", fontFamily: "inherit", fontSize: 12 }}
+                    >
+                      신고
+                    </button>
+                  )}
+                </div>
+              )}
             </li>
           ))}
         </ul>

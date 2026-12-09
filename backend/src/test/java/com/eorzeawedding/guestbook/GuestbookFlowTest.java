@@ -88,7 +88,7 @@ class GuestbookFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].authorName").value("하객B"))
-                .andExpect(jsonPath("$[0].id").doesNotExist());
+                .andExpect(jsonPath("$[0].id").exists());
     }
 
     @Test

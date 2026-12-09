@@ -4,11 +4,19 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import InvitationRenderer from "@/components/invitation/InvitationRenderer";
+import ReportInvitation from "@/components/invitation/ReportInvitation";
 import { THEME_PRESETS } from "@/lib/invitation/presets";
 import { SAMPLE_CONTENT, sampleContentFor } from "@/lib/invitation/sample";
 import { getTemplate } from "@/lib/invitation/templates";
 import type { FontChoiceId, ThemePresetId } from "@/lib/invitation/types";
-import { getGuestbook, getPublicInvitation, submitGuestbook, submitResponse, type PublicInvitation } from "@/lib/wedding/api";
+import {
+  getGuestbook,
+  getPublicInvitation,
+  reportGuestbook,
+  submitGuestbook,
+  submitResponse,
+  type PublicInvitation,
+} from "@/lib/wedding/api";
 import type { GuestbookApi, GuestbookEntryView, RsvpHandler } from "@/lib/invitation/types";
 
 type State = { kind: "loading" } | { kind: "missing" } | { kind: "error" } | { kind: "ok"; data: PublicInvitation };
@@ -90,6 +98,13 @@ export default function PublicInvitationView() {
       if (latest.ok) setEntries(latest.data);
       return null;
     },
+    onReport: async (entryId, reason) => {
+      const res = await reportGuestbook(slug, entryId, reason);
+      if (res.ok) return null;
+      if (res.status === 429) return "잠시 후에 다시 신고해 주세요.";
+      if (res.status === 404) return "이미 볼 수 없는 글입니다.";
+      return res.messages[0] ?? "보내지 못했습니다. 잠시 후 다시 시도해 주세요.";
+    },
   };
 
   if (view) {
@@ -107,6 +122,8 @@ export default function PublicInvitationView() {
           <br />
           FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.
         </p>
+        <ReportInvitation slug={slug} />
+        <div className="h-8" />
       </>
     );
   }

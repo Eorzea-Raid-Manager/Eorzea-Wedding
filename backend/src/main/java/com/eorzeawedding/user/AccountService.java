@@ -89,6 +89,16 @@ public class AccountService {
             throw new ApiException(HttpStatus.FORBIDDEN, "wrong_password", "비밀번호가 올바르지 않습니다.");
         }
 
+        deleteAccount(userId);
+        limiter.clear(key);
+    }
+
+    /**
+     * 비밀번호 확인 없이 계정과 데이터를 지운다. 본인 탈퇴와 운영자의 강제 탈퇴가 함께 쓴다.
+     * 함께 편집 중인 웨딩이 있으면 지우지 않고 막는다.
+     */
+    @Transactional
+    public void deleteAccount(Long userId) {
         // 함께 쓰는 웨딩을 말없이 지우면 배우자의 청첩장까지 사라진다. 먼저 정리하도록 막는다.
         List<Wedding> owned = weddings.findAllByOwnerId(userId);
         for (Wedding wedding : owned) {
@@ -111,6 +121,5 @@ public class AccountService {
         emailTokens.deleteAllForUser(userId);
         identities.deleteAllForUser(userId);
         users.deleteById(userId);
-        limiter.clear(key);
     }
 }

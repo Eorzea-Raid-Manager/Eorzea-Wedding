@@ -117,6 +117,8 @@ export type OwnerGuestbookEntry = {
   content: string;
   visibility: "visible" | "hidden";
   createdAt: string | null;
+  /** 아직 처리되지 않은 신고 건수 */
+  reportCount: number;
 };
 
 export const listGuestbookForOwner = (weddingId: number) =>
@@ -129,6 +131,93 @@ export const deleteGuestbookEntry = (weddingId: number, id: number) =>
 /** 하객용. 로그인이 필요 없다. */
 export const getGuestbook = (slug: string) =>
   request<GuestbookEntryView[]>(`/api/invitations/${encodeURIComponent(slug)}/guestbook`);
+/** 하객의 신고. 로그인이 필요 없다. */
+export const reportGuestbook = (slug: string, entryId: number, reason: string) =>
+  request<void>(`/api/invitations/${encodeURIComponent(slug)}/guestbook/${entryId}/report`, json("POST", { reason }));
+export const reportInvitation = (slug: string, reason: string, detail: string) =>
+  request<void>(`/api/invitations/${encodeURIComponent(slug)}/report`, json("POST", { reason, detail: detail || undefined }));
+
+export type AdminReport = {
+  id: number;
+  kind: "guestbook" | "invitation";
+  reason: string;
+  detail: string | null;
+  createdAt: string | null;
+  weddingId: number;
+  slug: string | null;
+  title: string | null;
+  visibility: string | null;
+  blocked: boolean;
+  entry: { id: number; authorName: string; world: string | null; content: string; visibility: string } | null;
+};
+
+/** 운영자 전용. 운영자가 아니면 404. */
+export const listAdminReports = () => authed<AdminReport[]>("/api/admin/reports");
+export type AdminOverview = {
+  users: number;
+  usersLast7Days: number;
+  suspendedUsers: number;
+  invitations: number;
+  publicInvitations: number;
+  blockedInvitations: number;
+  openReports: number;
+};
+export type AdminUser = {
+  id: number;
+  email: string;
+  nickname: string;
+  world: string | null;
+  createdAt: string | null;
+  emailVerified: boolean;
+  google: boolean;
+  hasPassword: boolean;
+  suspended: boolean;
+  suspendedAt: string | null;
+  suspendReason: string | null;
+  weddingCount: number;
+  admin: boolean;
+};
+export type AdminInvitation = {
+  weddingId: number;
+  slug: string;
+  title: string | null;
+  visibility: string;
+  blocked: boolean;
+  publishedAt: string | null;
+  ownerId: number | null;
+  ownerNickname: string | null;
+  guestbookCount: number;
+};
+export type AdminLog = {
+  id: number;
+  adminId: number;
+  action: string;
+  targetType: string;
+  targetId: number | null;
+  detail: string | null;
+  createdAt: string | null;
+};
+export type PageOf<T> = { items: T[]; page: number; hasNext: boolean };
+
+export const getAdminOverview = () => authed<AdminOverview>("/api/admin/overview");
+export const searchAdminUsers = (q: string, page: number) =>
+  authed<PageOf<AdminUser>>(`/api/admin/users?q=${encodeURIComponent(q)}&page=${page}`);
+export const suspendUser = (userId: number, reason: string) =>
+  authed<void>(`/api/admin/users/${userId}/suspend`, json("POST", { reason }));
+export const unsuspendUser = (userId: number) => authed<void>(`/api/admin/users/${userId}/unsuspend`, json("POST"));
+export const forceDeleteUser = (userId: number, reason: string) =>
+  authed<void>(`/api/admin/users/${userId}/delete`, json("POST", { reason }));
+export const searchAdminInvitations = (q: string, page: number) =>
+  authed<PageOf<AdminInvitation>>(`/api/admin/invitations?q=${encodeURIComponent(q)}&page=${page}`);
+export const blockInvitationByAdmin = (weddingId: number, reason: string) =>
+  authed<void>(`/api/admin/invitations/${weddingId}/block`, json("POST", { reason }));
+export const unblockInvitationByAdmin = (weddingId: number) =>
+  authed<void>(`/api/admin/invitations/${weddingId}/unblock`, json("POST"));
+export const listAdminActions = () => authed<AdminLog[]>("/api/admin/actions");
+
+export const adminAct = (reportId: number, action: string) =>
+  authed<void>(`/api/admin/reports/${reportId}/action`, json("POST", { action }));
+
 export const submitGuestbook = (slug: string, input: GuestbookInput) =>
   request<void>(`/api/invitations/${encodeURIComponent(slug)}/guestbook`, json("POST", input));
 

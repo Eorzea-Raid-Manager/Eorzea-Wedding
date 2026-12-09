@@ -1,15 +1,20 @@
 package com.eorzeawedding.guestbook;
 
 import com.eorzeawedding.common.ApiException;
+import com.eorzeawedding.common.ProfanityFilter;
 import com.eorzeawedding.guestbook.GuestbookDtos.GuestbookRequest;
 import com.eorzeawedding.guestbook.GuestbookDtos.OwnerEntry;
 import com.eorzeawedding.guestbook.GuestbookDtos.PublicEntry;
 import com.eorzeawedding.invitation.Invitation;
 import com.eorzeawedding.invitation.InvitationRepository;
+import com.eorzeawedding.report.ReportRepository;
 import com.eorzeawedding.rsvp.RsvpRateLimiter;
 import com.eorzeawedding.wedding.Permission;
 import com.eorzeawedding.wedding.WeddingAccess;
+import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,9 +28,14 @@ public class GuestbookService {
     private final InvitationRepository invitations;
     private final WeddingAccess access;
     private final RsvpRateLimiter limiter;
+    private final ReportRepository reports;
+    private final ProfanityFilter profanity;
 
     public GuestbookService(GuestbookEntryRepository entries, InvitationRepository invitations,
-                            WeddingAccess access, RsvpRateLimiter limiter) {
+                            WeddingAccess access, RsvpRateLimiter limiter, ReportRepository reports,
+                            ProfanityFilter profanity) {
+        this.reports = reports;
+        this.profanity = profanity;
         this.entries = entries;
         this.invitations = invitations;
         this.access = access;
@@ -36,6 +46,7 @@ public class GuestbookService {
     @Transactional
     public void submit(String slug, GuestbookRequest req, String clientKey) {
         Invitation invitation = publicInvitation(slug);
+        profanity.require(req.authorName(), req.content());
         if (!limiter.tryAcquire("guestbook|" + clientKey + "|" + slug)) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "too_many_requests",
                     "잠시 후에 다시 남겨 주세요. 짧은 시간에 너무 많이 남겼습니다.");
@@ -58,7 +69,12 @@ public class GuestbookService {
     @Transactional(readOnly = true)
     public List<OwnerEntry> listForOwner(Long userId, Long weddingId) {
         access.require(userId, weddingId, Permission.READ);
-        return entries.findAllByWeddingIdOrderByIdDesc(weddingId).stream().map(OwnerEntry::of).toList();
+        Map<Long, Integer> counts = new HashMap<>();
+        for (Object[] row : reports.openGuestbookCounts(weddingId)) {
+            counts.put((Long) row[0], ((Number) row[1]).intValue());
+        }
+        return entries.findAllByWeddingIdOrderByIdDesc(weddingId).stream()
+                .map(e -> OwnerEntry.of(e, counts.getOrDefault(e.getId(), 0))).toList();
     }
 
     @Transactional
@@ -67,7 +83,11 @@ public class GuestbookService {
         GuestbookEntry entry = entries.findByIdAndWeddingId(entryId, weddingId)
                 .orElseThrow(WeddingAccess::notFound);
         entry.setVisibility(visibility);
-        return OwnerEntry.of(entry);
+        if (GuestbookEntry.HIDDEN.equals(visibility)) {
+            // 숨긴 글에 대한 신고는 끝난 것으로 본다.
+            reports.resolveGuestbookReports(weddingId, entryId, Instant.now());
+        }
+        return OwnerEntry.of(entry, 0);
     }
 
     @Transactional
@@ -76,6 +96,7 @@ public class GuestbookService {
         GuestbookEntry entry = entries.findByIdAndWeddingId(entryId, weddingId)
                 .orElseThrow(WeddingAccess::notFound);
         entries.delete(entry);
+        reports.resolveGuestbookReports(weddingId, entryId, Instant.now());
     }
 
     private Invitation publicInvitation(String slug) {

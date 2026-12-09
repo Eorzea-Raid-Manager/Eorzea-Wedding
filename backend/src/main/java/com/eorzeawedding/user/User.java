@@ -43,6 +43,13 @@ public class User {
     @Column(name = "email_verified_at")
     private Instant emailVerifiedAt;
 
+    /** 운영자가 이용을 정지한 시각과 사유. 비어 있으면 정상 계정이다. */
+    @Column(name = "suspended_at")
+    private Instant suspendedAt;
+
+    @Column(name = "suspend_reason")
+    private String suspendReason;
+
     protected User() {
     }
 
@@ -94,6 +101,32 @@ public class User {
         if (emailVerifiedAt == null) {
             emailVerifiedAt = now;
         }
+    }
+
+    public boolean isSuspended() {
+        return suspendedAt != null;
+    }
+
+    public void suspend(String reason, Instant now) {
+        this.suspendedAt = now;
+        this.suspendReason = reason;
+    }
+
+    public void unsuspend() {
+        this.suspendedAt = null;
+        this.suspendReason = null;
+    }
+
+    public Instant getSuspendedAt() {
+        return suspendedAt;
+    }
+
+    public String getSuspendReason() {
+        return suspendReason;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
     }
 
     public boolean hasPassword() {
