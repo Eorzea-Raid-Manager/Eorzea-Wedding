@@ -5,6 +5,7 @@ import com.eorzeawedding.auth.AuthDtos.ProfileRequest;
 import com.eorzeawedding.auth.AuthDtos.UserResponse;
 import com.eorzeawedding.auth.AuthDtos.WithdrawRequest;
 import com.eorzeawedding.auth.AuthService;
+import com.eorzeawedding.auth.EmailTokenService;
 import com.eorzeawedding.auth.Principals;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
@@ -25,8 +26,11 @@ public class UserController {
     private final AuthService authService;
     private final AccountService accountService;
     private final AuthCookies cookies;
+    private final EmailTokenService emailTokens;
 
-    public UserController(AuthService authService, AccountService accountService, AuthCookies cookies) {
+    public UserController(AuthService authService, AccountService accountService, AuthCookies cookies,
+                          EmailTokenService emailTokens) {
+        this.emailTokens = emailTokens;
         this.authService = authService;
         this.accountService = accountService;
         this.cookies = cookies;
@@ -44,7 +48,15 @@ public class UserController {
     }
 
     private static UserResponse toResponse(User user) {
-        return new UserResponse(user.getId(), user.getEmail(), user.getNickname(), user.getWorld());
+        return new UserResponse(user.getId(), user.getEmail(), user.getNickname(), user.getWorld(),
+                user.isEmailVerified(), user.hasPassword());
+    }
+
+    /** 인증 메일을 다시 보낸다. */
+    @PostMapping("/me/verification/resend")
+    public ResponseEntity<Void> resendVerification(@AuthenticationPrincipal Jwt jwt) {
+        emailTokens.resendVerification(Principals.userId(jwt));
+        return ResponseEntity.noContent().build();
     }
 
     /** 회원 탈퇴. 비밀번호를 다시 받고, 끝나면 로그인 쿠키도 함께 지운다. */

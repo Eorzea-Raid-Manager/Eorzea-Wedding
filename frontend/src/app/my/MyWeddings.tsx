@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import VerifyBanner from "@/components/auth/VerifyBanner";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { loginHref } from "@/lib/auth/redirect";
 import { hasTemplate } from "@/lib/invitation/templates";
@@ -101,6 +102,7 @@ export default function MyWeddings() {
   return (
     <main className="mx-auto w-full max-w-[560px] px-6 pb-24 pt-16 md:pt-24">
       <h1 className="text-[24px] font-semibold text-[#292B2F]">내 청첩장</h1>
+      <VerifyBanner />
       {template && (
         <p className="mt-3 text-[14px] leading-7 text-[#89857E]">
           선택한 샘플로 시작합니다. 아래에서 새로 만들거나, 만들어 둔 항목을 고르세요.

@@ -1,7 +1,10 @@
 package com.eorzeawedding.auth;
 
 import com.eorzeawedding.auth.AuthDtos.LoginRequest;
+import com.eorzeawedding.auth.AuthDtos.PasswordResetConfirm;
+import com.eorzeawedding.auth.AuthDtos.PasswordResetRequest;
 import com.eorzeawedding.auth.AuthDtos.RegisterRequest;
+import com.eorzeawedding.auth.AuthDtos.TokenRequest;
 import com.eorzeawedding.auth.AuthDtos.UserResponse;
 import com.eorzeawedding.common.ClientIpResolver;
 import com.eorzeawedding.user.User;
@@ -23,9 +26,12 @@ public class AuthController {
     private final AuthService authService;
     private final AuthCookies cookies;
     private final ClientIpResolver clientIp;
+    private final EmailTokenService emailTokens;
 
-    public AuthController(AuthService authService, AuthCookies cookies, ClientIpResolver clientIp) {
+    public AuthController(AuthService authService, AuthCookies cookies, ClientIpResolver clientIp,
+                          EmailTokenService emailTokens) {
         this.authService = authService;
+        this.emailTokens = emailTokens;
         this.cookies = cookies;
         this.clientIp = clientIp;
     }
@@ -35,7 +41,28 @@ public class AuthController {
                                                  HttpServletRequest http) {
         User user = authService.register(request.email(), request.password(), request.nickname(),
                 request.world(), clientIp.resolve(http));
+        emailTokens.sendVerificationQuietly(user);
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(user));
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<Void> verifyEmail(@Valid @RequestBody TokenRequest request) {
+        emailTokens.verify(request.token());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** 가입 여부와 상관없이 항상 204 를 돌려준다. */
+    @PostMapping("/password-reset/request")
+    public ResponseEntity<Void> requestPasswordReset(@Valid @RequestBody PasswordResetRequest request,
+                                                     HttpServletRequest http) {
+        emailTokens.requestReset(request.email(), clientIp.resolve(http));
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/password-reset/confirm")
+    public ResponseEntity<Void> confirmPasswordReset(@Valid @RequestBody PasswordResetConfirm request) {
+        emailTokens.confirmReset(request.token(), request.newPassword());
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/login")
@@ -67,6 +94,7 @@ public class AuthController {
     }
 
     static UserResponse toResponse(User user) {
-        return new UserResponse(user.getId(), user.getEmail(), user.getNickname(), user.getWorld());
+        return new UserResponse(user.getId(), user.getEmail(), user.getNickname(), user.getWorld(),
+                user.isEmailVerified(), user.hasPassword());
     }
 }

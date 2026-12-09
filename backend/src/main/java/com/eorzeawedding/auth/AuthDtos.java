@@ -32,7 +32,24 @@ public final class AuthDtos {
             @NotBlank(message = "비밀번호를 입력해 주세요.") String password) {
     }
 
-    public record UserResponse(Long id, String email, String nickname, String world) {
+    public record UserResponse(Long id, String email, String nickname, String world, boolean emailVerified,
+                               boolean hasPassword) {
+    }
+
+    public record TokenRequest(@NotBlank(message = "링크가 올바르지 않습니다.") String token) {
+    }
+
+    public record PasswordResetRequest(
+            @NotBlank(message = "이메일을 입력해 주세요.")
+            @Email(message = "이메일 형식이 올바르지 않습니다.")
+            String email) {
+    }
+
+    public record PasswordResetConfirm(
+            @NotBlank(message = "링크가 올바르지 않습니다.") String token,
+            @NotBlank(message = "비밀번호를 입력해 주세요.")
+            @Size(min = 8, max = 72, message = "비밀번호는 8자 이상 72자 이하로 입력해 주세요.")
+            String newPassword) {
     }
 
     public record ProfileRequest(

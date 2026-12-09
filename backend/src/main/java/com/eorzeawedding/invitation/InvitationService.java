@@ -1,5 +1,6 @@
 package com.eorzeawedding.invitation;
 
+import com.eorzeawedding.auth.EmailVerificationGuard;
 import com.eorzeawedding.common.ApiException;
 import com.eorzeawedding.image.ImageService;
 import com.eorzeawedding.image.InvitationImageRepository;
@@ -27,10 +28,13 @@ public class InvitationService {
     private final WeddingAccess access;
     private final InvitationImageRepository images;
     private final ImageService imageService;
+    private final EmailVerificationGuard verification;
     private final SecureRandom random = new SecureRandom();
 
     public InvitationService(InvitationRepository invitations, WeddingAccess access,
-                             InvitationImageRepository images, ImageService imageService) {
+                             InvitationImageRepository images, ImageService imageService,
+                             EmailVerificationGuard verification) {
+        this.verification = verification;
         this.invitations = invitations;
         this.access = access;
         this.images = images;
@@ -66,6 +70,7 @@ public class InvitationService {
     @Transactional
     public InvitationResponse publish(Long userId, Long weddingId, PublishRequest req) {
         access.require(userId, weddingId, Permission.MANAGE);
+        verification.require(userId);
         Invitation invitation = find(weddingId);
         invitation.publish(req.visibility(), Instant.now());
         return InvitationResponse.of(invitation);

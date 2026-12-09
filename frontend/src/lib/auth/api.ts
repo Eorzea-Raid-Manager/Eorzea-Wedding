@@ -1,4 +1,4 @@
-export type AuthUser = { id: number; email: string; nickname: string; world: string | null };
+export type AuthUser = { id: number; email: string; nickname: string; world: string | null; emailVerified: boolean; hasPassword: boolean };
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; messages: string[]; code?: string };
 
@@ -58,6 +58,33 @@ export function withdraw(password: string) {
   return request<void>("/api/users/me/withdraw", {
     method: "POST",
     body: JSON.stringify({ password }),
+  });
+}
+
+/** 어떤 소셜 로그인을 쓸 수 있는지. 설정이 없으면 해당 버튼을 숨긴다. */
+export function fetchProviders() {
+  return request<{ google: boolean }>("/api/auth/providers");
+}
+
+/** 메일로 받은 인증 링크의 토큰을 확인한다. */
+export function verifyEmail(token: string) {
+  return request<void>("/api/auth/verify-email", { method: "POST", body: JSON.stringify({ token }) });
+}
+
+/** 인증 메일을 다시 보낸다. */
+export function resendVerification() {
+  return request<void>("/api/users/me/verification/resend", { method: "POST" });
+}
+
+/** 비밀번호 재설정 메일 요청. 가입 여부와 상관없이 성공으로 응답한다. */
+export function requestPasswordReset(email: string) {
+  return request<void>("/api/auth/password-reset/request", { method: "POST", body: JSON.stringify({ email }) });
+}
+
+export function confirmPasswordReset(token: string, newPassword: string) {
+  return request<void>("/api/auth/password-reset/confirm", {
+    method: "POST",
+    body: JSON.stringify({ token, newPassword }),
   });
 }
 

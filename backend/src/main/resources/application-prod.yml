@@ -10,6 +10,8 @@ spring:
 app:
   auth:
     jwt-secret: ${JWT_SECRET}
+  mail:
+    type: resend           # 운영은 Resend. RESEND_API_KEY 가 비어 있으면 시작하지 않는다.
   storage:
     type: gcs              # 운영은 Cloud Storage. GCS_BUCKET 환경 변수에 버킷 이름을 넣는다.
 

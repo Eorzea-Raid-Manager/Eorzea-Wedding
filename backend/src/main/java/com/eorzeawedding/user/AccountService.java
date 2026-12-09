@@ -2,9 +2,11 @@ package com.eorzeawedding.user;
 
 import com.eorzeawedding.auth.AttemptLimiter;
 import com.eorzeawedding.auth.AuthService;
+import com.eorzeawedding.auth.EmailTokenRepository;
 import com.eorzeawedding.auth.RefreshTokenRepository;
 import com.eorzeawedding.common.ApiException;
 import com.eorzeawedding.image.ImageService;
+import com.eorzeawedding.oauth.UserIdentityRepository;
 import com.eorzeawedding.image.InvitationImageRepository;
 import com.eorzeawedding.member.WeddingInviteRepository;
 import com.eorzeawedding.wedding.Wedding;
@@ -28,6 +30,8 @@ public class AccountService {
 
     private final UserRepository users;
     private final RefreshTokenRepository refreshTokens;
+    private final EmailTokenRepository emailTokens;
+    private final UserIdentityRepository identities;
     private final WeddingRepository weddings;
     private final WeddingMemberRepository members;
     private final ImageService images;
@@ -37,13 +41,16 @@ public class AccountService {
     private final AttemptLimiter limiter;
     private final int maxWrongPasswords;
 
-    public AccountService(UserRepository users, RefreshTokenRepository refreshTokens, WeddingRepository weddings,
+    public AccountService(UserRepository users, RefreshTokenRepository refreshTokens, EmailTokenRepository emailTokens,
+                          UserIdentityRepository identities, WeddingRepository weddings,
                           WeddingMemberRepository members, ImageService images,
                           InvitationImageRepository imageRows, WeddingInviteRepository invites,
                           PasswordEncoder passwordEncoder, AttemptLimiter limiter,
                           @Value("${app.throttle.login-per-pair:5}") int maxWrongPasswords) {
         this.users = users;
         this.refreshTokens = refreshTokens;
+        this.emailTokens = emailTokens;
+        this.identities = identities;
         this.weddings = weddings;
         this.members = members;
         this.images = images;
@@ -73,7 +80,11 @@ public class AccountService {
         }
         User user = users.findById(userId).orElseThrow(() ->
                 new ApiException(HttpStatus.UNAUTHORIZED, "invalid_session", "다시 로그인해 주세요."));
-        if (!passwordEncoder.matches(password, user.getPasswordHash())) {
+        // 비밀번호가 없는 소셜 계정은 가입한 이메일 주소를 직접 입력해 확인한다.
+        boolean confirmed = user.hasPassword()
+                ? passwordEncoder.matches(password, user.getPasswordHash())
+                : password.trim().equalsIgnoreCase(user.getEmail());
+        if (!confirmed) {
             limiter.record(key);
             throw new ApiException(HttpStatus.FORBIDDEN, "wrong_password", "비밀번호가 올바르지 않습니다.");
         }
@@ -97,6 +108,8 @@ public class AccountService {
         invites.clearCreator(userId);
         invites.clearUsedBy(userId);
         refreshTokens.deleteAllForUser(userId);
+        emailTokens.deleteAllForUser(userId);
+        identities.deleteAllForUser(userId);
         users.deleteById(userId);
         limiter.clear(key);
     }

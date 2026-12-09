@@ -93,9 +93,10 @@ public class AuthService {
             throw tooManyAttempts();
         }
         User user = users.findByEmail(normalized).orElse(null);
-        String hash = user != null ? user.getPasswordHash() : dummyHash;
+        // 비밀번호가 없는 계정(소셜 전용)도 없는 이메일과 똑같이 시간을 맞춘다.
+        String hash = user != null && user.hasPassword() ? user.getPasswordHash() : dummyHash;
         boolean matches = passwordEncoder.matches(password, hash);
-        if (user == null || !matches) {
+        if (user == null || !user.hasPassword() || !matches) {
             limiter.record(pairKey);
             limiter.record(emailKey);
             limiter.record(ipKey);
@@ -139,6 +140,12 @@ public class AuthService {
     @Transactional(readOnly = true)
     public User currentUser(Long userId) {
         return users.findById(userId).orElseThrow(AuthService::invalidSession);
+    }
+
+    /** 이미 본인 확인을 마친 사용자(소셜 로그인)에게 로그인 토큰을 발급한다. */
+    @Transactional
+    public AuthResult loginAs(User user) {
+        return issue(user);
     }
 
     private AuthResult issue(User user) {

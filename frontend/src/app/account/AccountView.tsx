@@ -1,5 +1,6 @@
 "use client";
 
+import VerifyBanner from "@/components/auth/VerifyBanner";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -48,7 +49,7 @@ export default function AccountView() {
       return;
     }
     if (!password) {
-      setErrors(["비밀번호를 입력해 주세요."]);
+      setErrors([user && !user.hasPassword ? "가입한 이메일 주소를 입력해 주세요." : "비밀번호를 입력해 주세요."]);
       return;
     }
     setBusy(true);
@@ -90,6 +91,7 @@ export default function AccountView() {
   return (
     <main className="mx-auto w-full max-w-[560px] px-6 pb-24 pt-16 md:pt-24">
       <h1 className="text-[24px] font-semibold text-[#292B2F]">계정</h1>
+      <VerifyBanner />
       <dl className="mt-8 grid grid-cols-[72px_1fr] gap-y-3 border-t border-[#E9E5DD] pt-6 text-[15px]">
         <dt className="text-[#89857E]">이메일</dt>
         <dd className="break-all text-[#292B2F]">{user.email}</dd>
@@ -168,13 +170,13 @@ export default function AccountView() {
 
         <form onSubmit={onWithdraw} className="mt-8" noValidate>
           <label htmlFor="password" className={label}>
-            비밀번호 확인
+            {user && !user.hasPassword ? "가입한 이메일 주소 입력 (Google로 가입한 계정은 비밀번호가 없습니다)" : "비밀번호 확인"}
           </label>
           <input
             id="password"
             name="password"
-            type="password"
-            autoComplete="current-password"
+            type={user && !user.hasPassword ? "email" : "password"}
+            autoComplete={user && !user.hasPassword ? "off" : "current-password"}
             required
             className={input}
           />

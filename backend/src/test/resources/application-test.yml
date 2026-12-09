@@ -21,3 +21,5 @@ app:
   throttle:
     login-per-ip: 1000      # 테스트는 모두 같은 주소에서 오므로 주소 기준 한도는 크게 둔다.
     register-per-ip: 1000
+  verification:
+    required: false      # 기존 테스트는 인증 없이 공개·초대를 쓴다. 인증 차단은 EmailVerificationTest 에서 켠다.

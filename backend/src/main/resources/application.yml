@@ -23,6 +23,21 @@ management:
         include: health
 
 app:
+  site-url: ${SITE_URL:http://localhost:3000}   # 메일 속 링크의 주소. 운영은 실제 사이트 주소
+  mail:
+    type: log              # log: 보내지 않고 로그에 링크를 찍음(내 PC), resend: Resend 로 발송
+    from: ${MAIL_FROM:EORZEA WEDDING <noreply@localhost>}   # 운영은 인증한 도메인의 주소
+    resend:
+      api-key: ${RESEND_API_KEY:}
+  oauth:
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}          # 비어 있으면 Google 로그인 버튼이 나타나지 않는다
+      client-secret: ${GOOGLE_CLIENT_SECRET:}
+  verification:
+    required: ${APP_VERIFICATION_REQUIRED:true}   # true: 이메일 인증 후에만 청첩장 공개·멤버 초대 가능
+  email-token:
+    verify-ttl: 24h
+    reset-ttl: 1h
   auth:
     access-ttl: 15m
     refresh-ttl: 14d
@@ -41,6 +56,7 @@ app:
     login-per-email: 15    # 여러 곳에서 같은 계정으로 실패할 수 있는 횟수
     login-per-ip: 30       # 한 곳에서 여러 계정으로 실패할 수 있는 횟수
     register-per-ip: 10    # 한 곳에서 가입을 시도할 수 있는 횟수
+    mail-per-window: 3     # 같은 계정으로 인증·재설정 메일을 요청할 수 있는 횟수
   invite:
     ttl: 7d                # 공동 편집자 초대 링크가 유효한 기간
   rsvp:

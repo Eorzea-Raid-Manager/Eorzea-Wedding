@@ -19,7 +19,8 @@ public class User {
     @Column(nullable = false)
     private String email;
 
-    @Column(name = "password_hash", nullable = false)
+    /** 소셜 로그인으로만 가입한 계정은 비밀번호가 없다. */
+    @Column(name = "password_hash")
     private String passwordHash;
 
     @Column(nullable = false)
@@ -37,6 +38,10 @@ public class User {
 
     @Column(name = "terms_version")
     private String termsVersion;
+
+    /** 이메일 인증을 마친 시각. 비어 있으면 아직 인증 전이다. */
+    @Column(name = "email_verified_at")
+    private Instant emailVerifiedAt;
 
     protected User() {
     }
@@ -79,6 +84,28 @@ public class User {
     public void changeProfile(String nickname, String world) {
         this.nickname = nickname;
         this.world = world;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerifiedAt != null;
+    }
+
+    public void markEmailVerified(Instant now) {
+        if (emailVerifiedAt == null) {
+            emailVerifiedAt = now;
+        }
+    }
+
+    public boolean hasPassword() {
+        return passwordHash != null;
+    }
+
+    public void clearPassword() {
+        this.passwordHash = null;
+    }
+
+    public void changePassword(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     public Instant getTermsAgreedAt() {

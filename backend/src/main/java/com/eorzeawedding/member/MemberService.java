@@ -1,5 +1,6 @@
 package com.eorzeawedding.member;
 
+import com.eorzeawedding.auth.EmailVerificationGuard;
 import com.eorzeawedding.common.ApiException;
 import com.eorzeawedding.member.MemberDtos.AcceptResult;
 import com.eorzeawedding.member.MemberDtos.InviteCreated;
@@ -46,10 +47,13 @@ public class MemberService {
     private final UserRepository users;
     private final WeddingAccess access;
     private final Duration inviteTtl;
+    private final EmailVerificationGuard verification;
 
     public MemberService(WeddingRepository weddings, WeddingMemberRepository members,
                          WeddingInviteRepository invites, UserRepository users, WeddingAccess access,
+                         EmailVerificationGuard verification,
                          @Value("${app.invite.ttl:7d}") Duration inviteTtl) {
+        this.verification = verification;
         this.weddings = weddings;
         this.members = members;
         this.invites = invites;
@@ -63,6 +67,7 @@ public class MemberService {
     @Transactional
     public InviteCreated createInvite(Long userId, Long weddingId, InviteRequest req) {
         access.require(userId, weddingId, Permission.MANAGE);
+        verification.require(userId);
         Instant now = Instant.now();
         if (members.countByWeddingId(weddingId) + invites.countPending(weddingId, now) >= MAX_MEMBERS) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "member_limit",
