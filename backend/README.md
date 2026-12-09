@@ -57,3 +57,10 @@ Java 21, Spring Boot 3.5, Gradle.
 - `POST /api/invitations/{slug}/guestbook` 하객이 로그인 없이 남기는 글 (캐릭터명, 서버, 내용 300자). `GET /api/invitations/{slug}/guestbook` 공개 목록(숨긴 글 제외, 최근 50개). 공개 중인 청첩장에만 쓸 수 있다.
 - `GET /api/weddings/{id}/guestbook` 주인용 목록(숨긴 글 포함), `PATCH .../guestbook/{entryId}` 숨기기/다시 보이기(`visible`/`hidden`), `DELETE .../guestbook/{entryId}` 삭제.
 - 스팸 방지는 회신과 같은 방식이다. 같은 IP가 같은 청첩장에 10분에 5번까지, 웨딩마다 300건까지. 신고 기능은 아직 없다.
+
+## 공동 편집자 초대
+- 웨딩을 만든 사람(`manage`)만 초대할 수 있다. `POST /api/weddings/{id}/invites` 에 역할(`partner`/`helper`)과 권한(`read`/`write`)을 보내면 링크용 토큰을 **한 번만** 돌려준다. DB 에는 SHA-256 해시만 저장한다.
+- 링크는 한 사람만 쓸 수 있고 `app.invite.ttl`(기본 7일)이 지나면 쓸 수 없다. `GET /api/weddings/{id}/invites` 로 아직 쓰지 않은 초대를 보고 `DELETE .../invites/{inviteId}` 로 취소한다.
+- 받은 사람은 로그인한 뒤 `GET /api/invites/{token}` 으로 미리 보기, `POST /api/invites/{token}/accept` 로 합류한다. 이미 멤버이면 링크를 쓰지 않고 그대로 둔다.
+- `GET /api/weddings/{id}/members` 멤버 목록, `PATCH .../members/{userId}` 권한 변경(`read`/`write`), `DELETE .../members/{userId}` 내보내기 또는(자기 자신이면) 나가기. 만든 사람은 바꾸거나 나갈 수 없다.
+- 웨딩 하나에 최대 5명이고, 쓰지 않은 초대도 자리를 차지한다. 웨딩 삭제는 만든 사람만 할 수 있다.

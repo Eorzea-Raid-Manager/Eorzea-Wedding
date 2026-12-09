@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { loginHref } from "@/lib/auth/redirect";
 import { hasTemplate } from "@/lib/invitation/templates";
+import { ROLE_LABEL } from "@/lib/wedding/labels";
 import { createWedding, deleteWedding, listWeddings, type Wedding } from "@/lib/wedding/api";
 
 const input =
@@ -125,13 +126,19 @@ export default function MyWeddings() {
                   <p className="truncate text-[16px] text-[#292B2F]">{w.title}</p>
                   <p className="mt-1 truncate text-[12px] text-[#89857E]">
                     {[w.groomCharacter, w.brideCharacter].filter(Boolean).join(" · ") || "이름 미입력"}
+                    {w.myRole !== "owner" && ` · ${ROLE_LABEL[w.myRole] ?? w.myRole}로 참여 중`}
                   </p>
                 </div>
-                <Link href={editHref(w.id)} className="text-[14px] underline underline-offset-4">
-                  편집
-                </Link>
+                {w.myPermission !== "read" && (
+                  <Link href={editHref(w.id)} className="text-[14px] underline underline-offset-4">
+                    편집
+                  </Link>
+                )}
                 <Link href={`/weddings/${w.id}/responses`} className="text-[14px] underline underline-offset-4">
                   회신
+                </Link>
+                <Link href={`/weddings/${w.id}/members`} className="text-[14px] underline underline-offset-4">
+                  멤버
                 </Link>
                 {w.myRole === "owner" && (
                   <button

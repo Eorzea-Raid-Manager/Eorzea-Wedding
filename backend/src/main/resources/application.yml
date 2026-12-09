@@ -30,6 +30,8 @@ app:
   storage:
     type: local            # 배포할 때 Cloud Storage 구현을 만들어 gcs 로 바꾼다. (Cloud Run 디스크는 임시)
     local-dir: ./uploads
+  invite:
+    ttl: 7d                # 공동 편집자 초대 링크가 유효한 기간
   rsvp:
     max-per-window: 5      # 같은 사람이 같은 청첩장에 보낼 수 있는 회신 수
     window: 10m

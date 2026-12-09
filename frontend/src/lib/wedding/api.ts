@@ -132,6 +132,59 @@ export const getGuestbook = (slug: string) =>
 export const submitGuestbook = (slug: string, input: GuestbookInput) =>
   request<void>(`/api/invitations/${encodeURIComponent(slug)}/guestbook`, json("POST", input));
 
+export type MemberRole = "owner" | "partner" | "helper";
+export type MemberPermission = "read" | "write" | "manage";
+
+export type Member = {
+  userId: number;
+  nickname: string;
+  role: MemberRole;
+  permission: MemberPermission;
+  me: boolean;
+};
+
+export type PendingInvite = {
+  id: number;
+  role: "partner" | "helper";
+  permission: "read" | "write";
+  createdAt: string | null;
+  expiresAt: string;
+};
+
+/** token 은 만들 때 한 번만 받을 수 있다. */
+export type InviteCreated = {
+  id: number;
+  token: string;
+  role: "partner" | "helper";
+  permission: "read" | "write";
+  expiresAt: string;
+};
+
+export type InvitePreview = {
+  weddingTitle: string;
+  inviterNickname: string;
+  role: "partner" | "helper";
+  permission: "read" | "write";
+  alreadyMember: boolean;
+  weddingId: number | null;
+};
+
+export const listMembers = (weddingId: number) => authed<Member[]>(`/api/weddings/${weddingId}/members`);
+export const changeMemberPermission = (weddingId: number, userId: number, permission: "read" | "write") =>
+  authed<Member>(`/api/weddings/${weddingId}/members/${userId}`, json("PATCH", { permission }));
+export const removeMember = (weddingId: number, userId: number) =>
+  authed<void>(`/api/weddings/${weddingId}/members/${userId}`, json("DELETE"));
+
+export const listInvites = (weddingId: number) => authed<PendingInvite[]>(`/api/weddings/${weddingId}/invites`);
+export const createInvite = (weddingId: number, role: "partner" | "helper", permission: "read" | "write") =>
+  authed<InviteCreated>(`/api/weddings/${weddingId}/invites`, json("POST", { role, permission }));
+export const revokeInvite = (weddingId: number, inviteId: number) =>
+  authed<void>(`/api/weddings/${weddingId}/invites/${inviteId}`, json("DELETE"));
+
+export const getInvitePreview = (token: string) => authed<InvitePreview>(`/api/invites/${encodeURIComponent(token)}`);
+export const acceptInvite = (token: string) =>
+  authed<{ weddingId: number; alreadyMember: boolean }>(`/api/invites/${encodeURIComponent(token)}/accept`, json("POST"));
+
 export type UploadedImage = { key: string; url: string };
 
 /** 사진 한 장을 올린다. multipart 라서 Content-Type 은 브라우저가 정하도록 둔다. */

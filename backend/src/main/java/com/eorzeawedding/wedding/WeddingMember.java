@@ -55,6 +55,10 @@ public class WeddingMember {
         return Permission.of(permission);
     }
 
+    public void changePermission(Permission permission) {
+        this.permission = permission.value();
+    }
+
     public boolean isOwner() {
         return OWNER.equals(role);
     }
