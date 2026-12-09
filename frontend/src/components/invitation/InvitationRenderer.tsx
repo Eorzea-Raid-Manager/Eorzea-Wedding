@@ -4,11 +4,14 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useRef,
   useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { ddayOf, useNow } from "@/lib/invitation/dday";
+import type { MotionStyleId } from "@/lib/invitation/effects";
 import { FONT_CHOICES, THEME_PRESETS } from "@/lib/invitation/presets";
 import type {
   CoverVariant,
@@ -34,12 +37,81 @@ interface Props {
   onRsvp?: RsvpHandler;
   /** 있으면 방명록을 실제로 보여 주고 남긴다. 없으면(미리보기) 예시 글을 보여 준다. */
   guestbook?: GuestbookApi;
+  /** 스크롤 연출. 실제 청첩장과 편집 미리보기에서만 켠다. '동작 줄이기'를 켠 기기에서는 꺼진다. */
+  motion?: MotionStyleId;
 }
 
 type Deco = DecorationSet | null;
 
 /** 렌더러가 놓인 칸이 넓으면(태블릿 이상) true. 본문 폭을 제한하고 갤러리 열을 늘린다. */
 const WideContext = createContext(false);
+const MotionContext = createContext(false);
+/** 섹션의 순서. '번갈아' 연출에서 들어오는 방향을 정한다. */
+const IndexContext = createContext(0);
+
+/**
+ * 스크롤 연출. 섹션 안의 요소가 차례로 나타난다. 연출마다 처음 상태만 다르다.
+ * 동작 줄이기를 켠 기기에서는 이 규칙이 적용되지 않아 처음부터 모두 보인다.
+ */
+const EASE = "cubic-bezier(.22,.61,.36,1)";
+const MOTION_CSS = `
+@media (prefers-reduced-motion: no-preference) {
+  .ew-root .ew-reveal > * {
+    transition: opacity 1000ms ${EASE}, transform 1000ms ${EASE}, filter 1200ms ${EASE}, clip-path 1300ms ${EASE};
+  }
+  .ew-root .ew-reveal > :nth-child(2) { transition-delay: 120ms; }
+  .ew-root .ew-reveal > :nth-child(3) { transition-delay: 240ms; }
+  .ew-root .ew-reveal > :nth-child(4) { transition-delay: 360ms; }
+  .ew-root .ew-reveal > :nth-child(n+5) { transition-delay: 480ms; }
+
+  .ew-m-rise .ew-reveal[data-shown="0"] > * { opacity: 0; transform: translateY(22px); }
+  .ew-m-fade .ew-reveal[data-shown="0"] > * { opacity: 0; filter: blur(8px); }
+  .ew-m-slide .ew-reveal[data-side="l"][data-shown="0"] > * { opacity: 0; transform: translateX(-32px); }
+  .ew-m-slide .ew-reveal[data-side="r"][data-shown="0"] > * { opacity: 0; transform: translateX(32px); }
+  .ew-m-unveil .ew-reveal > * { clip-path: inset(0 0 0 0); }
+  .ew-m-unveil .ew-reveal[data-shown="0"] > * { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(10px); }
+
+  .ew-root .ew-reveal > .ew-line { transition: transform 1400ms ${EASE} 200ms, opacity 600ms ease; }
+  .ew-root .ew-reveal[data-shown="0"] > .ew-line { opacity: 1; filter: none; clip-path: none; transform: scaleX(0); }
+
+  .ew-root .ew-photo { transition: opacity 1200ms ${EASE}; }
+  .ew-root .ew-photo:nth-child(2) { transition-delay: 150ms; }
+  .ew-root .ew-photo:nth-child(3) { transition-delay: 300ms; }
+  .ew-root .ew-photo:nth-child(n+4) { transition-delay: 450ms; }
+  .ew-root .ew-reveal[data-shown="0"] .ew-photo { opacity: 0; }
+  .ew-root .ew-img { transition: scale 2200ms ${EASE}; }
+  .ew-root .ew-reveal[data-shown="0"] .ew-img { scale: 1.08; }
+
+  .ew-root .ew-kenburns { animation: ew-kenburns 18s ${EASE} both; }
+  @keyframes ew-kenburns { from { scale: 1.12; } to { scale: 1; } }
+}
+`;
+
+/** 화면에 들어오면 한 번만 true 가 된다. */
+function useReveal(enabled: boolean) {
+  const ref = useRef<HTMLElement | null>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!enabled || !el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const frame = requestAnimationFrame(() => setShown(true));
+      return () => cancelAnimationFrame(frame);
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [enabled]);
+  return { ref, shown };
+}
 const WIDE_AT = 720;
 const COLUMN_MAX = 560;
 
@@ -106,18 +178,21 @@ function FramedImage({
   src,
   ratio,
   style,
+  className,
 }: {
   content: InvitationContent;
   src: string;
   ratio: string;
   style?: CSSProperties;
+  className?: string;
 }) {
   return (
-    <div style={{ width: "100%", aspectRatio: ratio, overflow: "hidden", ...style }}>
+    <div className={className} style={{ width: "100%", aspectRatio: ratio, overflow: "hidden", ...style }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
         alt=""
+        className="ew-img"
         style={{
           width: "100%",
           height: "100%",
@@ -138,7 +213,9 @@ export default function InvitationRenderer({
   limit,
   onRsvp,
   guestbook,
+  motion,
 }: Props) {
+  const motionOn = motion !== undefined && motion !== "none";
   const theme = THEME_PRESETS[customization.themePreset].tokens;
   const font = FONT_CHOICES[customization.fontChoice].tokens;
   const deco: Deco = customization.decorationOn ? template.decorationSet : null;
@@ -180,11 +257,13 @@ export default function InvitationRenderer({
   };
 
   return (
-    <article ref={measure} style={rootStyle} className="w-full">
+    <article ref={measure} style={rootStyle} className={motionOn ? `w-full ew-root ew-m-${motion}` : "w-full"}>
+      {motionOn && <style>{MOTION_CSS}</style>}
+      <MotionContext.Provider value={motionOn}>
       <WideContext.Provider value={wide}>
         {blocks.map((block, i) => (
+          <IndexContext.Provider key={`${block.type}-${i}`} value={i}>
           <Block
-            key={`${block.type}-${i}`}
             block={block}
             content={content}
             deco={deco}
@@ -193,8 +272,10 @@ export default function InvitationRenderer({
             onRsvp={onRsvp}
             guestbook={guestbook}
           />
+          </IndexContext.Provider>
         ))}
       </WideContext.Provider>
+      </MotionContext.Provider>
     </article>
   );
 }
@@ -255,11 +336,13 @@ function Divider({ deco, align }: { deco: Deco; align: TextAlign }) {
     return (
       <div
         aria-hidden
+        className="ew-line"
         style={{
           width: deco === "frame" ? 32 : 24,
           height: 1,
           background: "var(--accent)",
           margin,
+          transformOrigin: align === "center" ? "center" : "left",
         }}
       />
     );
@@ -268,12 +351,14 @@ function Divider({ deco, align }: { deco: Deco; align: TextAlign }) {
     return (
       <div
         aria-hidden
+        className="ew-line"
         style={{
           width: 40,
           height: 4,
           borderTop: "1px solid var(--accent)",
           borderBottom: "1px solid var(--accent)",
           margin,
+          transformOrigin: align === "center" ? "center" : "left",
         }}
       />
     );
@@ -295,8 +380,15 @@ function Section({
   maxWide?: number;
 }) {
   const wide = useContext(WideContext);
+  const motion = useContext(MotionContext);
+  const index = useContext(IndexContext);
+  const { ref, shown } = useReveal(motion);
   return (
     <section
+      ref={ref}
+      className={motion ? "ew-reveal" : undefined}
+      data-shown={motion ? (shown ? "1" : "0") : undefined}
+      data-side={motion ? (index % 2 === 0 ? "l" : "r") : undefined}
       style={{
         padding: wide ? "96px 40px" : "72px 28px",
         textAlign: align,
@@ -534,6 +626,7 @@ function CoverInner({
         {content.coverImage && (
           <div
             aria-hidden
+            className="ew-kenburns"
             style={{
               position: "absolute",
               inset: 0,
@@ -733,6 +826,8 @@ function DatePlace({
   align: TextAlign;
 }) {
   const dp = dateParts(content.ceremonyAt);
+  const now = useNow();
+  const dday = now ? ddayOf(content.ceremonyAt, now) : null;
   const rows: [string, string][] = [
     ["서버", content.world],
     ["장소", content.place],
@@ -751,9 +846,35 @@ function DatePlace({
       >
         {dp.y}.{dp.m}.{dp.d}
       </p>
-      <p style={{ margin: "0 0 32px", fontSize: 14, color: "var(--muted)" }}>
+      <p style={{ margin: dday && dday.kind !== "past" ? "0 0 20px" : "0 0 32px", fontSize: 14, color: "var(--muted)" }}>
         {dp.weekday} {dp.time}
       </p>
+      {dday && dday.kind !== "past" && (
+        <p
+          style={{
+            margin: "0 0 32px",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "baseline",
+            justifyContent: align === "center" ? "center" : "flex-start",
+            gap: "4px 12px",
+          }}
+        >
+          <span
+            style={{
+              fontFamily: "var(--font-heading)",
+              fontSize: 20,
+              letterSpacing: "0.06em",
+              color: "var(--accent)",
+            }}
+          >
+            {dday.kind === "today" ? "D-DAY" : `D-${dday.days}`}
+          </span>
+          <span style={{ fontSize: 13, color: "var(--muted)" }}>
+            {dday.kind === "today" ? "오늘이 예식일입니다" : `예식까지 ${dday.days}일 남았습니다`}
+          </span>
+        </p>
+      )}
       <dl style={{ margin: 0, textAlign: "left" }}>
         {rows.map(([k, v]) => (
           <div
@@ -808,6 +929,7 @@ function Gallery({
     return src ? (
       <FramedImage
         key={i}
+        className="ew-photo"
         content={content}
         src={src}
         ratio={ratio}

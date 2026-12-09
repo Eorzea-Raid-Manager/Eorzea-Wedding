@@ -48,6 +48,8 @@ export type SavedInvitation = {
   themePreset: string;
   fontChoice: string;
   decorationOn: boolean;
+  introStyle?: string;
+  motionStyle?: string;
   title: string;
   introduction: string | null;
   content: SavedContent | null;
@@ -62,6 +64,8 @@ export type InvitationInput = {
   themePreset: string;
   fontChoice: string;
   decorationOn: boolean;
+  introStyle: string;
+  motionStyle: string;
   title: string;
   introduction: string;
   content: SavedContent;

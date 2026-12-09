@@ -16,7 +16,9 @@ public class InvitationOptionsController {
     public record OptionsResponse(
             List<String> templates,
             List<String> themePresets,
-            List<String> fontChoices) {
+            List<String> fontChoices,
+            List<String> introStyles,
+            List<String> motionStyles) {
     }
 
     @GetMapping("/options")
@@ -24,7 +26,9 @@ public class InvitationOptionsController {
         return new OptionsResponse(
                 InvitationOptions.TEMPLATE_IDS,
                 InvitationOptions.THEME_PRESETS,
-                InvitationOptions.FONT_CHOICES);
+                InvitationOptions.FONT_CHOICES,
+                InvitationOptions.INTRO_STYLES,
+                InvitationOptions.MOTION_STYLES);
     }
 
     /** 저장 기능이 붙기 전, 값 검증만 확인하는 용도. */

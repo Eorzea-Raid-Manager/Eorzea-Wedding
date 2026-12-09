@@ -19,6 +19,15 @@ public final class InvitationOptions {
     public static final List<String> FONT_CHOICES = List.of(
             "serif_a", "serif_b", "serif_c");
 
+    /** 하객이 링크를 열었을 때의 첫 화면 연출. */
+    public static final List<String> INTRO_STYLES = List.of("none", "veil", "curtain", "letter", "frame");
+
+    /** 스크롤할 때 섹션이 나타나는 방식. */
+    public static final List<String> MOTION_STYLES = List.of("none", "rise", "fade", "slide", "unveil");
+
+    public static final String DEFAULT_INTRO = "veil";
+    public static final String DEFAULT_MOTION = "rise";
+
     private InvitationOptions() {
     }
 
@@ -28,6 +37,14 @@ public final class InvitationOptions {
 
     public static boolean isThemePreset(String id) {
         return id != null && THEME_PRESETS.contains(id);
+    }
+
+    public static boolean isIntroStyle(String id) {
+        return id != null && INTRO_STYLES.contains(id);
+    }
+
+    public static boolean isMotionStyle(String id) {
+        return id != null && MOTION_STYLES.contains(id);
     }
 
     public static boolean isFontChoice(String id) {

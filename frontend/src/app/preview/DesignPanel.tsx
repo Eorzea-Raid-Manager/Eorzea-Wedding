@@ -6,6 +6,14 @@ import {
   THEME_PRESETS,
   THEME_PRESET_IDS,
 } from "@/lib/invitation/presets";
+import {
+  INTRO_STYLES,
+  INTRO_STYLE_IDS,
+  MOTION_STYLES,
+  MOTION_STYLE_IDS,
+  type IntroStyleId,
+  type MotionStyleId,
+} from "@/lib/invitation/effects";
 import { TEMPLATES } from "@/lib/invitation/templates";
 import type { FontChoiceId, ThemePresetId } from "@/lib/invitation/types";
 import { INK, MUTED, labelStyle } from "./ui";
@@ -19,6 +27,53 @@ interface Props {
   onFont: (f: FontChoiceId) => void;
   decorationOn: boolean;
   onDecoration: (on: boolean) => void;
+  intro: IntroStyleId;
+  onIntro: (v: IntroStyleId) => void;
+  motion: MotionStyleId;
+  onMotion: (v: MotionStyleId) => void;
+  onReplay: () => void;
+}
+
+/** 이름과 짧은 설명이 있는 선택 목록. 고른 줄에 왼쪽 선을 긋는다. */
+function Choices<T extends string>({
+  ids,
+  items,
+  value,
+  onChange,
+}: {
+  ids: T[];
+  items: Record<T, { label: string; description: string }>;
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div role="radiogroup" style={{ display: "flex", flexDirection: "column", marginBottom: 24 }}>
+      {ids.map((id) => {
+        const on = id === value;
+        return (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(id)}
+            style={{
+              textAlign: "left",
+              padding: "7px 0 7px 12px",
+              borderLeft: `2px solid ${on ? INK : "transparent"}`,
+              background: "none",
+              cursor: "pointer",
+              color: INK,
+              fontSize: 14,
+            }}
+          >
+            <strong style={{ fontWeight: on ? 600 : 500 }}>{items[id].label}</strong>
+            <span style={{ display: "block", fontSize: 12, color: MUTED }}>{items[id].description}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 export default function DesignPanel(p: Props) {
@@ -127,6 +182,25 @@ export default function DesignPanel(p: Props) {
         />
         장식 사용
       </label>
+
+      <div style={{ borderTop: "1px solid #D8CFC0", margin: "28px 0 24px" }} />
+
+      <span style={labelStyle}>첫 화면 연출</span>
+      <Choices ids={INTRO_STYLE_IDS} items={INTRO_STYLES} value={p.intro} onChange={p.onIntro} />
+
+      <span style={labelStyle}>스크롤 연출</span>
+      <Choices ids={MOTION_STYLE_IDS} items={MOTION_STYLES} value={p.motion} onChange={p.onMotion} />
+
+      <button
+        type="button"
+        onClick={p.onReplay}
+        style={{ background: "none", border: 0, padding: 0, color: INK, fontSize: 14, textDecoration: "underline", textUnderlineOffset: 4, cursor: "pointer" }}
+      >
+        미리보기에서 연출 다시 보기
+      </button>
+      <p style={{ fontSize: 12, color: MUTED, lineHeight: 1.7, margin: "8px 0 0" }}>
+        기기에서 &lsquo;동작 줄이기&rsquo;를 켠 하객에게는 연출 없이 바로 보입니다.
+      </p>
     </div>
   );
 }

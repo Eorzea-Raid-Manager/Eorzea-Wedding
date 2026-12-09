@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import InvitationIntro from "@/components/invitation/InvitationIntro";
 import InvitationRenderer from "@/components/invitation/InvitationRenderer";
 import ReportInvitation from "@/components/invitation/ReportInvitation";
+import ShareInvitation from "@/components/invitation/ShareInvitation";
+import { introOf, motionOf } from "@/lib/invitation/effects";
 import { THEME_PRESETS } from "@/lib/invitation/presets";
 import { SAMPLE_CONTENT, sampleContentFor } from "@/lib/invitation/sample";
 import { getTemplate } from "@/lib/invitation/templates";
@@ -74,7 +77,13 @@ export default function PublicInvitationView() {
       directions: c.directions ?? "",
       message: c.message ?? "",
     };
-    return { template, content, customization: { themePreset: preset, fontChoice: font, decorationOn: d.decorationOn } };
+    return {
+      template,
+      content,
+      customization: { themePreset: preset, fontChoice: font, decorationOn: d.decorationOn },
+      intro: introOf(d.introStyle),
+      motion: motionOf(d.motionStyle),
+    };
   }, [state]);
 
   const onRsvp: RsvpHandler = async (input) => {
@@ -110,12 +119,20 @@ export default function PublicInvitationView() {
   if (view) {
     return (
       <>
+        <InvitationIntro style={view.intro} content={view.content} customization={view.customization} />
         <InvitationRenderer
           template={view.template}
           content={view.content}
           customization={view.customization}
           onRsvp={onRsvp}
           guestbook={guestbook}
+          motion={view.motion}
+        />
+        <ShareInvitation
+          slug={slug}
+          title={view.content.title}
+          groomName={view.content.groomName}
+          brideName={view.content.brideName}
         />
         <p className="px-6 py-6 text-center text-[11px] leading-6 text-[#89857E]">
           EORZEA WEDDING으로 만든 청첩장 · 개인이 만든 팬 서비스이며 스퀘어 에닉스와 관계가 없습니다.

@@ -39,6 +39,13 @@ public class Invitation {
     @Column(name = "decoration_on", nullable = false)
     private boolean decorationOn = true;
 
+    /** 첫 화면 연출과 스크롤 연출. 허용 목록은 InvitationOptions. */
+    @Column(name = "intro_style", nullable = false)
+    private String introStyle = InvitationOptions.DEFAULT_INTRO;
+
+    @Column(name = "motion_style", nullable = false)
+    private String motionStyle = InvitationOptions.DEFAULT_MOTION;
+
     @Column(nullable = false)
     private String title;
 
@@ -78,6 +85,19 @@ public class Invitation {
         this.title = title;
         this.introduction = introduction;
         this.content = content;
+    }
+
+    public void changeEffects(String introStyle, String motionStyle) {
+        this.introStyle = introStyle;
+        this.motionStyle = motionStyle;
+    }
+
+    public String getIntroStyle() {
+        return introStyle;
+    }
+
+    public String getMotionStyle() {
+        return motionStyle;
     }
 
     public void changeSlug(String slug) {

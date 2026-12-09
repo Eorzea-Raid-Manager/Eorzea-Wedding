@@ -15,10 +15,13 @@ export default function DeviceStage({
   device,
   onDevice,
   children,
+  overlay,
 }: {
   device: DeviceId;
   onDevice: (d: DeviceId) => void;
   children: ReactNode;
+  /** 화면 틀 위에 겹쳐 보여 줄 것(첫 화면 연출). 스크롤과 상관없이 틀에 붙어 있다. */
+  overlay?: ReactNode;
 }) {
   return (
     <div>
@@ -52,17 +55,18 @@ export default function DeviceStage({
       <div style={{ background: "#E4E0D8", padding: "24px 16px" }}>
         <div
           style={{
+            position: "relative",
             width: DEVICES[device].width,
             maxWidth: "100%",
             height: "calc(100vh - 170px)",
             minHeight: 520,
-            overflowY: "auto",
             margin: "0 auto",
-            background: "#FFFFFF",
             border: "1px solid #CFC8BB",
+            overflow: "hidden",
           }}
         >
-          {children}
+          <div style={{ height: "100%", overflowY: "auto", background: "#FFFFFF" }}>{children}</div>
+          {overlay}
         </div>
       </div>
     </div>

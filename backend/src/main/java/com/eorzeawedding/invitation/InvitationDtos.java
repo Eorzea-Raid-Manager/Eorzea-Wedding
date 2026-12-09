@@ -26,7 +26,10 @@ public final class InvitationDtos {
             @Size(max = 2000, message = "소개가 너무 깁니다.") String introduction,
             @Valid InvitationContent content,
             @Pattern(regexp = SLUG_PATTERN, message = "주소는 영문 소문자, 숫자, 하이픈으로 3~60자여야 합니다.")
-            String slug) {
+            String slug,
+            /** 비어 있으면 지금 값을 그대로 둔다. */
+            String introStyle,
+            String motionStyle) {
     }
 
     public record PublishRequest(
@@ -44,6 +47,8 @@ public final class InvitationDtos {
             String themePreset,
             String fontChoice,
             boolean decorationOn,
+            String introStyle,
+            String motionStyle,
             String title,
             String introduction,
             InvitationContent content,
@@ -52,8 +57,9 @@ public final class InvitationDtos {
 
         static InvitationResponse of(Invitation i) {
             return new InvitationResponse(i.getId(), i.getWeddingId(), i.getSlug(), i.getTemplateId(),
-                    i.getThemePreset(), i.getFontChoice(), i.isDecorationOn(), i.getTitle(), i.getIntroduction(),
-                    i.getContent(), i.getVisibility(), i.getPublishedAt());
+                    i.getThemePreset(), i.getFontChoice(), i.isDecorationOn(), i.getIntroStyle(),
+                    i.getMotionStyle(), i.getTitle(), i.getIntroduction(), i.getContent(), i.getVisibility(),
+                    i.getPublishedAt());
         }
     }
 
@@ -64,13 +70,16 @@ public final class InvitationDtos {
             String themePreset,
             String fontChoice,
             boolean decorationOn,
+            String introStyle,
+            String motionStyle,
             String title,
             String introduction,
             InvitationContent content) {
 
         static PublicInvitationResponse of(Invitation i) {
             return new PublicInvitationResponse(i.getSlug(), i.getTemplateId(), i.getThemePreset(),
-                    i.getFontChoice(), i.isDecorationOn(), i.getTitle(), i.getIntroduction(), i.getContent());
+                    i.getFontChoice(), i.isDecorationOn(), i.getIntroStyle(), i.getMotionStyle(), i.getTitle(),
+                    i.getIntroduction(), i.getContent());
         }
     }
 }

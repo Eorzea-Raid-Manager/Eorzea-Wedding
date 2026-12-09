@@ -56,6 +56,9 @@ public class InvitationService {
         invitation.edit(req.templateId(), req.themePreset(), req.fontChoice(), req.decorationOn(),
                 req.title().trim(), blankToNull(req.introduction()),
                 req.content() != null ? req.content() : InvitationContent.empty());
+        invitation.changeEffects(
+                req.introStyle() != null ? req.introStyle() : invitation.getIntroStyle(),
+                req.motionStyle() != null ? req.motionStyle() : invitation.getMotionStyle());
         Invitation saved = invitations.save(invitation);
         imageService.retainOnly(weddingId, usedImages);
         return InvitationResponse.of(saved);
@@ -112,6 +115,12 @@ public class InvitationService {
         }
         if (!InvitationOptions.isFontChoice(req.fontChoice())) {
             throw invalid("지원하지 않는 글꼴입니다.");
+        }
+        if (req.introStyle() != null && !InvitationOptions.isIntroStyle(req.introStyle())) {
+            throw invalid("지원하지 않는 첫 화면 연출입니다.");
+        }
+        if (req.motionStyle() != null && !InvitationOptions.isMotionStyle(req.motionStyle())) {
+            throw invalid("지원하지 않는 스크롤 연출입니다.");
         }
     }
 
