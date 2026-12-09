@@ -32,3 +32,51 @@ export function introOf(value: string | null | undefined): IntroStyleId {
 export function motionOf(value: string | null | undefined): MotionStyleId {
   return value && value in MOTION_STYLES ? (value as MotionStyleId) : DEFAULT_MOTION;
 }
+
+/**
+ * 배경음악. 파일은 public/music/{id}.mp3, 서버의 InvitationOptions.MUSIC_TRACKS 와 같은 값을 유지한다.
+ * title 은 영어 곡명, note 는 하객에게 잠깐 보여 주는 한 줄 소개이고 mood 는 편집 화면의 설명이다.
+ */
+export const MUSIC_TRACKS = {
+  none: { title: "", label: "없음", mood: "음악 없이 조용히 보여 줍니다.", note: "" },
+  orchestral: {
+    title: "Covenant of Light",
+    label: "오케스트라 서사",
+    mood: "현악과 하프, 호른이 이끄는 웅장하고 따뜻한 곡. 가장 무난하고 격식 있는 분위기.",
+    note: "빛 아래에서 맺는 약속을 담은 곡입니다.",
+  },
+  folk: {
+    title: "Hearth and Home",
+    label: "어쿠스틱 기타 포크",
+    mood: "기타와 플루트의 아늑한 곡. 친구와 지인 중심의 소박하고 편안한 분위기.",
+    note: "벽난로 곁처럼 포근한 곡입니다.",
+  },
+  piano: {
+    title: "Vow",
+    label: "피아노 발라드",
+    mood: "피아노 한 대로 담백하게 흐르는 곡. 조용하고 깔끔한 분위기.",
+    note: "서약의 순간처럼 차분한 곡입니다.",
+  },
+  ambient: {
+    title: "Under the Starlit Sky",
+    label: "몽환적 앰비언트",
+    mood: "별빛이 번지는 듯한 신비로운 곡. 밤 분위기와 어두운 색 조합에 잘 어울립니다.",
+    note: "별빛 아래를 걷는 듯한 곡입니다.",
+  },
+  waltz: {
+    title: "Dance in the Garden",
+    label: "경쾌한 축하 왈츠",
+    mood: "밝고 경쾌한 3박자 곡. 봄과 밝은 색 조합에 잘 어울리는 가장 활기찬 분위기.",
+    note: "정원에서 춤추는 듯한 경쾌한 곡입니다.",
+  },
+} as const;
+
+export type MusicTrackId = keyof typeof MUSIC_TRACKS;
+export const MUSIC_TRACK_IDS = Object.keys(MUSIC_TRACKS) as MusicTrackId[];
+export const DEFAULT_MUSIC: MusicTrackId = "none";
+
+export function musicOf(value: string | null | undefined): MusicTrackId {
+  return value && value in MUSIC_TRACKS ? (value as MusicTrackId) : DEFAULT_MUSIC;
+}
+
+export const musicSrc = (id: MusicTrackId) => `/music/${id}.mp3`;

@@ -40,6 +40,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/api/auth/**", "/api/invitation/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/invitations/**", "/api/images/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/internal/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/invitations/*/responses", "/api/invitations/*/guestbook",
                                 "/api/invitations/*/report", "/api/invitations/*/guestbook/*/report")
                         .permitAll()
@@ -77,7 +78,7 @@ public class SecurityConfig {
             return true;
         }
         if (HttpMethod.POST.matches(request.getMethod())) {
-            return path.startsWith("/api/invitations/")
+            return path.startsWith("/api/internal/") || path.startsWith("/api/invitations/")
                     && (path.endsWith("/responses") || path.endsWith("/guestbook") || path.endsWith("/report"));
         }
         return HttpMethod.GET.matches(request.getMethod()) && (path.startsWith("/api/invitations/") || path.startsWith("/api/images/"));

@@ -59,6 +59,7 @@ public class InvitationService {
         invitation.changeEffects(
                 req.introStyle() != null ? req.introStyle() : invitation.getIntroStyle(),
                 req.motionStyle() != null ? req.motionStyle() : invitation.getMotionStyle());
+        invitation.changeMusic(req.musicTrack() != null ? req.musicTrack() : invitation.getMusicTrack());
         Invitation saved = invitations.save(invitation);
         imageService.retainOnly(weddingId, usedImages);
         return InvitationResponse.of(saved);
@@ -121,6 +122,9 @@ public class InvitationService {
         }
         if (req.motionStyle() != null && !InvitationOptions.isMotionStyle(req.motionStyle())) {
             throw invalid("지원하지 않는 스크롤 연출입니다.");
+        }
+        if (req.musicTrack() != null && !InvitationOptions.isMusicTrack(req.musicTrack())) {
+            throw invalid("지원하지 않는 배경음악입니다.");
         }
     }
 

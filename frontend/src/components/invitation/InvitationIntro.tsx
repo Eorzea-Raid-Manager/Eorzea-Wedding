@@ -29,11 +29,17 @@ export default function InvitationIntro({
   content,
   customization,
   contained = false,
+  withMusic = false,
+  onOpen,
 }: {
   style: IntroStyleId;
   content: InvitationContent;
   customization: InvitationCustomization;
   contained?: boolean;
+  /** 음악이 있으면 안내 문구에 알린다. */
+  withMusic?: boolean;
+  /** 하객이 화면을 눌러 열 때 불린다. 이 안에서 음악 재생을 시작해야 브라우저가 허용한다. */
+  onOpen?: () => void;
 }) {
   const reduced = usePrefersReducedMotion();
   const [phase, setPhase] = useState<Phase>("in");
@@ -82,9 +88,13 @@ export default function InvitationIntro({
     world: content.world,
     shown: phase === "show",
     out: phase === "out",
+    withMusic,
   };
 
-  const open = () => setPhase((p) => (p === "gone" || p === "out" ? p : "out"));
+  const open = () => {
+    onOpen?.();
+    setPhase((p) => (p === "gone" || p === "out" ? p : "out"));
+  };
 
   const shell: CSSProperties = {
     position: contained ? "absolute" : "fixed",
@@ -127,6 +137,7 @@ type Look = {
   world: string;
   shown: boolean;
   out: boolean;
+  withMusic: boolean;
 };
 
 const fill: CSSProperties = { position: "absolute", inset: 0 };
@@ -262,7 +273,9 @@ function Veil({ look }: { look: Look }) {
       <Hairline look={look} delay={800} />
       <span style={{ height: 24 }} />
       <DateLine look={look} delay={1000} />
-      <Hint look={look} delay={1800}>화면을 누르면 열립니다</Hint>
+      <Hint look={look} delay={1800}>
+        {look.withMusic ? "화면을 누르면 열리고 음악이 흐릅니다" : "화면을 누르면 열립니다"}
+      </Hint>
     </span>
   );
 }
@@ -384,7 +397,7 @@ function Letter({ look }: { look: Look }) {
         </span>
         <span style={{ height: 20 }} />
         <span style={{ ...appear(look.shown, 1300), fontSize: 12, letterSpacing: "0.1em", color: theme.muted }}>
-          봉인을 눌러 열어 주세요
+          {look.withMusic ? "봉인을 누르면 열리고 음악이 흐릅니다" : "봉인을 눌러 열어 주세요"}
         </span>
       </span>
     </span>

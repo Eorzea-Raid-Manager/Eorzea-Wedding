@@ -39,6 +39,12 @@ public record InvitationContent(
     public static final String IMAGE_URL =
             "^/api/images/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
 
+    /** 사진 주소만 비운 사본. 보관 기간이 지나 사진을 지울 때 쓴다. */
+    public InvitationContent withoutPhotos() {
+        return new InvitationContent(groomName, brideName, world, ceremonyAt, place, meetingPlace, directions,
+                message, null, List.of(), Map.of());
+    }
+
     public static InvitationContent empty() {
         return new InvitationContent(null, null, null, null, null, null, null, null, null, List.of(), Map.of());
     }

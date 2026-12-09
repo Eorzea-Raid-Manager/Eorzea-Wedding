@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import InvitationIntro from "@/components/invitation/InvitationIntro";
 import InvitationRenderer from "@/components/invitation/InvitationRenderer";
-import { introOf, motionOf, type IntroStyleId, type MotionStyleId } from "@/lib/invitation/effects";
+import { introOf, motionOf, musicOf, type IntroStyleId, type MotionStyleId, type MusicTrackId } from "@/lib/invitation/effects";
 import { THEME_PRESETS } from "@/lib/invitation/presets";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { saveInvitation, type SavedInvitation } from "@/lib/wedding/api";
@@ -85,6 +85,7 @@ export default function PreviewClient({
   const [decorationOn, setDecorationOn] = useState(saved?.decorationOn ?? true);
   const [intro, setIntro] = useState<IntroStyleId>(introOf(saved?.introStyle));
   const [motion, setMotion] = useState<MotionStyleId>(motionOf(saved?.motionStyle));
+  const [music, setMusic] = useState<MusicTrackId>(musicOf(saved?.musicTrack));
   // 0이면 첫 화면 연출을 보여 주지 않는다. 연출을 고르거나 다시 보기를 누를 때마다 올려서 처음부터 다시 그린다.
   const [replay, setReplay] = useState(0);
   const replayNow = () => setReplay((n) => n + 1);
@@ -135,6 +136,7 @@ export default function PreviewClient({
       decorationOn,
       introStyle: intro,
       motionStyle: motion,
+      musicTrack: music,
       title: fields.title,
       introduction: fields.introduction,
       content: {
@@ -283,6 +285,8 @@ export default function PreviewClient({
                   setMotion(v);
                   replayNow();
                 }}
+                music={music}
+                onMusic={setMusic}
                 onReplay={replayNow}
               />
             )}
@@ -330,6 +334,7 @@ export default function PreviewClient({
           customization={{ themePreset: preset, fontChoice: font, decorationOn }}
           intro={intro}
           motion={motion}
+          music={music}
           onClose={() => setFullPreview(false)}
         />
       )}

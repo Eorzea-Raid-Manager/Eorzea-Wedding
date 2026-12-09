@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import InvitationIntro from "@/components/invitation/InvitationIntro";
 import InvitationRenderer from "@/components/invitation/InvitationRenderer";
-import type { IntroStyleId, MotionStyleId } from "@/lib/invitation/effects";
+import MusicButton from "@/components/invitation/MusicButton";
+import { useMusic } from "@/lib/invitation/useMusic";
+import type { IntroStyleId, MotionStyleId, MusicTrackId } from "@/lib/invitation/effects";
 import type { InvitationContent, InvitationCustomization, TemplateConfig } from "@/lib/invitation/types";
 import { DEVICES, type DeviceId } from "./DeviceStage";
 
@@ -17,6 +19,7 @@ export default function FullPreview({
   customization,
   intro,
   motion,
+  music,
   onClose,
 }: {
   template: TemplateConfig;
@@ -24,10 +27,12 @@ export default function FullPreview({
   customization: InvitationCustomization;
   intro: IntroStyleId;
   motion: MotionStyleId;
+  music: MusicTrackId;
   onClose: () => void;
 }) {
   const [device, setDevice] = useState<DeviceId>("mobile");
   const [run, setRun] = useState(1);
+  const player = useMusic(music);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -69,7 +74,10 @@ export default function FullPreview({
         ))}
         <button
           type="button"
-          onClick={() => setRun((n) => n + 1)}
+          onClick={() => {
+            player.stop();
+            setRun((n) => n + 1);
+          }}
           style={{ marginLeft: "auto", background: "none", border: "1px solid #6B6860", color: "#FAF9F6", padding: "7px 14px", fontSize: 13, cursor: "pointer" }}
         >
           처음부터 다시
@@ -97,7 +105,25 @@ export default function FullPreview({
           <div key={run} style={{ height: "100%", overflowY: "auto" }}>
             <InvitationRenderer template={template} content={content} customization={customization} motion={motion} />
           </div>
-          <InvitationIntro key={`i${run}`} style={intro} content={content} customization={customization} contained />
+          <InvitationIntro
+            key={`i${run}`}
+            style={intro}
+            content={content}
+            customization={customization}
+            contained
+            withMusic={music !== "none"}
+            onOpen={player.start}
+          />
+          <MusicButton
+            track={music}
+            playing={player.playing}
+            onToggle={player.toggle}
+            volume={player.volume}
+            onVolume={player.setVolume}
+            adjustable={player.adjustable}
+            customization={customization}
+            contained
+          />
         </div>
       </div>
     </div>

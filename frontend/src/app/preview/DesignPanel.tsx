@@ -13,9 +13,11 @@ import {
   MOTION_STYLE_IDS,
   type IntroStyleId,
   type MotionStyleId,
+  type MusicTrackId,
 } from "@/lib/invitation/effects";
 import { TEMPLATES } from "@/lib/invitation/templates";
 import type { FontChoiceId, ThemePresetId } from "@/lib/invitation/types";
+import MusicPicker from "./MusicPicker";
 import { INK, MUTED, labelStyle } from "./ui";
 
 interface Props {
@@ -31,6 +33,8 @@ interface Props {
   onIntro: (v: IntroStyleId) => void;
   motion: MotionStyleId;
   onMotion: (v: MotionStyleId) => void;
+  music: MusicTrackId;
+  onMusic: (v: MusicTrackId) => void;
   onReplay: () => void;
 }
 
@@ -190,6 +194,9 @@ export default function DesignPanel(p: Props) {
 
       <span style={labelStyle}>스크롤 연출</span>
       <Choices ids={MOTION_STYLE_IDS} items={MOTION_STYLES} value={p.motion} onChange={p.onMotion} />
+
+      <span style={labelStyle}>배경음악</span>
+      <MusicPicker value={p.music} onChange={p.onMusic} />
 
       <button
         type="button"

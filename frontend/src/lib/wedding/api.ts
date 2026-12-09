@@ -15,6 +15,12 @@ export type Wedding = {
   ceremonyDate: string | null;
   ceremonyLocation: string | null;
   status: string;
+  /** 예식 완료 처리한 시각 */
+  completedAt: string | null;
+  /** 이 시각에 사진이 삭제된다(완료 처리 후 180일). 완료 전이거나 이미 지웠으면 null */
+  photosExpireAt: string | null;
+  /** 보관 기간이 지나 사진을 지운 시각 */
+  photosPurgedAt: string | null;
   myRole: string;
   myPermission: string;
 };
@@ -50,6 +56,7 @@ export type SavedInvitation = {
   decorationOn: boolean;
   introStyle?: string;
   motionStyle?: string;
+  musicTrack?: string;
   title: string;
   introduction: string | null;
   content: SavedContent | null;
@@ -66,6 +73,7 @@ export type InvitationInput = {
   decorationOn: boolean;
   introStyle: string;
   motionStyle: string;
+  musicTrack: string;
   title: string;
   introduction: string;
   content: SavedContent;
@@ -89,6 +97,8 @@ const json = (method: string, body?: unknown): RequestInit => ({
 
 export const listWeddings = () => authed<Wedding[]>("/api/weddings");
 export const createWedding = (input: WeddingInput) => authed<Wedding>("/api/weddings", json("POST", input));
+export const completeWedding = (id: number) => authed<Wedding>(`/api/weddings/${id}/complete`, json("POST"));
+export const reopenWedding = (id: number) => authed<Wedding>(`/api/weddings/${id}/reopen`, json("POST"));
 export const deleteWedding = (id: number) => authed<void>(`/api/weddings/${id}`, json("DELETE"));
 
 export type RsvpItem = {

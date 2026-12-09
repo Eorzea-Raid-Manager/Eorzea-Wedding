@@ -7,7 +7,9 @@ import InvitationIntro from "@/components/invitation/InvitationIntro";
 import InvitationRenderer from "@/components/invitation/InvitationRenderer";
 import ReportInvitation from "@/components/invitation/ReportInvitation";
 import ShareInvitation from "@/components/invitation/ShareInvitation";
-import { introOf, motionOf } from "@/lib/invitation/effects";
+import { introOf, motionOf, musicOf } from "@/lib/invitation/effects";
+import { useMusic } from "@/lib/invitation/useMusic";
+import MusicButton from "@/components/invitation/MusicButton";
 import { THEME_PRESETS } from "@/lib/invitation/presets";
 import { SAMPLE_CONTENT, sampleContentFor } from "@/lib/invitation/sample";
 import { getTemplate } from "@/lib/invitation/templates";
@@ -83,8 +85,11 @@ export default function PublicInvitationView() {
       customization: { themePreset: preset, fontChoice: font, decorationOn: d.decorationOn },
       intro: introOf(d.introStyle),
       motion: motionOf(d.motionStyle),
+      music: musicOf(d.musicTrack),
     };
   }, [state]);
+
+  const music = useMusic(view?.music ?? "none");
 
   const onRsvp: RsvpHandler = async (input) => {
     const res = await submitResponse(slug, input);
@@ -119,7 +124,22 @@ export default function PublicInvitationView() {
   if (view) {
     return (
       <>
-        <InvitationIntro style={view.intro} content={view.content} customization={view.customization} />
+        <InvitationIntro
+          style={view.intro}
+          content={view.content}
+          customization={view.customization}
+          withMusic={view.music !== "none"}
+          onOpen={music.start}
+        />
+        <MusicButton
+          track={view.music}
+          playing={music.playing}
+          onToggle={music.toggle}
+          volume={music.volume}
+          onVolume={music.setVolume}
+          adjustable={music.adjustable}
+          customization={view.customization}
+        />
         <InvitationRenderer
           template={view.template}
           content={view.content}

@@ -29,7 +29,8 @@ public final class InvitationDtos {
             String slug,
             /** 비어 있으면 지금 값을 그대로 둔다. */
             String introStyle,
-            String motionStyle) {
+            String motionStyle,
+            String musicTrack) {
     }
 
     public record PublishRequest(
@@ -49,6 +50,7 @@ public final class InvitationDtos {
             boolean decorationOn,
             String introStyle,
             String motionStyle,
+            String musicTrack,
             String title,
             String introduction,
             InvitationContent content,
@@ -58,8 +60,8 @@ public final class InvitationDtos {
         static InvitationResponse of(Invitation i) {
             return new InvitationResponse(i.getId(), i.getWeddingId(), i.getSlug(), i.getTemplateId(),
                     i.getThemePreset(), i.getFontChoice(), i.isDecorationOn(), i.getIntroStyle(),
-                    i.getMotionStyle(), i.getTitle(), i.getIntroduction(), i.getContent(), i.getVisibility(),
-                    i.getPublishedAt());
+                    i.getMotionStyle(), i.getMusicTrack(), i.getTitle(), i.getIntroduction(), i.getContent(),
+                    i.getVisibility(), i.getPublishedAt());
         }
     }
 
@@ -72,14 +74,15 @@ public final class InvitationDtos {
             boolean decorationOn,
             String introStyle,
             String motionStyle,
+            String musicTrack,
             String title,
             String introduction,
             InvitationContent content) {
 
         static PublicInvitationResponse of(Invitation i) {
             return new PublicInvitationResponse(i.getSlug(), i.getTemplateId(), i.getThemePreset(),
-                    i.getFontChoice(), i.isDecorationOn(), i.getIntroStyle(), i.getMotionStyle(), i.getTitle(),
-                    i.getIntroduction(), i.getContent());
+                    i.getFontChoice(), i.isDecorationOn(), i.getIntroStyle(), i.getMotionStyle(), i.getMusicTrack(),
+                    i.getTitle(), i.getIntroduction(), i.getContent());
         }
     }
 }

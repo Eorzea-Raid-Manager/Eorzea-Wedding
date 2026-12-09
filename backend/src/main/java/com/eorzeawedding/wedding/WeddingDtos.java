@@ -31,13 +31,19 @@ public final class WeddingDtos {
             String ceremonyLocation,
             String status,
             Instant completedAt,
+            /** 이 시각 이후에 사진이 삭제된다. 완료 처리 전이거나 이미 지웠으면 비어 있다. */
+            Instant photosExpireAt,
+            /** 보관 기간이 지나 사진을 지운 시각. */
+            Instant photosPurgedAt,
             String myRole,
             String myPermission) {
 
         static WeddingResponse of(Wedding w, WeddingMember me) {
             return new WeddingResponse(w.getId(), w.getTitle(), w.getGroomCharacter(), w.getBrideCharacter(),
                     w.getWorld(), w.getCeremonyDate(), w.getCeremonyLocation(), w.getStatus(),
-                    w.getCompletedAt(), me.getRole(), me.getPermission().value());
+                    w.getCompletedAt(),
+                    w.getPhotosPurgedAt() == null ? PhotoRetention.expiresAt(w.getCompletedAt()) : null,
+                    w.getPhotosPurgedAt(), me.getRole(), me.getPermission().value());
         }
     }
 }

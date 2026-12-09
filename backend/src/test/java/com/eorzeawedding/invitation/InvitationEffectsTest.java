@@ -98,9 +98,29 @@ class InvitationEffectsTest {
     }
 
     @Test
+    void 배경음악은_기본이_없음이고_저장되며_허용_목록_밖은_거절한다() throws Exception {
+        Cookie c = user();
+        long id = wedding(c);
+        mvc.perform(put("/api/weddings/" + id + "/invitation").cookie(c).contentType(MediaType.APPLICATION_JSON)
+                        .content(body("")))
+                .andExpect(jsonPath("$.musicTrack").value("none"));
+        mvc.perform(put("/api/weddings/" + id + "/invitation").cookie(c).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(",\"musicTrack\":\"piano\"")))
+                .andExpect(jsonPath("$.musicTrack").value("piano"));
+        mvc.perform(put("/api/weddings/" + id + "/invitation").cookie(c).contentType(MediaType.APPLICATION_JSON)
+                        .content(body("")))
+                .andExpect(jsonPath("$.musicTrack").value("piano"));
+        mvc.perform(put("/api/weddings/" + id + "/invitation").cookie(c).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(",\"musicTrack\":\"../secret\"")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("invalid_request"));
+    }
+
+    @Test
     void 옵션_목록에_연출이_포함된다() throws Exception {
         mvc.perform(get("/api/invitation/options"))
                 .andExpect(jsonPath("$.introStyles.length()").value(5))
-                .andExpect(jsonPath("$.motionStyles.length()").value(5));
+                .andExpect(jsonPath("$.motionStyles.length()").value(5))
+                .andExpect(jsonPath("$.musicTracks.length()").value(6));
     }
 }

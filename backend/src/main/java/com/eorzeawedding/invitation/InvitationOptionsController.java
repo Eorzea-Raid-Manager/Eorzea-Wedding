@@ -18,7 +18,8 @@ public class InvitationOptionsController {
             List<String> themePresets,
             List<String> fontChoices,
             List<String> introStyles,
-            List<String> motionStyles) {
+            List<String> motionStyles,
+            List<String> musicTracks) {
     }
 
     @GetMapping("/options")
@@ -28,7 +29,8 @@ public class InvitationOptionsController {
                 InvitationOptions.THEME_PRESETS,
                 InvitationOptions.FONT_CHOICES,
                 InvitationOptions.INTRO_STYLES,
-                InvitationOptions.MOTION_STYLES);
+                InvitationOptions.MOTION_STYLES,
+                InvitationOptions.MUSIC_TRACKS);
     }
 
     /** 저장 기능이 붙기 전, 값 검증만 확인하는 용도. */

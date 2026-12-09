@@ -7,6 +7,7 @@ import VerifyBanner from "@/components/auth/VerifyBanner";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { loginHref } from "@/lib/auth/redirect";
 import { hasTemplate } from "@/lib/invitation/templates";
+import CompletionPanel from "./CompletionPanel";
 import { ROLE_LABEL } from "@/lib/wedding/labels";
 import { createWedding, deleteWedding, listWeddings, type Wedding } from "@/lib/wedding/api";
 
@@ -123,11 +124,13 @@ export default function MyWeddings() {
         ) : (
           <ul className="border-t border-[#E9E5DD]">
             {weddings.map((w) => (
-              <li key={w.id} className="flex items-center gap-4 border-b border-[#E9E5DD] py-4">
+              <li key={w.id} className="border-b border-[#E9E5DD] py-4">
+              <div className="flex items-center gap-4">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[16px] text-[#292B2F]">{w.title}</p>
                   <p className="mt-1 truncate text-[12px] text-[#89857E]">
                     {[w.groomCharacter, w.brideCharacter].filter(Boolean).join(" · ") || "이름 미입력"}
+                    {w.status === "completed" && " · 예식 완료"}
                     {w.myRole !== "owner" && ` · ${ROLE_LABEL[w.myRole] ?? w.myRole}로 참여 중`}
                   </p>
                 </div>
@@ -151,6 +154,11 @@ export default function MyWeddings() {
                     삭제
                   </button>
                 )}
+              </div>
+              <CompletionPanel
+                wedding={w}
+                onChange={(next) => setWeddings((list) => (list ?? []).map((x) => (x.id === next.id ? next : x)))}
+              />
               </li>
             ))}
           </ul>

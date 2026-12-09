@@ -25,6 +25,11 @@ public final class InvitationOptions {
     /** 스크롤할 때 섹션이 나타나는 방식. */
     public static final List<String> MOTION_STYLES = List.of("none", "rise", "fade", "slide", "unveil");
 
+    /** 배경음악. 파일은 프런트 public/music/{id}.mp3. 'none'이면 음악 없음. */
+    public static final List<String> MUSIC_TRACKS = List.of("none", "orchestral", "folk", "piano", "ambient", "waltz");
+
+    public static final String DEFAULT_MUSIC = "none";
+
     public static final String DEFAULT_INTRO = "veil";
     public static final String DEFAULT_MOTION = "rise";
 
@@ -37,6 +42,10 @@ public final class InvitationOptions {
 
     public static boolean isThemePreset(String id) {
         return id != null && THEME_PRESETS.contains(id);
+    }
+
+    public static boolean isMusicTrack(String id) {
+        return id != null && MUSIC_TRACKS.contains(id);
     }
 
     public static boolean isIntroStyle(String id) {

@@ -46,6 +46,9 @@ public class Invitation {
     @Column(name = "motion_style", nullable = false)
     private String motionStyle = InvitationOptions.DEFAULT_MOTION;
 
+    @Column(name = "music_track", nullable = false)
+    private String musicTrack = InvitationOptions.DEFAULT_MUSIC;
+
     @Column(nullable = false)
     private String title;
 
@@ -87,9 +90,22 @@ public class Invitation {
         this.content = content;
     }
 
+    /** 보관 기간이 지나 사진을 지운 뒤, 청첩장에 남은 사진 주소를 비운다. */
+    public void clearPhotos() {
+        this.content = content == null ? InvitationContent.empty() : content.withoutPhotos();
+    }
+
     public void changeEffects(String introStyle, String motionStyle) {
         this.introStyle = introStyle;
         this.motionStyle = motionStyle;
+    }
+
+    public void changeMusic(String musicTrack) {
+        this.musicTrack = musicTrack;
+    }
+
+    public String getMusicTrack() {
+        return musicTrack;
     }
 
     public String getIntroStyle() {

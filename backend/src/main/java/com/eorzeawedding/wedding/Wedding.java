@@ -46,6 +46,10 @@ public class Wedding {
     @Column(name = "completed_at")
     private Instant completedAt;
 
+    /** 보관 기간이 지나 사진을 지운 시각. 비어 있으면 아직 지우지 않았다. */
+    @Column(name = "photos_purged_at")
+    private Instant photosPurgedAt;
+
     @Column(nullable = false)
     private String visibility = "private";
 
@@ -70,6 +74,16 @@ public class Wedding {
     public void complete(Instant now) {
         this.status = COMPLETED;
         this.completedAt = now;
+        // 다시 완료 처리하면 보관 기간을 처음부터 센다.
+        this.photosPurgedAt = null;
+    }
+
+    public void markPhotosPurged(Instant now) {
+        this.photosPurgedAt = now;
+    }
+
+    public Instant getPhotosPurgedAt() {
+        return photosPurgedAt;
     }
 
     public void reopen() {
