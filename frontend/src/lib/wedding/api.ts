@@ -120,6 +120,21 @@ export const listResponses = (weddingId: number) => authed<RsvpList>(`/api/weddi
 export const deleteResponse = (weddingId: number, id: number) =>
   authed<void>(`/api/weddings/${weddingId}/responses/${id}`, json("DELETE"));
 
+export type ChecklistItem = { id: number; title: string; dueDate: string | null; done: boolean };
+
+export const listChecklist = (weddingId: number) => authed<ChecklistItem[]>(`/api/weddings/${weddingId}/checklist`);
+export const addChecklistItem = (weddingId: number, input: { title: string; dueDate: string | null }) =>
+  authed<ChecklistItem>(`/api/weddings/${weddingId}/checklist`, json("POST", input));
+export const addDefaultChecklist = (weddingId: number) =>
+  authed<ChecklistItem[]>(`/api/weddings/${weddingId}/checklist/defaults`, json("POST"));
+export const updateChecklistItem = (
+  weddingId: number,
+  id: number,
+  patch: { title?: string; dueDate?: string; clearDueDate?: boolean; done?: boolean },
+) => authed<ChecklistItem>(`/api/weddings/${weddingId}/checklist/${id}`, json("PATCH", patch));
+export const deleteChecklistItem = (weddingId: number, id: number) =>
+  authed<void>(`/api/weddings/${weddingId}/checklist/${id}`, json("DELETE"));
+
 /** 하객용. 로그인이 필요 없다. */
 export const submitResponse = (slug: string, input: RsvpInput) =>
   request<void>(`/api/invitations/${encodeURIComponent(slug)}/responses`, json("POST", input));

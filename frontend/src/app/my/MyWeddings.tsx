@@ -139,6 +139,9 @@ export default function MyWeddings() {
                     편집
                   </Link>
                 )}
+                <Link href={`/weddings/${w.id}/prepare`} className="text-[14px] underline underline-offset-4">
+                  준비
+                </Link>
                 <Link href={`/weddings/${w.id}/responses`} className="text-[14px] underline underline-offset-4">
                   회신
                 </Link>

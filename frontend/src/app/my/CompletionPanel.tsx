@@ -8,7 +8,7 @@ import {
   type Wedding,
 } from "@/lib/wedding/api";
 
-const RETENTION_DAYS = 180;
+import { RETENTION_DAYS } from "@/lib/wedding/retention";
 const link = "underline underline-offset-4 disabled:opacity-50";
 
 function ymd(iso: string | null): string {
@@ -80,8 +80,8 @@ export default function CompletionPanel({
           <div className="max-w-[460px] border-l-2 border-[#B99B68] pl-4 leading-7">
             <p className="text-[#292B2F]">예식을 마쳤나요?</p>
             <p className="mt-1">
-              완료 처리하면 <strong>{RETENTION_DAYS}일 뒤에 올린 사진이 모두 삭제</strong>됩니다. 청첩장 글, 받은 회신,
-              방명록은 남습니다. 사진은 삭제 전에 내려받아 둘 수 있고, 실수로 눌렀다면 되돌릴 수 있습니다.
+              완료 처리하면 <strong>{RETENTION_DAYS}일 뒤에 올린 사진과 받은 회신이 모두 삭제</strong>됩니다.
+              청첩장 글, 체크리스트, 방명록은 남습니다. 사진은 삭제 전에 내려받아 둘 수 있고, 실수로 눌렀다면 되돌릴 수 있습니다.
             </p>
             {error && (
               <p role="alert" className="mt-2 text-[#A33B2F]">
@@ -111,10 +111,10 @@ export default function CompletionPanel({
     <div className="mt-3 max-w-[460px] border-l-2 border-[#B99B68] pl-4 text-[13px] leading-7 text-[#4A4741]">
       <p className="text-[#292B2F]">예식 완료 · {ymd(wedding.completedAt)}</p>
       {purged ? (
-        <p>보관 기간({RETENTION_DAYS}일)이 지나 올린 사진을 삭제했습니다. 청첩장 글, 회신, 방명록은 그대로 있습니다.</p>
+        <p>보관 기간({RETENTION_DAYS}일)이 지나 올린 사진과 받은 회신을 삭제했습니다. 청첩장 글, 체크리스트, 방명록은 그대로 있습니다.</p>
       ) : (
         <p>
-          올린 사진은 <strong>{ymd(wedding.photosExpireAt)}</strong>에 삭제됩니다
+          올린 사진과 받은 회신은 <strong>{ymd(wedding.photosExpireAt)}</strong>에 삭제됩니다
           {left > 0 ? ` (${left}일 남음).` : "."} 보관이 필요하면 그 전에 내려받아 두세요.
         </p>
       )}

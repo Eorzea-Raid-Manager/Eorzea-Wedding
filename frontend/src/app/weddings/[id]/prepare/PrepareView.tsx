@@ -1,0 +1,40 @@
+"use client";
+
+import Link from "next/link";
+import { useParams, usePathname } from "next/navigation";
+import { useAuth } from "@/lib/auth/AuthProvider";
+import { loginHref } from "@/lib/auth/redirect";
+import ChecklistTab from "./ChecklistTab";
+
+export default function PrepareView() {
+  const { id } = useParams<{ id: string }>();
+  const weddingId = Number(id);
+  const pathname = usePathname();
+  const { user } = useAuth();
+
+  const wrap = "mx-auto w-full max-w-[720px] px-6 pb-24 pt-14 md:pt-20";
+
+  if (user === undefined) return <main className={wrap} />;
+  if (user === null) {
+    return (
+      <main className={wrap}>
+        <p className="text-[15px] text-[#292B2F]">로그인이 필요합니다.</p>
+        <Link href={loginHref(pathname)} className="mt-4 inline-block text-[15px] underline underline-offset-4">
+          로그인
+        </Link>
+      </main>
+    );
+  }
+  if (!Number.isInteger(weddingId)) return <main className={wrap}>찾을 수 없는 페이지입니다.</main>;
+
+  return (
+    <main className={wrap}>
+      <Link href="/my" className="text-[13px] text-[#89857E] underline underline-offset-4">
+        내 청첩장
+      </Link>
+      <h1 className="mt-3 text-[24px] font-semibold text-[#292B2F]">예식 준비</h1>
+
+      <ChecklistTab weddingId={weddingId} />
+    </main>
+  );
+}

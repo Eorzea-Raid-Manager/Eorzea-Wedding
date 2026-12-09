@@ -37,6 +37,7 @@ export default function ResponsesView() {
   const [data, setData] = useState<RsvpList | null>(null);
   const [error, setError] = useState("");
   const [book, setBook] = useState<OwnerGuestbookEntry[] | null>(null);
+  const [filter, setFilter] = useState<"all" | RsvpItem["attendanceStatus"]>("all");
 
   useEffect(() => {
     if (!user || !Number.isInteger(weddingId)) return;
@@ -93,6 +94,15 @@ export default function ResponsesView() {
   }
 
   const s = data?.summary;
+  const shown = data ? data.items.filter((r) => filter === "all" || r.attendanceStatus === filter) : [];
+  const filters: { id: "all" | RsvpItem["attendanceStatus"]; label: string; count: number }[] = data
+    ? [
+        { id: "all", label: "전체", count: data.items.length },
+        { id: "attending", label: "참석", count: s?.attending ?? 0 },
+        { id: "declined", label: "불참", count: s?.declined ?? 0 },
+        { id: "undecided", label: "미정", count: s?.undecided ?? 0 },
+      ]
+    : [];
   return (
     <main className={wrap}>
       <Link href="/my" className="text-[13px] text-[#89857E] underline underline-offset-4">
@@ -134,8 +144,21 @@ export default function ResponsesView() {
               CSV로 내려받기
             </a>
           </p>
-          <ul className="mt-4 border-t border-[#E9E5DD]">
-            {data.items.map((r) => (
+          <div role="group" aria-label="회신 보기" className="mt-6 flex gap-5 text-[14px]">
+            {filters.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={filter === f.id}
+                onClick={() => setFilter(f.id)}
+                className={filter === f.id ? "text-[#292B2F] underline underline-offset-4" : "text-[#89857E]"}
+              >
+                {f.label} {f.count}
+              </button>
+            ))}
+          </div>
+          <ul className="mt-3 border-t border-[#E9E5DD]">
+            {shown.map((r) => (
               <li key={r.id} className="border-b border-[#E9E5DD] py-4">
                 <div className="flex items-baseline gap-3">
                   <span className="text-[16px] text-[#292B2F]">{r.guestName}</span>

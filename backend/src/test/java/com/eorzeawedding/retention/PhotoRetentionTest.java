@@ -128,6 +128,27 @@ class PhotoRetentionTest {
     }
 
     @Test
+    void 완료_후_180일이_지나면_하객이_보낸_회신도_지워진다() throws Exception {
+        Cookie c = newUser();
+        Wedding w = weddingWithPhoto(c);
+        mvc.perform(post("/api/weddings/" + w.id() + "/invitation/publish").cookie(c)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"visibility\":\"link\"}"));
+        mvc.perform(post("/api/invitations/" + w.slug() + "/responses").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"guestName\":\"빛의전사\",\"world\":\"톤베리\",\"attendanceStatus\":\"attending\"}"))
+                .andExpect(status().isCreated());
+        String count = """
+                select count(*) from invitation_responses r join invitations i on i.id = r.invitation_id
+                where i.wedding_id = ?""";
+        assertEquals(1, jdbc.queryForObject(count, Integer.class, w.id()));
+
+        complete(c, w.id());
+        backdateCompletion(w.id(), 181);
+        runner.runOnce(Instant.now());
+
+        assertEquals(0, jdbc.queryForObject(count, Integer.class, w.id()));
+    }
+
+    @Test
     void 기간이_지나지_않았거나_완료_전이면_사진을_지우지_않는다() throws Exception {
         Cookie c = newUser();
         Wedding recent = weddingWithPhoto(c);

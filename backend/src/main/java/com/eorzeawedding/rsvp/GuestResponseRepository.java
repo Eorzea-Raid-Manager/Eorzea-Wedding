@@ -11,4 +11,6 @@ public interface GuestResponseRepository extends JpaRepository<GuestResponse, Lo
     Optional<GuestResponse> findByIdAndInvitationId(Long id, Long invitationId);
 
     long countByInvitationId(Long invitationId);
+
+    void deleteByInvitationId(Long invitationId);
 }

@@ -21,11 +21,10 @@ const FEATURES: [string, string, boolean][] = [
   ["Invitation", "디지털 청첩장", true],
   ["Preview", "기기별 미리보기", true],
   ["Share", "링크와 QR 코드", true],
-  ["RSVP", "참석 회신과 하객 명단", false],
-  ["Seating", "좌석 배치", false],
-  ["Schedule", "일정과 체크리스트", false],
+  ["RSVP", "참석 회신", true],
+  ["Checklist", "예식 준비 체크리스트", true],
   ["Gallery", "사진 갤러리", false],
-  ["Guestbook", "방명록", false],
+  ["Guestbook", "방명록", true],
 ];
 
 const btnSolid =
