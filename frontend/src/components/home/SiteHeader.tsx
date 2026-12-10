@@ -3,7 +3,7 @@
 import { BRAND } from "@/lib/brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { displayName } from "@/lib/auth/name";
 import LogoMark from "@/components/home/LogoMark";
@@ -17,10 +17,22 @@ const NAV: [string, string][] = [
   ["/#features", "기능"],
 ];
 
+/** 현재 주소를 읽는 부분만 따로 떼어 Suspense 로 감싼다. (빌드 때 미리 그려 두는 데 필요) */
 export default function SiteHeader() {
+  return (
+    <Suspense fallback={<HeaderBody pathname={null} />}>
+      <HeaderWithPath />
+    </Suspense>
+  );
+}
+
+function HeaderWithPath() {
+  return <HeaderBody pathname={usePathname()} />;
+}
+
+function HeaderBody({ pathname }: { pathname: string | null }) {
   const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
-  const pathname = usePathname();
   // 이용 방법·기능은 홈 화면 안의 위치라서 홈에서만 보인다.
   const links = pathname === "/" ? NAV : NAV.filter(([href]) => !href.startsWith("/#"));
   return (
