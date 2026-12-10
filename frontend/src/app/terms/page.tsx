@@ -1,14 +1,15 @@
+import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 import LegalDocument, { type LegalSection } from "@/components/legal/LegalDocument";
 import { LEGAL } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "이용약관 | EORZEA WEDDING" };
+export const metadata: Metadata = { title: `이용약관 | ${BRAND.name}` };
 
 const SECTIONS: LegalSection[] = [
   {
     title: "서비스의 성격",
     body: [
-      "EORZEA WEDDING(이하 '서비스')은 파이널판타지14 언약식을 준비하는 플레이어를 위해 개인이 만든 팬메이드 서비스입니다. 무료로 제공하며 영리를 목적으로 하지 않습니다.",
+      `${BRAND.name}(이하 '서비스')은 파이널판타지14 언약식을 준비하는 플레이어를 위해 개인이 만든 팬메이드 서비스입니다. 무료로 제공하며 영리를 목적으로 하지 않습니다.`,
       "이 서비스는 스퀘어 에닉스가 만들거나 보증하거나 운영하는 것이 아니며, 스퀘어 에닉스와 아무 관계가 없습니다. 게임의 이름, 이미지, 로고와 관련 저작물의 권리는 스퀘어 에닉스에 있습니다.",
       "FINAL FANTASY is a registered trademark of Square Enix Holdings Co., Ltd.",
       "FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.",
@@ -149,7 +150,7 @@ export default function TermsPage() {
   return (
     <LegalDocument
       title="이용약관"
-      lead="EORZEA WEDDING을 쓰기 전에 읽어 주세요. 가입하면 이 약관에 동의한 것으로 봅니다."
+      lead="이 서비스를 쓰기 전에 읽어 주세요. 가입하면 이 약관에 동의한 것으로 봅니다."
       sections={SECTIONS}
     />
   );

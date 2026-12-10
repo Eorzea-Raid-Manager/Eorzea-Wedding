@@ -23,6 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ReportDigestService {
 
+    /** 서비스 이름. 메일 제목에 쓴다. 이름을 바꿀 때는 환경 변수 BRAND_NAME 만 바꾼다. */
+    @Value("${app.brand-name:EORZEA WEDDING}")
+    private String brand = "EORZEA WEDDING";
+
     private static final Logger log = LoggerFactory.getLogger(ReportDigestService.class);
 
     public record Result(long open, long recent, int sent) {
@@ -66,7 +70,7 @@ public class ReportDigestService {
         int sent = 0;
         for (String to : admins.emails()) {
             try {
-                mail.send(to, "[EORZEA WEDDING] 처리 대기 신고 " + open + "건", body);
+                mail.send(to, "[" + brand + "] 처리 대기 신고 " + open + "건", body);
                 sent++;
             } catch (RuntimeException e) {
                 log.warn("신고 알림 메일을 보내지 못했습니다.", e);

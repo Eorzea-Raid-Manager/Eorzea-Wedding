@@ -30,6 +30,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ReplyDigestService {
 
+    /** 서비스 이름. 메일 제목에 쓴다. 이름을 바꿀 때는 환경 변수 BRAND_NAME 만 바꾼다. */
+    @Value("${app.brand-name:EORZEA WEDDING}")
+    private String brand = "EORZEA WEDDING";
+
     private static final Logger log = LoggerFactory.getLogger(ReplyDigestService.class);
 
     public record Result(int weddings, int sent) {
@@ -108,7 +112,7 @@ public class ReplyDigestService {
                     + "이 메일을 그만 받으려면 계정 화면에서 '새 회신 메일 알림'을 끄세요. ("
                     + siteUrl + "/account)";
             try {
-                mail.send(owner.getEmail(), "[EORZEA WEDDING] 새 회신 " + counts.get(owner.getId()) + "건", body);
+                mail.send(owner.getEmail(), "[" + brand + "] 새 회신 " + counts.get(owner.getId()) + "건", body);
                 sent++;
             } catch (RuntimeException ex) {
                 log.warn("회신 알림 메일을 보내지 못했습니다. userId={}", owner.getId(), ex);

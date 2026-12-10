@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND } from "@/lib/brand";
 import Link from "next/link";
 import LogoMark from "@/components/home/LogoMark";
 import { useParams } from "next/navigation";
@@ -155,12 +156,12 @@ export default function PublicInvitationView() {
           groomName={view.content.groomName}
           brideName={view.content.brideName}
         />
-        <Link href="/" aria-label="EORZEA WEDDING 처음 화면" className="mx-auto mt-6 flex w-fit items-center gap-2 text-[14px] tracking-[0.14em] text-[#6F6B64]">
+        <Link href="/" aria-label={`${BRAND.name} 처음 화면`} className="mx-auto mt-6 flex w-fit items-center gap-2 text-[14px] tracking-[0.14em] text-[#6F6B64]">
           <LogoMark className="h-5 w-auto" />
-          <span>EORZEA WEDDING</span>
+          <span>{BRAND.name}</span>
         </Link>
         <p className="px-6 pb-6 pt-3 text-center text-[14px] leading-6 text-[#6F6B64]">
-          EORZEA WEDDING으로 만든 청첩장 · 개인이 만든 팬 서비스이며 스퀘어 에닉스와 관계가 없습니다.
+          {BRAND.name}에서 만든 청첩장 · 개인이 만든 팬 서비스이며 스퀘어 에닉스와 관계가 없습니다.
           <br />
           FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.
         </p>
@@ -180,9 +181,9 @@ export default function PublicInvitationView() {
         </>
       )}
       {state.kind === "error" && <p>불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>}
-      <Link href="/" aria-label="EORZEA WEDDING 처음 화면" className="mx-auto mt-8 flex w-fit items-center gap-2 text-[14px] tracking-[0.14em]">
+      <Link href="/" aria-label={`${BRAND.name} 처음 화면`} className="mx-auto mt-8 flex w-fit items-center gap-2 text-[14px] tracking-[0.14em]">
         <LogoMark className="h-6 w-auto" />
-        <span>EORZEA WEDDING</span>
+        <span>{BRAND.name}</span>
       </Link>
     </main>
   );

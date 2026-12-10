@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND } from "@/lib/brand";
 import Link from "next/link";
 import LogoMark from "@/components/home/LogoMark";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
@@ -207,11 +208,11 @@ function PreviewEditor({
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: 16, rowGap: 10, marginBottom: 20 }}>
           <Link
             href="/"
-            aria-label="EORZEA WEDDING 처음 화면"
+            aria-label={`${BRAND.name} 처음 화면`}
             style={{ display: "inline-flex", alignItems: "center", gap: 10, color: INK, textDecoration: "none", alignSelf: "center" }}
           >
             <LogoMark className="h-6 w-auto" />
-            <span className="font-display" style={{ fontSize: 16, letterSpacing: "0.14em" }}>EORZEA WEDDING</span>
+            <span className="font-display" style={{ fontSize: 16, letterSpacing: "0.14em" }}>{BRAND.name}</span>
           </Link>
           <Link
             href={weddingId === undefined ? "/samples" : "/my"}

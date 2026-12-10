@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 
 const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:8080";
@@ -69,7 +70,7 @@ function formatWhen(iso: string | null): string {
   }).format(d);
 }
 
-const FALLBACK_TITLE = "청첩장 | EORZEA WEDDING";
+const FALLBACK_TITLE = `청첩장 | ${BRAND.name}`;
 
 export function buildMetadata(slug: string, info: ShareInfo | null): Metadata {
   // 개인 일정이 들어 있으므로 검색에는 노출하지 않는다. 링크 미리보기 수집기는 이 값을 따르지 않는다.
@@ -82,13 +83,14 @@ export function buildMetadata(slug: string, info: ShareInfo | null): Metadata {
   const where = [when, info.place].filter(Boolean).join(" ");
   const description = (info.introduction ?? where) || "FFXIV 언약식 청첩장";
   const url = `/i/${encodeURIComponent(slug)}`;
-  const images = info.image ? [{ url: info.image }] : undefined;
+  // 올린 사진이 없으면 서비스 기본 사진을 쓴다.
+  const images = info.image ? [{ url: info.image }] : [{ url: BRAND.ogImage, width: 1200, height: 630 }];
 
   return {
     title,
     description,
     robots,
-    openGraph: { type: "website", siteName: "EORZEA WEDDING", locale: "ko_KR", title, description, url, images },
-    twitter: { card: images ? "summary_large_image" : "summary", title, description, images: info.image ? [info.image] : undefined },
+    openGraph: { type: "website", siteName: BRAND.name, locale: "ko_KR", title, description, url, images },
+    twitter: { card: "summary_large_image", title, description, images: images.map((i) => i.url) },
   };
 }

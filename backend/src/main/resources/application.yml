@@ -23,10 +23,11 @@ management:
         include: health
 
 app:
+  brand-name: ${BRAND_NAME:EORZEA WEDDING}   # 서비스 이름(메일 제목). 이름을 바꿀 때 환경 변수로 바꾼다.
   site-url: ${SITE_URL:http://localhost:3000}   # 메일 속 링크의 주소. 운영은 실제 사이트 주소
   mail:
     type: log              # log: 보내지 않고 로그에 링크를 찍음(내 PC), resend: Resend 로 발송
-    from: ${MAIL_FROM:EORZEA WEDDING <noreply@localhost>}   # 운영은 인증한 도메인의 주소
+    from: ${MAIL_FROM:${BRAND_NAME:EORZEA WEDDING} <noreply@localhost>}   # 운영은 인증한 도메인의 주소
     resend:
       api-key: ${RESEND_API_KEY:}
   oauth:

@@ -38,6 +38,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class SheetDigestService {
 
+    /** 서비스 이름. 메일 제목에 쓴다. 이름을 바꿀 때는 환경 변수 BRAND_NAME 만 바꾼다. */
+    @Value("${app.brand-name:EORZEA WEDDING}")
+    private String brand = "EORZEA WEDDING";
+
     private static final Logger log = LoggerFactory.getLogger(SheetDigestService.class);
 
     public record Result(int newApplications, int accepted, int sent) {
@@ -106,7 +110,7 @@ public class SheetDigestService {
             String body = "최근 24시간에 내 언약시트 모집글에 새 지원이 " + e.getValue() + "건 도착했습니다.\n\n"
                     + "지원자의 캐릭터명과 남긴 말은 메일에 담지 않았습니다. 아래 주소에서 확인하고 수락하거나 거절해 주세요.\n"
                     + siteUrl + "/sheets/mine\n\n" + footer();
-            sent += trySend(u, "[EORZEA WEDDING] 언약시트 새 지원 " + e.getValue() + "건", body);
+            sent += trySend(u, "[" + brand + "] 언약시트 새 지원 " + e.getValue() + "건", body);
         }
         for (Map.Entry<Long, Integer> e : toApplicant.entrySet()) {
             User u = userById.get(e.getKey());
@@ -117,7 +121,7 @@ public class SheetDigestService {
                     + "상대의 캐릭터명과 오픈카톡 링크는 아래 주소의 '내가 지원한 글'에서 볼 수 있습니다. "
                     + "연락은 게임 안과 음성 채팅 안에서만 하고, 현실의 연락처나 금전은 주고받지 마세요.\n"
                     + siteUrl + "/sheets/mine\n\n" + footer();
-            sent += trySend(u, "[EORZEA WEDDING] 언약시트 지원이 수락되었습니다", body);
+            sent += trySend(u, "[" + brand + "] 언약시트 지원이 수락되었습니다", body);
         }
         sent += sendSavedSearchMails(since);
         log.info("언약시트 알림: 새 지원={} 수락={} 발송={}", newCount, accepted.size(), sent);
@@ -179,7 +183,7 @@ public class SheetDigestService {
             String body = "저장해 둔 검색 조건에 맞는 새 모집글이 올라왔습니다.\n\n" + lines + "\n"
                     + "모집글의 내용은 메일에 담지 않았습니다. 아래 주소에서 확인해 주세요.\n"
                     + siteUrl + "/sheets\n\n" + footer();
-            sent += trySend(u, "[EORZEA WEDDING] 저장한 조건에 맞는 새 모집글 " + total + "건", body);
+            sent += trySend(u, "[" + brand + "] 저장한 조건에 맞는 새 모집글 " + total + "건", body);
         }
         return sent;
     }

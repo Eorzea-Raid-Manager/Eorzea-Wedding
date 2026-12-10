@@ -20,6 +20,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class EmailTokenService {
 
+    /** 서비스 이름. 메일 제목에 쓴다. 이름을 바꿀 때는 환경 변수 BRAND_NAME 만 바꾼다. */
+    @Value("${app.brand-name:EORZEA WEDDING}")
+    private String brand = "EORZEA WEDDING";
+
     private static final Logger log = LoggerFactory.getLogger(EmailTokenService.class);
     private static final int MAX_PASSWORD_BYTES = 72;
 
@@ -97,8 +101,8 @@ public class EmailTokenService {
         emailTokens.deleteByUserAndPurpose(user.getId(), EmailToken.VERIFY);
         emailTokens.save(new EmailToken(user.getId(), EmailToken.VERIFY, tokens.hash(raw),
                 Instant.now().plus(verifyTtl)));
-        mail.send(user.getEmail(), "[EORZEA WEDDING] 이메일 인증",
-                "EORZEA WEDDING 가입을 완료하려면 아래 링크를 열어 주세요.\n"
+        mail.send(user.getEmail(), "[" + brand + "] 이메일 인증",
+                brand + " 가입을 완료하려면 아래 링크를 열어 주세요.\n"
                         + "링크는 " + hours(verifyTtl) + "시간 동안 쓸 수 있습니다.\n\n"
                         + siteUrl + "/verify-email?token=" + raw + "\n\n"
                         + "직접 가입하지 않았다면 이 메일은 무시하셔도 됩니다.");
@@ -132,7 +136,7 @@ public class EmailTokenService {
             emailTokens.deleteByUserAndPurpose(user.getId(), EmailToken.RESET);
             emailTokens.save(new EmailToken(user.getId(), EmailToken.RESET, tokens.hash(raw),
                     Instant.now().plus(resetTtl)));
-            mail.send(user.getEmail(), "[EORZEA WEDDING] 비밀번호 재설정",
+            mail.send(user.getEmail(), "[" + brand + "] 비밀번호 재설정",
                     "비밀번호를 다시 정하려면 아래 링크를 열어 주세요.\n"
                             + "링크는 " + (resetTtl.toMinutes() >= 60 ? hours(resetTtl) + "시간" : resetTtl.toMinutes() + "분")
                             + " 동안 한 번만 쓸 수 있습니다.\n\n"

@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import Link from "next/link";
 
 /** 오른쪽 아래에 떠 있는 둥근 시작 배지 */
@@ -13,7 +14,7 @@ export default function StartBadge() {
           <path id="badge-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
         </defs>
         <text fontSize="9.5" letterSpacing="2.6" fill="currentColor" className="font-display">
-          <textPath href="#badge-circle">START · EORZEA WEDDING · START ·</textPath>
+          <textPath href="#badge-circle">{`START · ${BRAND.name} · START ·`}</textPath>
         </text>
       </svg>
       <span className="font-serif-kr text-[14px]">시작</span>

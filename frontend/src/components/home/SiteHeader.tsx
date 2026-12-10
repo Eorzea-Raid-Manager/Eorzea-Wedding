@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND } from "@/lib/brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -27,11 +28,11 @@ export default function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-[1200px] items-center px-6">
         <Link
           href="/"
-          aria-label="EORZEA WEDDING 처음 화면"
+          aria-label={`${BRAND.name} 처음 화면`}
           className="mr-8 flex shrink-0 items-center gap-3 font-display text-[18px] tracking-[0.14em] text-[#292B2F] sm:text-[19px]"
         >
           <LogoMark className="h-7 w-auto shrink-0 sm:h-8" />
-          <span>EORZEA WEDDING</span>
+          <span>{BRAND.name}</span>
         </Link>
         <nav className="ml-auto hidden items-center gap-7 lg:flex xl:gap-9" aria-label="주 메뉴">
           {links.map(([href, label]) => (

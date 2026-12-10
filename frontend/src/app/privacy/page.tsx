@@ -1,14 +1,15 @@
+import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 import LegalDocument, { type LegalSection } from "@/components/legal/LegalDocument";
 import { LEGAL } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "개인정보 처리방침 | EORZEA WEDDING" };
+export const metadata: Metadata = { title: `개인정보 처리방침 | ${BRAND.name}` };
 
 const SECTIONS: LegalSection[] = [
   {
     title: "수집하는 개인정보",
     body: [
-      "EORZEA WEDDING은 서비스에 꼭 필요한 정보만 받습니다.",
+      "이 서비스는 꼭 필요한 정보만 받습니다.",
       [
         "회원가입: 이메일, 비밀번호, 닉네임, 서버(선택), 이용약관 동의 시각과 약관 판(版), 이메일 인증을 마친 시각",
         "신고할 때: 신고 사유와 내용(신고하는 사람의 이름이나 연락처는 받지 않습니다)",
@@ -147,7 +148,7 @@ export default function PrivacyPage() {
   return (
     <LegalDocument
       title="개인정보 처리방침"
-      lead="EORZEA WEDDING이 어떤 정보를 받고, 어떻게 쓰고, 언제 지우는지 적었습니다."
+      lead="이 서비스가 어떤 정보를 받고, 어떻게 쓰고, 언제 지우는지 적었습니다."
       sections={SECTIONS}
     />
   );

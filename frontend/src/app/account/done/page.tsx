@@ -1,8 +1,9 @@
+import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "@/components/home/SiteHeader";
 
-export const metadata: Metadata = { title: "탈퇴 완료 | EORZEA WEDDING", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: `탈퇴 완료 | ${BRAND.name}`, robots: { index: false, follow: false } };
 
 export default function WithdrawnPage() {
   return (

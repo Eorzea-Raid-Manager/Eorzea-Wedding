@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND } from "@/lib/brand";
 import QRCode from "qrcode";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { publishInvitation, unpublishInvitation, type SavedInvitation } from "@/lib/wedding/api";
@@ -144,7 +145,7 @@ export default function SharePanel({
         <div style={{ width: 200, height: 200, border: `1px dashed ${LINE}`, marginBottom: 12 }} />
       )}
       {qr && link && (
-        <a href={qr} download={`eorzea-wedding-${templateId}-qr.png`} style={linkButton}>
+        <a href={qr} download={`${BRAND.slug}-${templateId}-qr.png`} style={linkButton}>
           QR 이미지 저장
         </a>
       )}
