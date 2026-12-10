@@ -95,7 +95,7 @@ Java 21, Spring Boot 3.5, Gradle.
 
 - 요청마다 `X-Request-Id`를 응답 헤더에 붙이고, 로그에 `requestId`로 남깁니다. 요청이 헤더로 값을 보내면 그대로 이어 씁니다.
 - 한 요청에 한 줄(`메서드 경로 상태 ms`)을 INFO로 남깁니다. `/actuator/health`는 제외하고, 초대 토큰(`/api/invites/*`)과 사진 키(`/api/images/*`)는 경로에서 가립니다.
-- `prod` 프로필은 Cloud Logging 형식(JSON)으로 출력합니다.
+- `prod` 프로필은 요청 번호(`requestId`)를 넣은 평문 로그로 출력합니다. (Spring Boot 3.5.0은 `gcp` 구조화 형식을 지원하지 않음)
 
 ## 접속자 IP 설정
 

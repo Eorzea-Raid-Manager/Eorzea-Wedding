@@ -16,8 +16,9 @@ app:
     type: gcs              # 운영은 Cloud Storage. GCS_BUCKET 환경 변수에 버킷 이름을 넣는다.
 
 logging:
-  structured:
-    format:
-      console: gcp         # Cloud Logging 이 심각도와 요청 ID(MDC)를 바로 읽는 JSON 형식
+  # Spring Boot 3.5.0 은 구조화 로그 형식으로 ecs, gelf, logstash 만 지원한다. (gcp 는 시작 단계에서 오류)
+  # 평문 로그도 Cloud Logging 에서 읽히므로, 요청 번호(requestId)만 줄에 넣는다.
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{requestId:-}] %logger{36} - %msg%n"
   level:
     root: info
