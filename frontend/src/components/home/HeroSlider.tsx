@@ -1,14 +1,14 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { THEME_PRESETS } from "@/lib/invitation/presets";
-import { sceneUri, type SceneKind } from "@/lib/invitation/sampleArt";
-import type { ThemePresetId } from "@/lib/invitation/types";
 
 interface Slide {
-  scene: SceneKind;
-  preset: ThemePresetId;
+  photo: string;
+  /** 모바일처럼 좁게 잘릴 때 사진에서 남길 위치 */
+  position: string;
+  alt: string;
   title: string;
   text: string;
   href: string;
@@ -17,32 +17,33 @@ interface Slide {
 
 const SLIDES: Slide[] = [
   {
-    scene: "hills",
-    preset: "champagne",
+    photo: "/images/home/aisle-front.webp",
+    position: "50% 60%",
+    alt: "하얀 예복을 입은 두 사람이 꽃으로 꾸민 언약식장 길 위에 서 있다",
     title: "The Covenant",
     text: "에오르제아에서 맺는 두 사람의 언약, 그 초대장을 만듭니다.",
     href: "/preview/classic",
     sample: "클래식",
   },
   {
-    scene: "moon",
-    preset: "charcoal",
+    photo: "/images/home/hall.webp",
+    position: "50% 50%",
+    alt: "꽃 아치와 하객이 늘어선 언약식장 중앙 길을 두 사람이 걸어 들어온다",
     title: "Midnight Vows",
-    text: "밤하늘 아래의 언약식에는 어두운 톤의 청첩장을.",
+    text: "하객이 지켜보는 길 위에서, 어두운 톤의 청첩장으로 시작하세요.",
     href: "/preview/night",
     sample: "나이트",
   },
   {
-    scene: "field",
-    preset: "rose",
+    photo: "/images/home/aisle-above.webp",
+    position: "50% 45%",
+    alt: "붉은 카펫이 깔린 길을 위에서 내려다본 모습, 두 사람이 나란히 걷는다",
     title: "Spring Letter",
     text: "샘플을 고르고 글과 사진만 바꾸면 완성됩니다.",
     href: "/preview/spring",
     sample: "봄바람",
   },
 ];
-
-const ART = SLIDES.map((s) => sceneUri(s.scene, THEME_PRESETS[s.preset].tokens));
 
 export default function HeroSlider() {
   const [index, setIndex] = useState(0);
@@ -71,11 +72,19 @@ export default function HeroSlider() {
           key={s.title}
           aria-hidden={i !== index}
           className="absolute inset-0 transition-opacity duration-1000"
-          style={{
-            opacity: i === index ? 1 : 0,
-            background: `url("${ART[i]}") center / cover`,
-          }}
-        />
+          style={{ opacity: i === index ? 1 : 0 }}
+        >
+          <Image
+            src={s.photo}
+            alt={i === index ? s.alt : ""}
+            fill
+            priority={i === 0}
+            unoptimized
+            sizes="100vw"
+            className="object-cover"
+            style={{ objectPosition: s.position }}
+          />
+        </div>
       ))}
       <div
         aria-hidden

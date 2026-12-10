@@ -80,7 +80,7 @@ export type InvitationInput = {
 };
 
 /** 로그인이 필요한 요청. 액세스 토큰이 만료됐으면 한 번 갱신하고 다시 시도한다. */
-async function authed<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
+export async function authed<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
   let res = await request<T>(path, init);
   if (!res.ok && res.status === 401) {
     const refreshed = await request<unknown>("/api/auth/refresh", { method: "POST" });
@@ -90,7 +90,7 @@ async function authed<T>(path: string, init?: RequestInit): Promise<ApiResult<T>
   return res;
 }
 
-const json = (method: string, body?: unknown): RequestInit => ({
+export const json = (method: string, body?: unknown): RequestInit => ({
   method,
   body: body === undefined ? undefined : JSON.stringify(body),
 });

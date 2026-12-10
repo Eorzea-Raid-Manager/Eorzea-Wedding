@@ -155,8 +155,9 @@
 | `serif_a` | Noto Serif KR | Pretendard | 없음 |
 | `serif_b` | 나눔명조 | Pretendard | 없음 |
 | `serif_c` | Noto Serif KR | Pretendard | Cormorant Garamond |
+| `serif_d` | 고운바탕 | Pretendard | 없음 |
 
-- 본문은 세 조합 모두 Pretendard로 통일해 가독성을 확보한다.
+- 본문은 모든 조합 Pretendard로 통일해 가독성을 확보한다.
 - 글꼴은 웹 폰트로 불러오므로 라이선스(OFL 등)와 파일 크기를 구현 전에 확인한다.
 
 **장식 (`decoration_on`)**

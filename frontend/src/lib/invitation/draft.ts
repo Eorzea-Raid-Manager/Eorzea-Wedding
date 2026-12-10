@@ -64,7 +64,7 @@ export function loadDraft(templateId: string): Draft | null {
     return {
       templateId,
       preset: v.preset && v.preset in THEME_PRESETS ? v.preset : undefined,
-      font: v.font && ["serif_a", "serif_b", "serif_c"].includes(v.font) ? v.font : undefined,
+      font: v.font && ["serif_a", "serif_b", "serif_c", "serif_d"].includes(v.font) ? v.font : undefined,
       decorationOn: typeof v.decorationOn === "boolean" ? v.decorationOn : true,
       intro: introOf(v.intro),
       motion: motionOf(v.motion),

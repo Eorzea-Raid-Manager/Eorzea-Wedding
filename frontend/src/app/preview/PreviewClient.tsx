@@ -102,7 +102,7 @@ function PreviewEditor({
   const template = getTemplate(templateId);
   const [preset, setPreset] = useState<ThemePresetId>(savedPreset(saved, draft?.preset ?? template.defaultPreset));
   const [font, setFont] = useState<FontChoiceId>(
-    saved && ["serif_a", "serif_b", "serif_c"].includes(saved.fontChoice) ? (saved.fontChoice as FontChoiceId) : (draft?.font ?? template.defaultFont),
+    saved && ["serif_a", "serif_b", "serif_c", "serif_d"].includes(saved.fontChoice) ? (saved.fontChoice as FontChoiceId) : (draft?.font ?? template.defaultFont),
   );
   const [decorationOn, setDecorationOn] = useState(saved?.decorationOn ?? draft?.decorationOn ?? true);
   const [intro, setIntro] = useState<IntroStyleId>(introOf(saved?.introStyle ?? draft?.intro));

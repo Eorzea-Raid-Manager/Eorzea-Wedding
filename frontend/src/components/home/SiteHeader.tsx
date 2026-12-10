@@ -9,6 +9,7 @@ import LogoMark from "@/components/home/LogoMark";
 const NAV: [string, string][] = [
   ["/samples", "샘플"],
   ["/spots", "촬영 장소"],
+  ["/sheets", "언약시트"],
   ["/#how", "이용 방법"],
   ["/#features", "기능"],
 ];

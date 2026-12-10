@@ -7,6 +7,7 @@ import com.eorzeawedding.auth.RefreshTokenRepository;
 import com.eorzeawedding.common.ApiException;
 import com.eorzeawedding.image.ImageService;
 import com.eorzeawedding.oauth.UserIdentityRepository;
+import com.eorzeawedding.sheet.SheetService;
 import com.eorzeawedding.image.InvitationImageRepository;
 import com.eorzeawedding.member.WeddingInviteRepository;
 import com.eorzeawedding.wedding.Wedding;
@@ -37,6 +38,7 @@ public class AccountService {
     private final ImageService images;
     private final InvitationImageRepository imageRows;
     private final WeddingInviteRepository invites;
+    private final SheetService sheetService;
     private final PasswordEncoder passwordEncoder;
     private final AttemptLimiter limiter;
     private final int maxWrongPasswords;
@@ -45,6 +47,7 @@ public class AccountService {
                           UserIdentityRepository identities, WeddingRepository weddings,
                           WeddingMemberRepository members, ImageService images,
                           InvitationImageRepository imageRows, WeddingInviteRepository invites,
+                          SheetService sheetService,
                           PasswordEncoder passwordEncoder, AttemptLimiter limiter,
                           @Value("${app.throttle.login-per-pair:5}") int maxWrongPasswords) {
         this.users = users;
@@ -56,6 +59,7 @@ public class AccountService {
         this.images = images;
         this.imageRows = imageRows;
         this.invites = invites;
+        this.sheetService = sheetService;
         this.passwordEncoder = passwordEncoder;
         this.limiter = limiter;
         this.maxWrongPasswords = maxWrongPasswords;
@@ -161,6 +165,7 @@ public class AccountService {
         imageRows.clearUploader(userId);
         invites.clearCreator(userId);
         invites.clearUsedBy(userId);
+        sheetService.deleteAllOf(userId);
         refreshTokens.deleteAllForUser(userId);
         emailTokens.deleteAllForUser(userId);
         identities.deleteAllForUser(userId);

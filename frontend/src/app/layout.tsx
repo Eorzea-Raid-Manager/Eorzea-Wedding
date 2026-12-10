@@ -11,6 +11,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko">
       <head>
+        <link rel="preload" href="/fonts/GowunBatang-Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
           as="style"

@@ -1,0 +1,108 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import { useAuth } from "@/lib/auth/AuthProvider";
+import { loginHref } from "@/lib/auth/redirect";
+import { getSchema, labelOf, type Schema, type Sheet, type SheetContent } from "@/lib/sheet/api";
+
+export const wrap = "mx-auto w-full max-w-[880px] px-6 pb-24 pt-14 md:pt-20";
+
+/** 로그인한 사람에게만 보여 준다. */
+export function RequireLogin({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  const pathname = usePathname();
+  if (user === undefined) return <main className={wrap} />;
+  if (user === null) {
+    return (
+      <main className={wrap}>
+        <h1 className="font-serif-kr text-[28px] text-[#292B2F]">언약시트</h1>
+        <p className="mt-4 text-[15px] leading-7 text-[#5E5A54]">
+          언약시트는 로그인한 사람만 볼 수 있습니다. 모집글은 익명이고, 캐릭터명과 오픈카톡 링크는 지원을 수락한 사람에게만
+          보입니다.
+        </p>
+        <Link href={loginHref(pathname)} className="mt-6 inline-block text-[15px] underline underline-offset-4">
+          로그인
+        </Link>
+      </main>
+    );
+  }
+  return <>{children}</>;
+}
+
+/** 항목 정의를 한 번 받아 둔다. */
+export function useSchema(): Schema | null {
+  const [schema, setSchema] = useState<Schema | null>(null);
+  useEffect(() => {
+    let alive = true;
+    getSchema().then((res) => {
+      if (alive && res.ok) setSchema(res.data);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return schema;
+}
+
+export const SAFETY =
+  "교류는 인게임과 음성 채팅 안에서만 합니다. 게임 밖 연락처나 개인정보, 금전, 현실 만남을 요구하는 글과 사람은 신고해 주세요.";
+
+/** 목록에서 한눈에 보이는 요약: 서버 · 관계 성향 · 음성 채팅. */
+export function headline(schema: Schema, content: SheetContent): string {
+  const parts: string[] = [];
+  for (const key of ["world", "relation", "voice"]) {
+    const v = content[key];
+    if (typeof v === "string") parts.push(labelOf(schema, key, v));
+  }
+  return parts.join(" · ") || "모집글";
+}
+
+export function listOf(schema: Schema, content: SheetContent, key: string): string {
+  const v = content[key];
+  if (Array.isArray(v)) return v.map((x) => labelOf(schema, key, x)).join(", ");
+  return typeof v === "string" ? labelOf(schema, key, v) : "";
+}
+
+/** 모집글 내용을 항목 묶음별로 보여 준다. */
+export function SheetFacts({ schema, sheet }: { schema: Schema; sheet: Sheet }) {
+  return (
+    <div>
+      {schema.sections.map((section) => {
+        const rows = schema.fields
+          .filter((f) => f.section === section.no)
+          .map((f) => {
+            const v = sheet.content[f.key];
+            if (v === undefined || (Array.isArray(v) && v.length === 0)) return null;
+            const text =
+              f.type === "TEXT" ? String(v) : Array.isArray(v) ? v.map((x) => labelOf(schema, f.key, x)).join(", ") : labelOf(schema, f.key, v);
+            return (
+              <div key={f.key} className="grid gap-1 border-b border-[#E9E5DD] py-3 md:grid-cols-[180px_1fr] md:gap-6">
+                <dt className="text-[13px] text-[#89857E]">{f.label}</dt>
+                <dd className="whitespace-pre-wrap break-words text-[15px] leading-7 text-[#292B2F]">{text}</dd>
+              </div>
+            );
+          })
+          .filter(Boolean);
+        if (rows.length === 0) return null;
+        return (
+          <section key={section.no} className="mt-10">
+            <h2 className="font-serif-kr text-[18px] text-[#292B2F]">
+              <span className="mr-2 text-[13px] text-[#B99B68]">{String(section.no).padStart(2, "0")}</span>
+              {section.title}
+            </h2>
+            <dl className="mt-3 border-t border-[#292B2F]">{rows}</dl>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+export const btn = "h-10 bg-[#292B2F] px-5 text-[14px] text-[#E9E5DD] disabled:opacity-50";
+export const btnLine = "h-10 border border-[#292B2F] px-5 text-[14px] text-[#292B2F] disabled:opacity-50";
+export const textInput =
+  "block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-2 text-[15px] text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
+export const areaInput =
+  "block w-full border border-[#D8CFC0] bg-transparent p-3 text-[15px] leading-7 text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";

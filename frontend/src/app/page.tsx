@@ -1,11 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import CoverThumb from "@/components/home/CoverThumb";
 import HeroSlider from "@/components/home/HeroSlider";
 import SiteFooter from "@/components/home/SiteFooter";
 import SiteHeader from "@/components/home/SiteHeader";
 import StartBadge from "@/components/home/StartBadge";
-import { THEME_PRESETS } from "@/lib/invitation/presets";
-import { sceneUri } from "@/lib/invitation/sampleArt";
 import { TEMPLATES, getTemplate } from "@/lib/invitation/templates";
 
 const SHOWCASE = ["classic", "photo", "typo-gold", "night"].map(getTemplate);
@@ -34,8 +33,6 @@ const btnLine =
   "inline-block border border-[#8A6E43] px-6 py-3 text-[14px] text-[#8A6E43] hover:bg-[#8A6E43] hover:text-[#FAF9F6]";
 
 export default function Home() {
-  const ctaArt = sceneUri("hills", THEME_PRESETS.sage.tokens);
-
   return (
     <div className="bg-[#FAF9F6] text-[#292B2F]">
       <SiteHeader />
@@ -44,16 +41,31 @@ export default function Home() {
 
         {/* Invitation: 큰 이니셜 위에 단어를 겹친 소개 */}
         <section className="mx-auto grid max-w-[1200px] items-center gap-10 px-6 py-24 md:grid-cols-2 md:py-36">
-          <div className="relative h-[220px] md:h-[360px]" aria-hidden>
-            <span className="font-display absolute left-0 top-1/2 -translate-y-1/2 text-[260px] leading-none text-[#B99B68]/35 md:left-6 md:text-[440px]">
-              E
-            </span>
-            <span className="font-display absolute left-10 top-1/2 -translate-y-1/2 text-[56px] leading-none md:left-24 md:text-[96px]">
-              Invitation
-            </span>
+          <div className="relative pb-12 md:pb-16">
+            <div className="relative aspect-[5/4] w-[86%] overflow-hidden bg-[#D9D4CA] md:aspect-[4/3]">
+              <Image
+                src="/images/home/reach.webp"
+                alt="신랑이 신부를 향해 손을 뻗는 모습"
+                fill
+                unoptimized
+                sizes="(min-width: 768px) 520px, 80vw"
+                className="object-cover object-[35%_40%]"
+              />
+            </div>
+            <div className="absolute bottom-0 right-0 aspect-[4/5] w-[44%] overflow-hidden border-[8px] border-[#FAF9F6] bg-[#D9D4CA] md:w-[40%]">
+              <Image
+                src="/images/home/bride-look.webp"
+                alt="웨딩 드레스를 입은 신부가 아래를 바라보는 모습"
+                fill
+                unoptimized
+                sizes="(min-width: 768px) 220px, 40vw"
+                className="object-cover object-[78%_35%]"
+              />
+            </div>
           </div>
           <div>
-            <p className="mb-6 text-[12px] tracking-[0.3em] text-[#8A6E43]">
+            <h2 className="font-display text-[56px] leading-none md:text-[88px]">Invitation</h2>
+            <p className="mb-6 mt-8 text-[12px] tracking-[0.3em] text-[#8A6E43]">
               INVITATION OF EORZEA WEDDING
             </p>
             <p className="font-serif-kr text-[17px] leading-[2] md:text-[19px]">
@@ -171,17 +183,67 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Moments: 반지 두 장과 축하 사진 */}
+        <section className="bg-[#292B2F] text-[#FAF9F6]">
+          <div className="mx-auto max-w-[1200px] px-6 py-24 md:py-32">
+            <div className="grid gap-6 md:grid-cols-[1fr_1.3fr] md:items-end">
+              <h2 className="font-display text-[64px] leading-none md:text-[112px]">Moments</h2>
+              <p className="font-serif-kr text-[16px] leading-[2] text-[#E9E5DD] md:max-w-[26em] md:text-[18px]">
+                서로에게 반지를 건네고, 친구들의 축하를 받는 순간까지. 두 사람이 남긴 스크린샷이
+                청첩장의 첫 장면이 됩니다.
+              </p>
+            </div>
+            <div className="mt-14 grid grid-cols-2 gap-x-4 gap-y-10 md:mt-20 md:grid-cols-[1fr_1.6fr_1fr] md:gap-x-8">
+              <div className="relative aspect-[3/4] overflow-hidden bg-[#3A3C41]">
+                <Image
+                  src="/images/home/groom-ring.webp"
+                  alt="반지를 낀 손을 내미는 신랑"
+                  fill
+                  unoptimized
+                  sizes="(min-width: 768px) 25vw, 50vw"
+                  className="object-cover object-[32%_30%]"
+                />
+              </div>
+              <div className="relative order-last col-span-2 aspect-[16/10] overflow-hidden bg-[#3A3C41] md:order-none md:col-span-1 md:mt-16">
+                <Image
+                  src="/images/home/celebration.webp"
+                  alt="꽃잎이 흩날리는 가운데 친구들과 함께 언약식을 마친 두 사람"
+                  fill
+                  unoptimized
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
+              <div className="relative aspect-[3/4] overflow-hidden bg-[#3A3C41]">
+                <Image
+                  src="/images/home/bride-ring.webp"
+                  alt="반지를 낀 손을 내미는 신부"
+                  fill
+                  unoptimized
+                  sizes="(min-width: 768px) 25vw, 50vw"
+                  className="object-cover object-[72%_35%]"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* 마무리 띠 */}
-        <section
-          className="relative overflow-hidden"
-          style={{ background: `url("${ctaArt}") center 30% / cover` }}
-        >
+        <section className="relative overflow-hidden bg-[#292B2F]">
+          <Image
+            src="/images/home/altar.webp"
+            alt=""
+            fill
+            unoptimized
+            sizes="100vw"
+            className="object-cover object-[50%_55%]"
+          />
           <div
             aria-hidden
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(to bottom, rgba(24,25,28,0.25) 0%, rgba(24,25,28,0.5) 50%, rgba(24,25,28,0.82) 100%)",
+                "linear-gradient(to bottom, rgba(24,25,28,0.3) 0%, rgba(24,25,28,0.55) 50%, rgba(24,25,28,0.85) 100%)",
             }}
           />
           <div className="relative mx-auto flex min-h-[520px] max-w-[1200px] flex-col items-center justify-end px-6 pb-20 text-center text-[#FAF9F6] md:min-h-[640px] md:pb-28">

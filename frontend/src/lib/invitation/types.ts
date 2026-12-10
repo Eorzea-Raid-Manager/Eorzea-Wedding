@@ -27,7 +27,7 @@ export type ThemePresetId =
   | "charcoal"
   | "sage";
 
-export type FontChoiceId = "serif_a" | "serif_b" | "serif_c";
+export type FontChoiceId = "serif_a" | "serif_b" | "serif_c" | "serif_d";
 
 export interface TemplateBlock {
   type: BlockType;

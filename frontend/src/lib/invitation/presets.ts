@@ -101,6 +101,14 @@ export const FONT_CHOICES: Record<
       ornament: `"Cormorant Garamond", serif`,
     },
   },
+  serif_d: {
+    label: "고운바탕",
+    tokens: {
+      heading: `"Gowun Batang", "Noto Serif KR", serif`,
+      body: SANS,
+      ornament: null,
+    },
+  },
 };
 
 export const THEME_PRESET_IDS = Object.keys(THEME_PRESETS) as ThemePresetId[];

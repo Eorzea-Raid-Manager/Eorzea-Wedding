@@ -14,6 +14,8 @@ export default function SiteFooter() {
           <p className="mt-4 max-w-[560px] text-[#A8A39B]">
             EORZEA WEDDING은 개인이 만든 팬 서비스이며, 스퀘어 에닉스와 관계가 없습니다.
             <br />
+            FINAL FANTASY is a registered trademark of Square Enix Holdings Co., Ltd.
+            <br />
             FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.
           </p>
         </div>

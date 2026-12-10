@@ -17,7 +17,7 @@ public final class InvitationOptions {
             "champagne", "mono", "rose", "beige", "charcoal", "sage");
 
     public static final List<String> FONT_CHOICES = List.of(
-            "serif_a", "serif_b", "serif_c");
+            "serif_a", "serif_b", "serif_c", "serif_d");
 
     /** 하객이 링크를 열었을 때의 첫 화면 연출. */
     public static final List<String> INTRO_STYLES = List.of("none", "veil", "curtain", "letter", "frame");

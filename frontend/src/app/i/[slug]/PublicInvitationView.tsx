@@ -59,7 +59,7 @@ export default function PublicInvitationView() {
     const d = state.data;
     const template = getTemplate(d.templateId);
     const preset = (d.themePreset in THEME_PRESETS ? d.themePreset : template.defaultPreset) as ThemePresetId;
-    const font = (["serif_a", "serif_b", "serif_c"].includes(d.fontChoice) ? d.fontChoice : template.defaultFont) as FontChoiceId;
+    const font = (["serif_a", "serif_b", "serif_c", "serif_d"].includes(d.fontChoice) ? d.fontChoice : template.defaultFont) as FontChoiceId;
     const art = sampleContentFor(template.id, THEME_PRESETS[preset].tokens);
     const c = d.content ?? {};
     // 올린 사진이 없으면 템플릿의 기본 그림을 쓴다.

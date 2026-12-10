@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+/* 고운바탕 (SIL OFL). 한글 완성형·기본 기호만 담은 웹용 파일을 직접 제공한다. */
+@font-face {
+  font-family: "Gowun Batang";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/GowunBatang-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Gowun Batang";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/GowunBatang-Bold.woff2") format("woff2");
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }
@@ -20,10 +36,10 @@ select {
 
 /* ---------- 메인 페이지 ---------- */
 .font-display {
-  font-family: "Cormorant Garamond", "Noto Serif KR", serif;
+  font-family: "Cormorant Garamond", "Gowun Batang", "Noto Serif KR", serif;
 }
 .font-serif-kr {
-  font-family: "Noto Serif KR", serif;
+  font-family: "Gowun Batang", "Noto Serif KR", serif;
 }
 
 @keyframes badge-spin {
