@@ -26,6 +26,22 @@ body {
   color: #292b2f;
   font-family:
     "Pretendard Variable", Pretendard, "Noto Sans KR", system-ui, sans-serif;
+  /* 한글은 띄어쓰기 자리에서만 줄을 바꾼다. 긴 주소나 영문이 칸을 넘으면 그때만 중간에서 끊는다. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 문단은 마지막 줄에 한 글자만 남지 않게, 제목은 줄 길이를 고르게 나눈다. */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 button,

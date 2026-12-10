@@ -69,7 +69,7 @@ export default function Home() {
             <p className="mb-6 mt-8 text-[14px] tracking-[0.3em] text-[#8A6E43]">
               INVITATION OF {BRAND.name}
             </p>
-            <p className="font-serif-kr text-[17px] leading-[2] md:text-[19px]">
+            <p className="font-serif-kr text-[17px] leading-[2] [text-wrap:balance] md:text-[19px]">
               긴 여정을 함께 걸어온 두 사람이 언약을 맺는 날. 이 서비스는
               파이널판타지14 언약식을 준비하는 플레이어를 위해 청첩장 만들기부터 하객
               초대까지 한곳에서 돕는 팬메이드 웨딩 서비스입니다.
