@@ -23,6 +23,7 @@ const FEATURES: [string, string, boolean][] = [
   ["Share", "링크와 QR 코드", true],
   ["RSVP", "참석 회신", true],
   ["Checklist", "예식 준비 체크리스트", true],
+  ["Photo spots", "스크린샷 촬영 장소", true],
   ["Gallery", "사진 갤러리", false],
   ["Guestbook", "방명록", true],
 ];

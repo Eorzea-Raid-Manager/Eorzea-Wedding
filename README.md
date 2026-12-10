@@ -28,6 +28,7 @@
 - 삭제는 `POST /api/internal/retention/purge`가 합니다. 헤더 `X-Cron-Secret`이 환경 변수 `CRON_SECRET`과 같을 때만 실행하고, 비어 있거나 틀리면 404입니다. Cloud Run은 접속이 없으면 서버가 꺼져 내부 스케줄러가 돌지 않으므로 Cloud Scheduler가 하루에 한 번 호출합니다. (`docs/배포.md`)
 - 알림 메일: `POST /api/internal/notify/reports`(운영자에게 처리 대기 신고 건수), `POST /api/internal/notify/responses`(주인에게 최근 24시간 새 회신 건수)도 같은 비밀 값으로 하루 한 번 호출합니다. 메일에는 건수와 주소만 담고 하객 이름은 담지 않습니다. 회신 알림은 `users.reply_notify`(V19)로 끌 수 있습니다.
 - 강제 탈퇴한 이메일은 SHA-256 해시만 `banned_emails`(V18)에 두어 재가입을 막고, 운영자 화면에서 풀 수 있습니다.
+- 촬영 장소: `/spots`(로그인 없이 보는 목록, 확장팩·유형 필터와 검색). 데이터는 `frontend/src/lib/spots/data.ts`의 고정 목록이며 DB·서버 저장은 없습니다. 공개 자료를 모아 한국 서비스 지명으로 맞춘 후보라 게임에서 직접 확인한 뒤 고쳐 쓰세요.
 - 주인용 요약은 `GET /api/weddings/{id}/dashboard`(회신·체크리스트·방명록 개수, 방문 수는 모으지 않음), 운영자 개요에는 최근 24시간 새 신고가 더해졌습니다.
 - 웨딩마다 따로 처리해 한 곳의 실패가 다른 곳을 막지 않으며, 결과는 `{purged, failed}`로 돌려주고 로그에도 남깁니다.
 

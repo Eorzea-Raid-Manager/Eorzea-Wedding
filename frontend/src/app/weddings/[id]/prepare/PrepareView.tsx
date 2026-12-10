@@ -34,6 +34,13 @@ export default function PrepareView() {
         내 청첩장
       </Link>
       <h1 className="mt-3 text-[24px] font-semibold text-[#292B2F]">예식 준비</h1>
+      <p className="mt-2 text-[13px] text-[#89857E]">
+        스크린샷 촬영 장소가 필요하다면{" "}
+        <Link href="/spots" className="underline underline-offset-4">
+          촬영 장소 목록
+        </Link>
+        을 참고하세요.
+      </p>
 
       <SummaryPanel weddingId={weddingId} />
       <ChecklistTab weddingId={weddingId} />

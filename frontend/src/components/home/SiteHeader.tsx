@@ -7,6 +7,7 @@ import { displayName } from "@/lib/auth/name";
 
 const NAV: [string, string][] = [
   ["/samples", "샘플"],
+  ["/spots", "촬영 장소"],
   ["/#how", "이용 방법"],
   ["/#features", "기능"],
 ];
