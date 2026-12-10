@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import VerifyBanner from "@/components/auth/VerifyBanner";
-import { listSheets, STATUS_LABEL, type Schema, type SheetPage } from "@/lib/sheet/api";
-import { headline, listOf, RequireLogin, SAFETY, useSchema, wrap, btn, btnLine } from "./shared";
+import { listSheets, photoUrl, STATUS_LABEL, type Schema, type SheetPage } from "@/lib/sheet/api";
+import { headline, listOf, MatchBadge, RequireLogin, SAFETY, useSchema, wrap, btn, btnLine } from "./shared";
 
 type Filters = Record<string, string[]>;
 
@@ -159,7 +159,9 @@ function Inner() {
         )}
         {data && schema && (
           <>
-            <p className="text-[13px] text-[#89857E]">{data.total}개의 모집글</p>
+            <p className="text-[13px] text-[#89857E]">
+              {data.total}개의 모집글 · 내 모집글을 써 두면 조건 일치율이 함께 표시됩니다.
+            </p>
             {data.items.length === 0 && (
               <p className="mt-6 text-[15px] leading-7 text-[#5E5A54]">조건에 맞는 모집글이 없습니다. 조건을 줄여 보세요.</p>
             )}
@@ -169,17 +171,24 @@ function Inner() {
                 const keywords = typeof s.content.keywords === "string" ? s.content.keywords : "";
                 return (
                   <li key={s.id} className="border-b border-[#E9E5DD]">
-                    <Link href={`/sheets/${s.id}`} className="block py-4 hover:bg-[#F5F1E8]/60">
+                    <Link href={`/sheets/${s.id}`} className="flex items-start gap-4 py-4 hover:bg-[#F5F1E8]/60">
+                      {s.photos.length > 0 && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={photoUrl(s.id, s.photos[0])} alt="" className="h-[60px] w-[80px] shrink-0 object-cover" />
+                      )}
+                      <div className="min-w-0 flex-1">
                       <p className="flex flex-wrap items-baseline gap-x-3 text-[16px] text-[#292B2F]">
                         <span className="font-semibold">{headline(schema, s.content)}</span>
                         {s.status !== "open" && (
                           <span className="text-[12px] text-[#A33B2F]">{STATUS_LABEL[s.status]}</span>
                         )}
                         {s.mine && <span className="text-[12px] text-[#8A6E43]">내 글</span>}
+                        <MatchBadge match={s.match} />
                       </p>
                       {(styles || keywords) && (
                         <p className="mt-1 text-[14px] leading-6 text-[#5E5A54]">{[styles, keywords].filter(Boolean).join(" / ")}</p>
                       )}
+                      </div>
                     </Link>
                   </li>
                 );

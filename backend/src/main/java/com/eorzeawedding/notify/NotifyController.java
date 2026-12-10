@@ -12,11 +12,14 @@ public class NotifyController {
     private final CronGuard guard;
     private final ReportDigestService reportDigest;
     private final ReplyDigestService replyDigest;
+    private final SheetDigestService sheetDigest;
 
-    public NotifyController(CronGuard guard, ReportDigestService reportDigest, ReplyDigestService replyDigest) {
+    public NotifyController(CronGuard guard, ReportDigestService reportDigest, ReplyDigestService replyDigest,
+                            SheetDigestService sheetDigest) {
         this.guard = guard;
         this.reportDigest = reportDigest;
         this.replyDigest = replyDigest;
+        this.sheetDigest = sheetDigest;
     }
 
     @PostMapping("/api/internal/notify/reports")
@@ -30,5 +33,11 @@ public class NotifyController {
             @RequestHeader(value = "X-Cron-Secret", required = false) String given) {
         guard.require(given);
         return replyDigest.send(Instant.now());
+    }
+
+    @PostMapping("/api/internal/notify/sheets")
+    public SheetDigestService.Result sheets(@RequestHeader(value = "X-Cron-Secret", required = false) String given) {
+        guard.require(given);
+        return sheetDigest.send(Instant.now());
     }
 }

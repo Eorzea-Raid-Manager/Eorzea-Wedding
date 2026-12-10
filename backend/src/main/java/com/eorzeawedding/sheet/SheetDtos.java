@@ -41,6 +41,10 @@ public final class SheetDtos {
     public record Reveal(String characterName, String kakaoUrl) {
     }
 
+    /** 조건 일치율. 보는 사람이 쓴 자기 모집글과 견준 결과. */
+    public record MatchView(int matched, int total, int percent, List<String> missed, List<String> mustMissed) {
+    }
+
     /**
      * 모집글. 글쓴이 본인에게만 characterName, kakaoUrl, adultConfirmed, applicationCount 가 채워지고,
      * 다른 사람에게는 비어 있다. (수락된 지원자는 reveal 로 받는다)
@@ -48,7 +52,12 @@ public final class SheetDtos {
     public record SheetView(Long id, boolean mine, String status, boolean published, boolean hidden,
                             Map<String, Object> content, Instant createdAt, Instant updatedAt,
                             String characterName, String kakaoUrl, Boolean adultConfirmed,
-                            Long applicationCount, MyApplication myApplication, Reveal reveal) {
+                            Long applicationCount, MyApplication myApplication, Reveal reveal,
+                            MatchView match, List<Long> photos) {
+    }
+
+    /** 사진 목록 응답. */
+    public record PhotoList(List<Long> photos) {
     }
 
     public record SheetPage(List<SheetView> items, int page, int size, long total) {

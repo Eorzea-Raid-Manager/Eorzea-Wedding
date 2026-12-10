@@ -13,9 +13,15 @@ import com.eorzeawedding.sheet.SheetDtos.SheetPage;
 import com.eorzeawedding.sheet.SheetDtos.SheetRequest;
 import com.eorzeawedding.sheet.SheetDtos.SheetView;
 import com.eorzeawedding.sheet.SheetDtos.StatusRequest;
+import com.eorzeawedding.sheet.SheetDtos.PhotoList;
 import java.util.List;
 import java.util.Map;
+import java.time.Duration;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -26,6 +32,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.RestController;
 
 /** 언약시트. 모두 로그인이 필요하다. */
@@ -33,9 +40,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class SheetController {
 
     private final SheetService service;
+    private final SheetPhotoService photoService;
 
-    public SheetController(SheetService service) {
+    public SheetController(SheetService service, SheetPhotoService photoService) {
         this.service = service;
+        this.photoService = photoService;
     }
 
     @GetMapping("/api/sheets/schema")
@@ -153,5 +162,32 @@ public class SheetController {
     public void adminHidden(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
                             @RequestBody HiddenRequest request) {
         service.setHidden(Principals.userId(jwt), id, request.hidden());
+    }
+
+    // ---- 대표 사진 ----
+
+    @PostMapping("/api/sheets/{id}/photos")
+    @ResponseStatus(HttpStatus.CREATED)
+    public PhotoList uploadPhoto(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+                                 @RequestParam("file") MultipartFile file,
+                                 @RequestParam(value = "noNameplate", defaultValue = "false") boolean noNameplate) {
+        return new PhotoList(photoService.upload(Principals.userId(jwt), id, file, noNameplate));
+    }
+
+    @DeleteMapping("/api/sheets/{id}/photos/{photoId}")
+    public PhotoList deletePhoto(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @PathVariable Long photoId) {
+        return new PhotoList(photoService.delete(Principals.userId(jwt), id, photoId));
+    }
+
+    @GetMapping("/api/sheets/{id}/photos/{photoId}")
+    public ResponseEntity<byte[]> photo(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+                                        @PathVariable Long photoId) {
+        SheetPhotoService.Loaded image = photoService.load(Principals.userId(jwt), id, photoId);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(image.contentType()))
+                .header("X-Content-Type-Options", "nosniff")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
+                .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePrivate())
+                .body(image.data());
     }
 }

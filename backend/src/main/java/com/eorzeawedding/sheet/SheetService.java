@@ -17,6 +17,7 @@ import com.eorzeawedding.sheet.SheetDtos.Reveal;
 import com.eorzeawedding.sheet.SheetDtos.SchemaResponse;
 import com.eorzeawedding.sheet.SheetDtos.SheetPage;
 import com.eorzeawedding.sheet.SheetDtos.SheetRequest;
+import com.eorzeawedding.sheet.SheetDtos.MatchView;
 import com.eorzeawedding.sheet.SheetDtos.SheetView;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -62,10 +63,12 @@ public class SheetService {
     private final ObjectMapper mapper;
     private final AdminGuard adminGuard;
     private final AdminActionRepository adminActions;
+    private final SheetPhotoService photoService;
 
     public SheetService(SheetRepository sheets, SheetApplicationRepository applications, SheetReportRepository reports,
                         EmailVerificationGuard verification, ProfanityFilter profanity, AttemptLimiter limiter,
-                        ObjectMapper mapper, AdminGuard adminGuard, AdminActionRepository adminActions) {
+                        ObjectMapper mapper, AdminGuard adminGuard, AdminActionRepository adminActions,
+                        SheetPhotoService photoService) {
         this.sheets = sheets;
         this.applications = applications;
         this.reports = reports;
@@ -75,6 +78,7 @@ public class SheetService {
         this.mapper = mapper;
         this.adminGuard = adminGuard;
         this.adminActions = adminActions;
+        this.photoService = photoService;
     }
 
     public SchemaResponse schema() {
@@ -100,20 +104,26 @@ public class SheetService {
                 filters.put(f.key(), values);
             }
         }
-        List<SheetView> matched = new ArrayList<>();
+        Map<String, Object> viewerContent = myContent(userId);
+        List<Sheet> matched = new ArrayList<>();
         for (Sheet s : sheets.findTop500ByPublishedTrueAndHiddenFalseAndStatusNotOrderByIdDesc(Sheet.CLOSED)) {
             if (onlyOpen && !Sheet.OPEN.equals(s.getStatus())) {
                 continue;
             }
             Map<String, Object> content = parse(s);
             if (SheetSchema.matches(content, filters)) {
-                matched.add(view(s, content, userId, false));
+                matched.add(s);
             }
         }
         int page = Math.max(0, parseInt(params.get("page")));
         int from = Math.min(matched.size(), page * PAGE_SIZE);
         int to = Math.min(matched.size(), from + PAGE_SIZE);
-        return new SheetPage(new ArrayList<>(matched.subList(from, to)), page, PAGE_SIZE, matched.size());
+        // 보여 줄 쪽만 상세 값(일치율, 사진)을 만든다.
+        List<SheetView> items = new ArrayList<>();
+        for (Sheet s : matched.subList(from, to)) {
+            items.add(view(s, parse(s), userId, false, viewerContent));
+        }
+        return new SheetPage(items, page, PAGE_SIZE, matched.size());
     }
 
     @Transactional(readOnly = true)
@@ -193,6 +203,7 @@ public class SheetService {
     }
 
     private void remove(Sheet s) {
+        photoService.deleteAllOfSheet(s.getId());
         applications.deleteAllBySheet(s.getId());
         reports.deleteAllBySheet(s.getId());
         sheets.delete(s);
@@ -354,6 +365,8 @@ public class SheetService {
             } else {
                 remove(sheet.get());
             }
+        } else {
+            r.resolve(now);
         }
         adminActions.save(new AdminAction(adminId, "sheet_" + action, "sheet", r.getSheetId(), null, now));
     }
@@ -375,6 +388,7 @@ public class SheetService {
     /** 탈퇴하는 회원의 모집글, 받은 지원서, 낸 지원서, 낸 신고를 지운다. */
     @Transactional
     public void deleteAllOf(Long userId) {
+        photoService.deleteAllOfOwner(userId);
         applications.deleteAllOnSheetsOf(userId);
         reports.deleteAllOnSheetsOf(userId);
         sheets.deleteAllByOwner(userId);
@@ -434,6 +448,17 @@ public class SheetService {
     }
 
     private SheetView view(Sheet s, Map<String, Object> content, Long viewerId, boolean full) {
+        return view(s, content, viewerId, full, full ? myContent(viewerId) : null);
+    }
+
+    /** 보는 사람의 가장 최근 모집글 내용. 일치율을 견주는 기준이다. 없으면 null. */
+    private Map<String, Object> myContent(Long viewerId) {
+        List<Sheet> own = sheets.findAllByOwnerIdOrderByIdDesc(viewerId);
+        return own.isEmpty() ? null : parse(own.get(0));
+    }
+
+    private SheetView view(Sheet s, Map<String, Object> content, Long viewerId, boolean full,
+                           Map<String, Object> viewerContent) {
         boolean mine = s.getOwnerId().equals(viewerId);
         MyApplication mineApplication = null;
         Reveal reveal = null;
@@ -447,12 +472,19 @@ public class SheetService {
                 }
             }
         }
+        MatchView match = null;
+        if (!mine && viewerContent != null) {
+            SheetMatcher.Match m = SheetMatcher.compare(content, viewerContent);
+            if (m != null) {
+                match = new MatchView(m.matched(), m.total(), m.percent(), m.missed(), m.mustMissed());
+            }
+        }
         return new SheetView(s.getId(), mine, s.getStatus(), s.isPublished(), s.isHidden(), content,
                 s.getCreatedAt(), s.getUpdatedAt(),
                 mine ? s.getCharacterName() : null, mine ? s.getKakaoUrl() : null,
                 mine ? Boolean.valueOf(s.isAdultConfirmed()) : null,
                 mine ? Long.valueOf(applications.countBySheetId(s.getId())) : null,
-                mineApplication, reveal);
+                mineApplication, reveal, match, photoService.idsOf(s.getId()));
     }
 
     private Map<String, Object> parse(Sheet s) {

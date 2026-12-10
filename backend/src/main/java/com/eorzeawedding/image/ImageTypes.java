@@ -1,12 +1,12 @@
 package com.eorzeawedding.image;
 
 /** 파일 앞부분(매직 바이트)으로 허용하는 사진 형식만 가려낸다. SVG 같은 스크립트 가능한 형식은 받지 않는다. */
-final class ImageTypes {
+public final class ImageTypes {
 
     private ImageTypes() {
     }
 
-    static String detect(byte[] d) {
+    public static String detect(byte[] d) {
         if (d.length >= 3 && (d[0] & 0xFF) == 0xFF && (d[1] & 0xFF) == 0xD8 && (d[2] & 0xFF) == 0xFF) {
             return "image/jpeg";
         }

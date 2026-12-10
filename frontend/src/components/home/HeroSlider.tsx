@@ -11,8 +11,8 @@ interface Slide {
   alt: string;
   title: string;
   text: string;
-  href: string;
-  sample: string;
+  /** 사진 위 작은 머리글 */
+  eyebrow: string;
 }
 
 const SLIDES: Slide[] = [
@@ -21,27 +21,24 @@ const SLIDES: Slide[] = [
     position: "50% 60%",
     alt: "하얀 예복을 입은 두 사람이 꽃으로 꾸민 언약식장 길 위에 서 있다",
     title: "The Covenant",
-    text: "에오르제아에서 맺는 두 사람의 언약, 그 초대장을 만듭니다.",
-    href: "/preview/classic",
-    sample: "클래식",
+    text: "수많은 모험의 끝에서, 나란히 걸어 줄 단 한 사람을 만났습니다.",
+    eyebrow: "만남",
   },
   {
     photo: "/images/home/hall.webp",
     position: "50% 50%",
     alt: "꽃 아치와 하객이 늘어선 언약식장 중앙 길을 두 사람이 걸어 들어온다",
     title: "Midnight Vows",
-    text: "하객이 지켜보는 길 위에서, 어두운 톤의 청첩장으로 시작하세요.",
-    href: "/preview/night",
-    sample: "나이트",
+    text: "별이 가장 깊은 밤, 당신에게만 들리도록 맹세를 속삭입니다.",
+    eyebrow: "맹세",
   },
   {
     photo: "/images/home/aisle-above.webp",
     position: "50% 45%",
     alt: "붉은 카펫이 깔린 길을 위에서 내려다본 모습, 두 사람이 나란히 걷는다",
-    title: "Spring Letter",
-    text: "샘플을 고르고 글과 사진만 바꾸면 완성됩니다.",
-    href: "/preview/spring",
-    sample: "봄바람",
+    title: "Hand in Hand",
+    text: "이 길의 끝에서도, 다음 모험에서도 당신의 손을 놓지 않겠습니다.",
+    eyebrow: "동행",
   },
 ];
 
@@ -63,7 +60,7 @@ export default function HeroSlider() {
     <section
       className="relative h-[calc(100svh-64px)] min-h-[560px] max-h-[900px] overflow-hidden bg-[#292B2F]"
       aria-roledescription="carousel"
-      aria-label="대표 샘플"
+      aria-label="대표 장면"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -97,7 +94,7 @@ export default function HeroSlider() {
 
       <div className="relative mx-auto flex h-full max-w-[1200px] flex-col justify-end px-6 pb-14 text-[#FAF9F6] md:pb-20">
         <p className="mb-5 text-[12px] tracking-[0.3em] opacity-80">
-          SAMPLE · {slide.sample}
+          COVENANT · {slide.eyebrow}
         </p>
         <h1 key={slide.title} className="font-display text-[56px] italic leading-[0.95] md:text-[104px]">
           {slide.title}
@@ -107,16 +104,16 @@ export default function HeroSlider() {
         </p>
         <div className="mt-9 flex flex-wrap gap-3">
           <Link
-            href="/preview"
+            href="/sheets"
             className="bg-[#FAF9F6] px-6 py-3 text-[14px] text-[#292B2F] hover:bg-[#E9E5DD]"
           >
-            청첩장 만들기
+            언약 상대 찾기
           </Link>
           <Link
-            href={slide.href}
+            href="/preview"
             className="border border-[#FAF9F6]/70 px-6 py-3 text-[14px] hover:bg-[#FAF9F6]/10"
           >
-            이 샘플 미리보기
+            청첩장 만들기
           </Link>
         </div>
 

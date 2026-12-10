@@ -10,11 +10,12 @@ import {
   getSheet,
   reportSheet,
   REPORT_REASONS,
+  photoUrl,
   STATUS_LABEL,
   withdrawApplication,
   type Sheet,
 } from "@/lib/sheet/api";
-import { areaInput, headline, RequireLogin, SAFETY, SheetFacts, textInput, useSchema, wrap, btn, btnLine } from "../shared";
+import { areaInput, headline, MatchBadge, RequireLogin, SAFETY, SheetFacts, textInput, useSchema, wrap, btn, btnLine } from "../shared";
 
 export default function SheetDetail() {
   return (
@@ -124,6 +125,11 @@ function Inner() {
         {sheet.mine && !sheet.published && " · 아직 올리지 않음"}
         {sheet.hidden && " · 운영자가 숨김"}
       </p>
+      {sheet.match && (
+        <p className="mt-2">
+          <MatchBadge match={sheet.match} detail />
+        </p>
+      )}
       <p className="mt-4 border-l-2 border-[#B99B68] pl-3 text-[13px] leading-6 text-[#5E5A54]">{SAFETY}</p>
 
       {error && (
@@ -195,6 +201,17 @@ function Inner() {
             <p className="text-[15px] text-[#5E5A54]">지금은 지원을 받지 않는 글입니다.</p>
           )}
         </section>
+      )}
+
+      {sheet.photos.length > 0 && (
+        <ul className="mt-6 flex flex-wrap gap-3">
+          {sheet.photos.map((pid) => (
+            <li key={pid} className="w-full max-w-[280px] md:w-[calc(33.333%-0.5rem)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photoUrl(sheet.id, pid)} alt="모집글 대표 사진" className="aspect-[4/3] w-full object-cover" />
+            </li>
+          ))}
+        </ul>
       )}
 
       <SheetFacts schema={schema} sheet={sheet} />

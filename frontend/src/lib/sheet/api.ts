@@ -23,6 +23,8 @@ export type SheetStatus = "open" | "contacting" | "closed";
 export type MyApplication = { id: number; status: string; message: string | null; createdAt: string };
 export type Reveal = { characterName: string | null; kakaoUrl: string | null };
 
+export type Match = { matched: number; total: number; percent: number; missed: string[]; mustMissed: string[] };
+
 export type Sheet = {
   id: number;
   mine: boolean;
@@ -39,6 +41,10 @@ export type Sheet = {
   applicationCount: number | null;
   myApplication: MyApplication | null;
   reveal: Reveal | null;
+  /** 내 모집글과 견준 조건 일치율. 견줄 것이 없으면 null */
+  match: Match | null;
+  /** 대표 사진 번호. 주소는 photoUrl() */
+  photos: number[];
 };
 
 export type SheetPage = { items: Sheet[]; page: number; size: number; total: number };
@@ -92,6 +98,19 @@ export const REPORT_REASONS: [string, string][] = [
   ["abuse", "욕설, 비방, 부적절한 내용"],
   ["other", "그 밖의 이유"],
 ];
+
+export const MAX_PHOTOS = 3;
+export const photoUrl = (sheetId: number, photoId: number) => `/api/sheets/${sheetId}/photos/${photoId}`;
+
+/** 대표 사진 한 장을 올린다. noNameplate 는 "이름표가 보이지 않는 사진" 확인. */
+export function uploadSheetPhoto(id: number, file: File, noNameplate: boolean) {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("noNameplate", String(noNameplate));
+  return authed<{ photos: number[] }>(`/api/sheets/${id}/photos`, { method: "POST", body: form });
+}
+export const deleteSheetPhoto = (id: number, photoId: number) =>
+  authed<{ photos: number[] }>(`/api/sheets/${id}/photos/${photoId}`, json("DELETE"));
 
 export const getSchema = () => authed<Schema>("/api/sheets/schema");
 export const listSheets = (query: string) => authed<SheetPage>(`/api/sheets${query ? `?${query}` : ""}`);

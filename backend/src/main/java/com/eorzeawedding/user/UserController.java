@@ -52,12 +52,12 @@ public class UserController {
     @PatchMapping("/me/notifications")
     public UserResponse updateNotifications(@AuthenticationPrincipal Jwt jwt,
                                             @RequestBody NotificationRequest request) {
-        return toResponse(accountService.setReplyNotify(Principals.userId(jwt), request.replyNotify()));
+        return toResponse(accountService.setNotifications(Principals.userId(jwt), request.replyNotify(), request.sheetNotify()));
     }
 
     private static UserResponse toResponse(User user) {
         return new UserResponse(user.getId(), user.getEmail(), user.getNickname(), user.getWorld(),
-                user.isEmailVerified(), user.hasPassword(), user.isReplyNotify());
+                user.isEmailVerified(), user.hasPassword(), user.isReplyNotify(), user.isSheetNotify());
     }
 
     /** 비밀번호를 바꾸고, 지금 쓰는 기기만 새 로그인으로 이어 준다. 다른 기기는 로그아웃된다. */

@@ -8,9 +8,10 @@ import { getAdminOverview, type AdminOverview } from "@/lib/wedding/api";
 import InvitationsTab from "./InvitationsTab";
 import LogTab from "./LogTab";
 import ReportsTab from "./ReportsTab";
+import SheetReportsTab from "./SheetReportsTab";
 import UsersTab from "./UsersTab";
 
-type Tab = "overview" | "reports" | "users" | "invitations" | "log";
+type Tab = "overview" | "reports" | "sheets" | "users" | "invitations" | "log";
 
 const wrap = "mx-auto w-full max-w-[720px] px-6 pb-24 pt-16 md:pt-24";
 
@@ -70,6 +71,7 @@ export default function AdminView() {
   const tabs: { id: Tab; label: string }[] = [
     { id: "overview", label: "현황" },
     { id: "reports", label: overview && overview.openReports > 0 ? `신고 ${overview.openReports}` : "신고" },
+    { id: "sheets", label: "언약시트 신고" },
     { id: "users", label: "회원" },
     { id: "invitations", label: "청첩장" },
     { id: "log", label: "기록" },
@@ -117,6 +119,7 @@ export default function AdminView() {
           </div>
         )}
         {tab === "reports" && <ReportsTab onChanged={loadOverview} />}
+        {tab === "sheets" && <SheetReportsTab onChanged={loadOverview} />}
         {tab === "users" && <UsersTab onChanged={loadOverview} />}
         {tab === "invitations" && <InvitationsTab onChanged={loadOverview} />}
         {tab === "log" && <LogTab />}

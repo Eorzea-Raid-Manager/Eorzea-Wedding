@@ -38,6 +38,10 @@ public class SheetApplication {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
+    /** 수락하거나 거절한 시각. 알림 메일이 최근 처리분을 고르는 데 쓴다. */
+    @Column(name = "decided_at")
+    private Instant decidedAt;
+
     protected SheetApplication() {
     }
 
@@ -50,6 +54,13 @@ public class SheetApplication {
 
     public void setStatus(String status) {
         this.status = status;
+        if (!PENDING.equals(status)) {
+            this.decidedAt = Instant.now();
+        }
+    }
+
+    public Instant getDecidedAt() {
+        return decidedAt;
     }
 
     public Long getId() {

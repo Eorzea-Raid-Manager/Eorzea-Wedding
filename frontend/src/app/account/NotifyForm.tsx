@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { setReplyNotify } from "@/lib/auth/api";
+import { setNotifications } from "@/lib/auth/api";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
 /** 새 회신이 오면 하루 한 번 요약 메일을 받을지 정한다. 메일에는 건수만 담기고 하객 이름은 담기지 않는다. */
@@ -12,11 +12,11 @@ export default function NotifyForm() {
 
   if (!user) return null;
 
-  async function toggle(on: boolean) {
+  async function toggle(changes: { replyNotify?: boolean; sheetNotify?: boolean }) {
     if (busy) return;
     setBusy(true);
     setError(false);
-    const res = await setReplyNotify(on);
+    const res = await setNotifications(changes);
     if (res.ok) setUser(res.data);
     else setError(true);
     setBusy(false);
@@ -31,12 +31,27 @@ export default function NotifyForm() {
           className="mt-1"
           checked={user.replyNotify}
           disabled={busy}
-          onChange={(e) => toggle(e.target.checked)}
+          onChange={(e) => toggle({ replyNotify: e.target.checked })}
         />
         <span>
           새 회신 메일 알림
           <span className="block text-[13px] leading-6 text-[#89857E]">
             새 회신이 오면 하루에 한 번, 건수만 요약해서 보냅니다. 하객 이름과 전달 사항은 메일에 담기지 않습니다.
+          </span>
+        </span>
+      </label>
+      <label className="mt-4 flex items-start gap-3 text-[14px] text-[#292B2F]">
+        <input
+          type="checkbox"
+          className="mt-1"
+          checked={user.sheetNotify}
+          disabled={busy}
+          onChange={(e) => toggle({ sheetNotify: e.target.checked })}
+        />
+        <span>
+          언약시트 메일 알림
+          <span className="block text-[13px] leading-6 text-[#89857E]">
+            내 모집글에 새 지원이 오거나 내 지원이 수락되면 하루에 한 번, 건수만 보냅니다. 캐릭터명과 지원 내용은 메일에 담기지 않습니다.
           </span>
         </span>
       </label>

@@ -1,4 +1,4 @@
-export type AuthUser = { id: number; email: string; nickname: string; world: string | null; emailVerified: boolean; hasPassword: boolean; replyNotify: boolean };
+export type AuthUser = { id: number; email: string; nickname: string; world: string | null; emailVerified: boolean; hasPassword: boolean; replyNotify: boolean; sheetNotify: boolean };
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; messages: string[]; code?: string };
 
@@ -53,10 +53,11 @@ export function updateProfile(nickname: string, world: string) {
   });
 }
 
-export function setReplyNotify(replyNotify: boolean) {
+/** 보낸 항목만 바뀐다. */
+export function setNotifications(changes: { replyNotify?: boolean; sheetNotify?: boolean }) {
   return request<AuthUser>("/api/users/me/notifications", {
     method: "PATCH",
-    body: JSON.stringify({ replyNotify }),
+    body: JSON.stringify(changes),
   });
 }
 

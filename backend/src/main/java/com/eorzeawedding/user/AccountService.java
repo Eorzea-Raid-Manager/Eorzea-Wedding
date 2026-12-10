@@ -109,12 +109,17 @@ public class AccountService {
         return user;
     }
 
-    /** 새 회신 메일 알림을 켜거나 끈다. */
+    /** 메일 알림을 켜거나 끈다. 값을 보낸 항목만 바꾼다. */
     @Transactional
-    public User setReplyNotify(Long userId, boolean on) {
+    public User setNotifications(Long userId, Boolean replyNotify, Boolean sheetNotify) {
         User user = users.findById(userId).orElseThrow(() ->
                 new ApiException(HttpStatus.UNAUTHORIZED, "invalid_session", "다시 로그인해 주세요."));
-        user.setReplyNotify(on);
+        if (replyNotify != null) {
+            user.setReplyNotify(replyNotify);
+        }
+        if (sheetNotify != null) {
+            user.setSheetNotify(sheetNotify);
+        }
         return user;
     }
 

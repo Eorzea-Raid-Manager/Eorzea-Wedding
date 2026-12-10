@@ -15,9 +15,13 @@ const ACTIONS: Record<string, string> = {
   report_delete_entry: "신고: 글 삭제",
   report_block_invitation: "신고: 청첩장 차단",
   report_unblock_invitation: "신고: 차단 해제",
+  sheet_report_dismiss: "언약시트 신고: 문제없음",
+  sheet_hide: "언약시트: 글 숨김",
+  sheet_unhide: "언약시트: 숨김 해제",
+  sheet_delete: "언약시트: 글 삭제",
 };
 
-const TARGETS: Record<string, string> = { user: "회원", wedding: "웨딩", report: "신고" };
+const TARGETS: Record<string, string> = { user: "회원", wedding: "웨딩", report: "신고", sheet: "모집글" };
 
 export default function LogTab() {
   const [logs, setLogs] = useState<AdminLog[] | null>(null);

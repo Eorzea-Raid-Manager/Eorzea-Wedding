@@ -55,7 +55,12 @@ public class EmailTokenService {
         this.mailMax = mailMax;
     }
 
-    /** 가입 직후 호출한다. 메일이 실패해도 가입은 이미 끝났으므로 예외를 밖으로 던지지 않는다. */
+    /**
+     * 가입 직후 호출한다. 메일이 실패해도 가입은 이미 끝났으므로 예외를 밖으로 던지지 않는다.
+     * sendVerification 은 같은 클래스 안에서 부르면 트랜잭션이 걸리지 않으므로(프록시를 거치지 않음)
+     * 여기서 트랜잭션을 연다. 이게 없으면 기존 인증 링크 삭제 쿼리가 실패해 가입 메일이 나가지 않는다.
+     */
+    @Transactional(noRollbackFor = RuntimeException.class)
     public void sendVerificationQuietly(User user) {
         try {
             sendVerification(user);

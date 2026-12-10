@@ -19,6 +19,10 @@ public interface SheetApplicationRepository extends JpaRepository<SheetApplicati
 
     long countBySheetId(Long sheetId);
 
+    List<SheetApplication> findAllByCreatedAtAfter(java.time.Instant since);
+
+    List<SheetApplication> findAllByStatusAndDecidedAtAfter(String status, java.time.Instant since);
+
     @Modifying
     @Query("delete from SheetApplication a where a.sheetId = :sheetId")
     void deleteAllBySheet(@Param("sheetId") Long sheetId);

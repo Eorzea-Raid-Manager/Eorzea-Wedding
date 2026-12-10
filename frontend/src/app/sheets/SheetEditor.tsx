@@ -6,6 +6,10 @@ import { useEffect, useState } from "react";
 import VerifyBanner from "@/components/auth/VerifyBanner";
 import {
   createSheet,
+  deleteSheetPhoto,
+  MAX_PHOTOS,
+  photoUrl,
+  uploadSheetPhoto,
   getSheet,
   publishSheet,
   unpublishSheet,
@@ -37,6 +41,8 @@ function Inner() {
   const [kakaoUrl, setKakaoUrl] = useState("");
   const [adult, setAdult] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [photos, setPhotos] = useState<number[]>([]);
+  const [noNameplate, setNoNameplate] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -47,6 +53,7 @@ function Inner() {
       if (!alive) return;
       if (res.ok && res.data.mine) {
         setSheet(res.data);
+        setPhotos(res.data.photos ?? []);
         setContent(res.data.content);
         setCharacterName(res.data.characterName ?? "");
         setKakaoUrl(res.data.kakaoUrl ?? "");
@@ -77,6 +84,26 @@ function Inner() {
       else delete next[key];
       return next;
     });
+  }
+
+  async function onAddPhoto(file: File | undefined) {
+    if (!file || !sheet || busy) return;
+    setBusy(true);
+    setError("");
+    const res = await uploadSheetPhoto(sheet.id, file, noNameplate);
+    setBusy(false);
+    if (res.ok) setPhotos(res.data.photos);
+    else setError(res.messages[0] ?? "사진을 올리지 못했습니다.");
+  }
+
+  async function onRemovePhoto(photoId: number) {
+    if (!sheet || busy) return;
+    setBusy(true);
+    setError("");
+    const res = await deleteSheetPhoto(sheet.id, photoId);
+    setBusy(false);
+    if (res.ok) setPhotos(res.data.photos);
+    else setError(res.messages[0] ?? "사진을 지우지 못했습니다.");
   }
 
   function input(): SheetInput {
@@ -176,6 +203,48 @@ function Inner() {
               성인입니다. 교류는 인게임과 음성 채팅 안에서만 하겠습니다. (필수)
             </label>
           </div>
+        </section>
+
+        <section>
+          <h2 className="border-b border-[#292B2F] pb-2 text-[16px] font-semibold text-[#292B2F]">대표 사진 (선택, 최대 {MAX_PHOTOS}장)</h2>
+          {!sheet ? (
+            <p className="mt-4 text-[14px] leading-6 text-[#5E5A54]">먼저 임시저장하면 사진을 올릴 수 있습니다.</p>
+          ) : (
+            <div className="mt-4">
+              <p className="text-[13px] leading-6 text-[#5E5A54]">
+                캐릭터 이름표(캐릭터명)가 보이지 않는 사진만 올려 주세요. 이름표가 보이면 신고 대상입니다. JPG, PNG, WebP, 한 장당 5MB까지.
+              </p>
+              <ul className="mt-4 flex flex-wrap gap-3">
+                {photos.map((pid) => (
+                  <li key={pid} className="w-[120px]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photoUrl(sheet.id, pid)} alt="모집글 대표 사진" className="aspect-[4/3] w-full object-cover" />
+                    <button type="button" onClick={() => onRemovePhoto(pid)} disabled={busy} className="mt-1 text-[12px] text-[#A33B2F] underline underline-offset-4">
+                      지우기
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {photos.length < MAX_PHOTOS && (
+                <div className="mt-4 space-y-3">
+                  <label className="flex items-start gap-2 text-[14px] leading-6 text-[#292B2F]">
+                    <input type="checkbox" checked={noNameplate} onChange={(e) => setNoNameplate(e.target.checked)} className="mt-1 h-4 w-4 accent-[#292B2F]" />
+                    캐릭터 이름표가 보이지 않는 사진입니다.
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={busy || !noNameplate}
+                    onChange={(e) => {
+                      void onAddPhoto(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                    className="block text-[13px]"
+                  />
+                </div>
+              )}
+            </div>
+          )}
         </section>
 
         {schema.sections.map((section) => (

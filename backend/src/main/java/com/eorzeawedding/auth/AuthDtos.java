@@ -33,7 +33,7 @@ public final class AuthDtos {
     }
 
     public record UserResponse(Long id, String email, String nickname, String world, boolean emailVerified,
-                               boolean hasPassword, boolean replyNotify) {
+                               boolean hasPassword, boolean replyNotify, boolean sheetNotify) {
     }
 
     public record TokenRequest(@NotBlank(message = "링크가 올바르지 않습니다.") String token) {
@@ -60,7 +60,7 @@ public final class AuthDtos {
             String world) {
     }
 
-    public record NotificationRequest(boolean replyNotify) {
+    public record NotificationRequest(Boolean replyNotify, Boolean sheetNotify) {
     }
 
     public record PasswordChangeRequest(

@@ -54,6 +54,10 @@ public class User {
     @Column(name = "reply_notify", nullable = false)
     private boolean replyNotify = true;
 
+    /** 언약시트에 새 지원이 오거나 내 지원이 수락되면 하루 한 번 요약 메일을 받을지. 기본은 켜짐. */
+    @Column(name = "sheet_notify", nullable = false)
+    private boolean sheetNotify = true;
+
     protected User() {
     }
 
@@ -107,6 +111,14 @@ public class User {
 
     public void setReplyNotify(boolean replyNotify) {
         this.replyNotify = replyNotify;
+    }
+
+    public boolean isSheetNotify() {
+        return sheetNotify;
+    }
+
+    public void setSheetNotify(boolean sheetNotify) {
+        this.sheetNotify = sheetNotify;
     }
 
     public void markEmailVerified(Instant now) {

@@ -50,8 +50,9 @@ class NotifyTest {
             sent.add(new Sent(to, subject, text));
         }
 
+        /** 가입 때 나가는 인증 메일은 빼고, 회신 알림 메일만 돌려준다. */
         synchronized List<Sent> to(String email) {
-            return sent.stream().filter(s -> s.to().equals(email)).toList();
+            return sent.stream().filter(s -> s.to().equals(email) && s.subject().contains("새 회신")).toList();
         }
     }
 
@@ -112,7 +113,7 @@ class NotifyTest {
                         {"guestName":"%s","world":"톤베리","attendanceStatus":"%s","companionCount":0,"message":""}
                         """.formatted(name, status))).andExpect(status().isCreated());
         // 테스트 DB 에는 기본값이 없어 시각이 비어 있으므로 방금 받은 것으로 맞춘다.
-        jdbc.update("update guest_responses set created_at = now() where created_at is null");
+        jdbc.update("update invitation_responses set created_at = now() where created_at is null");
     }
 
     @Test

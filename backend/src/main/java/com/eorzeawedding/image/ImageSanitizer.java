@@ -8,12 +8,12 @@ import java.util.Set;
  * 사진 자체는 다시 인코딩하지 않으므로 화질은 그대로다. 형식이 이상해도 오류를 내지 않고,
  * 읽을 수 있는 데까지만 걸러 낸 뒤 나머지는 그대로 둔다.
  */
-final class ImageSanitizer {
+public final class ImageSanitizer {
 
     private ImageSanitizer() {
     }
 
-    static byte[] strip(String type, byte[] data) {
+    public static byte[] strip(String type, byte[] data) {
         return switch (type) {
             case "image/jpeg" -> stripJpeg(data);
             case "image/png" -> stripPng(data);

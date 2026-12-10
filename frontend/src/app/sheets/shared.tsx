@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { loginHref } from "@/lib/auth/redirect";
-import { getSchema, labelOf, type Schema, type Sheet, type SheetContent } from "@/lib/sheet/api";
+import { getSchema, labelOf, type Match, type Schema, type Sheet, type SheetContent } from "@/lib/sheet/api";
 
 export const wrap = "mx-auto w-full max-w-[880px] px-6 pb-24 pt-14 md:pt-20";
 
@@ -106,3 +106,22 @@ export const textInput =
   "block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-2 text-[15px] text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
 export const areaInput =
   "block w-full border border-[#D8CFC0] bg-transparent p-3 text-[15px] leading-7 text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
+
+/** 조건 일치율. 내 모집글과 견준 값이 있을 때만 그린다. */
+export function MatchBadge({ match, detail = false }: { match: Match | null; detail?: boolean }) {
+  if (!match) return null;
+  return (
+    <span className="text-[12px] text-[#5E5A54]">
+      <span className="font-semibold text-[#8A6E43]">일치 {match.percent}%</span>
+      <span className="ml-1 text-[#89857E]">
+        ({match.matched}/{match.total})
+      </span>
+      {match.mustMissed.length > 0 && (
+        <span className="ml-2 text-[#A33B2F]">꼭 맞아야 하는 조건이 다릅니다: {match.mustMissed.join(", ")}</span>
+      )}
+      {detail && match.missed.length > 0 && match.mustMissed.length === 0 && (
+        <span className="ml-2 text-[#89857E]">맞지 않는 조건: {match.missed.join(", ")}</span>
+      )}
+    </span>
+  );
+}
