@@ -37,8 +37,8 @@ export default function InviteView() {
   if (user === null) {
     return (
       <main className="mx-auto w-full max-w-[480px] px-6 pb-24 pt-16 md:pt-24">
-        <h1 className="text-[24px] font-semibold text-[#292B2F]">초대를 받았습니다</h1>
-        <p className="mt-3 text-[16px] leading-7 text-[#89857E]">
+        <h1 className="font-serif-kr text-[28px] leading-tight text-[#292B2F] md:text-[32px]">초대를 받았습니다</h1>
+        <p className="mt-3 text-[16px] leading-7 text-[#6F6B64]">
           로그인하면 이 화면으로 돌아와 합류할 수 있습니다. 계정이 없으면 회원가입 뒤에도 이 화면으로 돌아옵니다.
         </p>
         <div className="mt-8 flex gap-6 text-[16px]">
@@ -68,22 +68,22 @@ export default function InviteView() {
 
   return (
     <main className="mx-auto w-full max-w-[480px] px-6 pb-24 pt-16 md:pt-24">
-      {state.kind === "loading" && <p className="text-[16px] text-[#89857E]">불러오는 중…</p>}
+      {state.kind === "loading" && <p className="text-[16px] text-[#6F6B64]">불러오는 중…</p>}
       {state.kind === "invalid" && (
         <>
-          <h1 className="text-[24px] font-semibold text-[#292B2F]">쓸 수 없는 초대 링크입니다</h1>
-          <p className="mt-3 text-[16px] leading-7 text-[#89857E]">
+          <h1 className="font-serif-kr text-[28px] leading-tight text-[#292B2F] md:text-[32px]">쓸 수 없는 초대 링크입니다</h1>
+          <p className="mt-3 text-[16px] leading-7 text-[#6F6B64]">
             이미 사용했거나, 기간이 지났거나, 취소된 링크입니다. 초대한 분께 새 링크를 요청해 주세요.
           </p>
         </>
       )}
       {state.kind === "error" && (
-        <p className="text-[16px] text-[#89857E]">불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
+        <p className="text-[16px] text-[#6F6B64]">불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
       )}
       {state.kind === "ok" && (
         <>
-          <h1 className="text-[24px] font-semibold text-[#292B2F]">{state.data.weddingTitle}</h1>
-          <p className="mt-3 text-[16px] leading-7 text-[#89857E]">
+          <h1 className="font-serif-kr text-[28px] leading-tight text-[#292B2F] md:text-[32px]">{state.data.weddingTitle}</h1>
+          <p className="mt-3 text-[16px] leading-7 text-[#6F6B64]">
             {state.data.inviterNickname ? `${state.data.inviterNickname}님이 ` : ""}
             {ROLE_LABEL[state.data.role]}로 초대했습니다. 권한은 &lsquo;{PERMISSION_LABEL[state.data.permission]}&rsquo;입니다.
           </p>

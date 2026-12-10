@@ -125,13 +125,13 @@ function Inner() {
 
   return (
     <main className={wrap}>
-      <Link href="/sheets" className="text-[14px] text-[#89857E] underline underline-offset-4">
+      <Link href="/sheets" className="text-[14px] text-[#6F6B64] underline underline-offset-4">
         언약시트 목록
       </Link>
       <h1 className="mt-3 font-serif-kr text-[28px] leading-tight text-[#292B2F] md:text-[34px]">
         {headline(schema, sheet.content)}
       </h1>
-      <p className="mt-2 text-[14px] text-[#89857E]">
+      <p className="mt-2 text-[14px] text-[#6F6B64]">
         <span className={sheet.status === "open" ? "text-[#8A6E43]" : "text-[#A33B2F]"}>{STATUS_LABEL[sheet.status]}</span>
         {sheet.mine && " · 내 글"}
         {sheet.mine && !sheet.published && " · 아직 올리지 않음"}
@@ -165,9 +165,9 @@ function Inner() {
             <div>
               <p className="text-[16px] font-semibold text-[#292B2F]">지원이 수락되었습니다.</p>
               <dl className="mt-3 grid gap-1 text-[16px] md:grid-cols-[120px_1fr]">
-                <dt className="text-[#89857E]">모집자 캐릭터명</dt>
+                <dt className="text-[#6F6B64]">모집자 캐릭터명</dt>
                 <dd className="text-[#292B2F]">{sheet.reveal.characterName}</dd>
-                <dt className="text-[#89857E]">오픈카톡</dt>
+                <dt className="text-[#6F6B64]">오픈카톡</dt>
                 <dd className="break-all">
                   {sheet.reveal.kakaoUrl && (
                     <a href={sheet.reveal.kakaoUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
@@ -182,7 +182,7 @@ function Inner() {
             <div>
               <p className="text-[16px] text-[#292B2F]">내 지원: {APPLICATION_LABEL[app.status] ?? app.status}</p>
               {app.status !== "accepted" && (
-                <button type="button" onClick={onWithdraw} disabled={busy} className="mt-3 text-[14px] text-[#89857E] underline underline-offset-4">
+                <button type="button" onClick={onWithdraw} disabled={busy} className="mt-3 text-[14px] text-[#6F6B64] underline underline-offset-4">
                   지원 취소
                 </button>
               )}
@@ -192,11 +192,11 @@ function Inner() {
               <p className="text-[16px] font-semibold text-[#292B2F]">지원하기</p>
               <VerifyBanner />
               <label className="block">
-                <span className="text-[14px] text-[#89857E]">내 캐릭터명 (수락되기 전에는 모집자에게 보이지 않습니다)</span>
+                <span className="text-[14px] text-[#6F6B64]">내 캐릭터명 (수락되기 전에는 모집자에게 보이지 않습니다)</span>
                 <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required className={textInput} />
               </label>
               <label className="block">
-                <span className="text-[14px] text-[#89857E]">모집자에게 전할 말 (선택)</span>
+                <span className="text-[14px] text-[#6F6B64]">모집자에게 전할 말 (선택)</span>
                 <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={500} rows={4} className={areaInput} />
               </label>
               <label className="flex items-start gap-2 text-[15px] leading-6 text-[#292B2F]">
@@ -251,7 +251,7 @@ function Inner() {
               </div>
             </form>
           ) : (
-            <div className="flex gap-6 text-[14px] text-[#89857E]">
+            <div className="flex gap-6 text-[14px] text-[#6F6B64]">
               <button type="button" onClick={() => setReporting(true)} className="underline underline-offset-4">
                 이 글 신고하기
               </button>

@@ -69,7 +69,7 @@ export default function InvitationsTab({ onChanged }: { onChanged: () => void })
         className="flex items-end gap-4"
       >
         <label className="flex-1">
-          <span className="text-[14px] text-[#89857E]">주소(slug) 또는 제목</span>
+          <span className="text-[14px] text-[#6F6B64]">주소(slug) 또는 제목</span>
           <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={50} className={field} />
         </label>
         <button type="submit" className={`${btn} pb-2 text-[15px]`}>
@@ -82,7 +82,7 @@ export default function InvitationsTab({ onChanged }: { onChanged: () => void })
           {error}
         </p>
       )}
-      {data && data.items.length === 0 && <p className="mt-8 text-[15px] text-[#89857E]">해당하는 청첩장이 없습니다.</p>}
+      {data && data.items.length === 0 && <p className="mt-8 text-[15px] text-[#6F6B64]">해당하는 청첩장이 없습니다.</p>}
 
       {data && data.items.length > 0 && (
         <ul className="mt-6 border-t border-[#E9E5DD]">
@@ -90,13 +90,13 @@ export default function InvitationsTab({ onChanged }: { onChanged: () => void })
             <li key={i.weddingId} className="border-b border-[#E9E5DD] py-4">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="text-[16px] text-[#292B2F]">{i.title || "(제목 없음)"}</span>
-                <span className="text-[14px] text-[#89857E]">{VISIBILITY[i.visibility] ?? i.visibility}</span>
+                <span className="text-[14px] text-[#6F6B64]">{VISIBILITY[i.visibility] ?? i.visibility}</span>
                 {i.blocked && <span className="text-[14px] text-[#A33B2F]">차단됨</span>}
-                <Link href={`/i/${i.slug}`} target="_blank" className="text-[14px] text-[#89857E] underline underline-offset-4">
+                <Link href={`/i/${i.slug}`} target="_blank" className="text-[14px] text-[#6F6B64] underline underline-offset-4">
                   열기
                 </Link>
               </div>
-              <p className="mt-1 text-[14px] text-[#89857E]">
+              <p className="mt-1 text-[14px] text-[#6F6B64]">
                 웨딩 #{i.weddingId} · /{i.slug} · 주인 {i.ownerNickname ?? "-"}
                 {i.ownerId !== null ? ` (#${i.ownerId})` : ""} · 방명록 {i.guestbookCount}개
                 {i.publishedAt ? ` · 공개 ${formatTime(i.publishedAt)}` : ""}
@@ -106,7 +106,7 @@ export default function InvitationsTab({ onChanged }: { onChanged: () => void })
                   <div className="max-w-[420px]">
                     {!i.blocked && (
                       <label className="block">
-                        <span className="text-[14px] text-[#89857E]">차단 사유 (운영 기록에 남습니다)</span>
+                        <span className="text-[14px] text-[#6F6B64]">차단 사유 (운영 기록에 남습니다)</span>
                         <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} className={field} />
                       </label>
                     )}
@@ -120,7 +120,7 @@ export default function InvitationsTab({ onChanged }: { onChanged: () => void })
                           setOpenId(null);
                           setReason("");
                         }}
-                        className={`${btn} text-[#89857E]`}
+                        className={`${btn} text-[#6F6B64]`}
                       >
                         닫기
                       </button>
@@ -150,7 +150,7 @@ export default function InvitationsTab({ onChanged }: { onChanged: () => void })
           <button type="button" disabled={page === 0} onClick={() => setPage((p) => p - 1)} className={btn}>
             이전
           </button>
-          <span className="text-[#89857E]">{page + 1}쪽</span>
+          <span className="text-[#6F6B64]">{page + 1}쪽</span>
           <button type="button" disabled={!data.hasNext} onClick={() => setPage((p) => p + 1)} className={btn}>
             다음
           </button>

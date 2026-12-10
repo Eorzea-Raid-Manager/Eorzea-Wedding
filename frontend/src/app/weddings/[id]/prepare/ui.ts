@@ -3,4 +3,4 @@ export const inputClass =
 
 export const solidClass = "h-10 bg-[#292B2F] px-5 text-[15px] text-[#E9E5DD] disabled:opacity-50";
 
-export const linkButton = "text-[14px] text-[#89857E] underline underline-offset-4";
+export const linkButton = "text-[14px] text-[#6F6B64] underline underline-offset-4";

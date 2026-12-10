@@ -23,7 +23,7 @@ export default function LegalDocument({
       <SiteHeader />
       <main className="mx-auto w-full max-w-[720px] px-6 pb-24 pt-14 md:pt-20">
         <h1 className="font-serif-kr text-[30px] font-medium leading-tight text-[#292B2F] md:text-[36px]">{title}</h1>
-        <p className="mt-4 text-[15px] text-[#89857E]">시행일 {LEGAL.effective}</p>
+        <p className="mt-4 text-[15px] text-[#6F6B64]">시행일 {LEGAL.effective}</p>
         <p className="mt-8 text-[16px] leading-[1.9] text-[#4A4741]">{lead}</p>
 
         <nav aria-label="목차" className="mt-10 border-y border-[#E9E5DD] py-5">

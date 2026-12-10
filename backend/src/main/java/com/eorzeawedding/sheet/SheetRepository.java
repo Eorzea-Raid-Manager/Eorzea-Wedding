@@ -16,6 +16,9 @@ public interface SheetRepository extends JpaRepository<Sheet, Long> {
 
     List<Sheet> findAllByOwnerIdOrderByIdDesc(Long ownerId);
 
+    /** 운영자가 숨긴 글. 이의가 있을 때 다시 확인하고 되돌리는 데 쓴다. */
+    List<Sheet> findTop200ByHiddenTrueOrderByIdDesc();
+
     long countByOwnerId(Long ownerId);
 
     @Modifying

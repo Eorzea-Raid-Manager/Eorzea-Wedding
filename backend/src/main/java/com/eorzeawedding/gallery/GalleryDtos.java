@@ -20,6 +20,12 @@ public final class GalleryDtos {
     public record ActionRequest(String action) {
     }
 
+    public record HiddenRequest(boolean hidden) {
+    }
+
+    public record AdminHiddenPhoto(Long postId, String caption, String nickname) {
+    }
+
     public record AdminGalleryReport(Long id, Long postId, String reason, String detail, Instant createdAt,
                                      String caption, String nickname, boolean postHidden) {
     }

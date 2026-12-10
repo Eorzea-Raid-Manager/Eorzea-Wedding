@@ -30,7 +30,7 @@ export default function VerifyBanner() {
       <p>
         이메일 인증을 마치면 청첩장 공개와 멤버 초대를 쓸 수 있습니다. 편집은 지금도 할 수 있어요.
       </p>
-      <p className="mt-1 text-[14px] text-[#89857E]">{user.email}으로 보낸 메일의 링크를 열어 주세요.</p>
+      <p className="mt-1 text-[14px] text-[#6F6B64]">{user.email}으로 보낸 메일의 링크를 열어 주세요.</p>
       <button
         type="button"
         onClick={onResend}

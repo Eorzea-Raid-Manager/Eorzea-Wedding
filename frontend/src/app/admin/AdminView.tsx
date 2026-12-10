@@ -19,7 +19,7 @@ const wrap = "mx-auto w-full max-w-[720px] px-6 pb-24 pt-16 md:pt-24";
 function Stat({ label, value, warn }: { label: string; value: number; warn?: boolean }) {
   return (
     <div className="border-t border-[#E9E5DD] py-4">
-      <p className="text-[14px] text-[#89857E]">{label}</p>
+      <p className="text-[14px] text-[#6F6B64]">{label}</p>
       <p className={`mt-1 text-[28px] font-semibold tabular-nums ${warn && value > 0 ? "text-[#A33B2F]" : "text-[#292B2F]"}`}>
         {value}
       </p>
@@ -52,8 +52,8 @@ export default function AdminView() {
   if (user === null) {
     return (
       <main className={wrap}>
-        <h1 className="text-[24px] font-semibold text-[#292B2F]">운영</h1>
-        <p className="mt-3 text-[16px] text-[#89857E]">로그인이 필요합니다.</p>
+        <h1 className="font-serif-kr text-[28px] leading-tight text-[#292B2F] md:text-[32px]">운영</h1>
+        <p className="mt-3 text-[16px] text-[#6F6B64]">로그인이 필요합니다.</p>
         <Link href={loginHref("/admin")} className="mt-6 inline-block text-[16px] underline underline-offset-4">
           로그인
         </Link>
@@ -64,7 +64,7 @@ export default function AdminView() {
   if (denied) {
     return (
       <main className={wrap}>
-        <p className="text-[16px] text-[#89857E]">찾을 수 없는 페이지입니다.</p>
+        <p className="text-[16px] text-[#6F6B64]">찾을 수 없는 페이지입니다.</p>
       </main>
     );
   }
@@ -81,7 +81,7 @@ export default function AdminView() {
 
   return (
     <main className={wrap}>
-      <h1 className="text-[24px] font-semibold text-[#292B2F]">운영</h1>
+      <h1 className="font-serif-kr text-[28px] leading-tight text-[#292B2F] md:text-[32px]">운영</h1>
 
       <nav aria-label="운영 메뉴" className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-b border-[#E9E5DD] pb-3 text-[15px]">
         {tabs.map((t) => (
@@ -93,7 +93,7 @@ export default function AdminView() {
             className={
               tab === t.id
                 ? "font-semibold text-[#292B2F] underline decoration-[#B99B68] decoration-2 underline-offset-8"
-                : "text-[#89857E]"
+                : "text-[#6F6B64]"
             }
           >
             {t.label}

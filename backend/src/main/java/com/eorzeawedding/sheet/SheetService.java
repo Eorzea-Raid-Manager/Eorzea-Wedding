@@ -7,6 +7,7 @@ import com.eorzeawedding.auth.AttemptLimiter;
 import com.eorzeawedding.auth.EmailVerificationGuard;
 import com.eorzeawedding.common.ApiException;
 import com.eorzeawedding.common.ProfanityFilter;
+import com.eorzeawedding.sheet.SheetDtos.AdminHiddenSheet;
 import com.eorzeawedding.sheet.SheetDtos.AdminSheetReport;
 import com.eorzeawedding.sheet.SheetDtos.ApplicationView;
 import com.eorzeawedding.sheet.SheetDtos.AppliedView;
@@ -412,6 +413,17 @@ public class SheetService {
         s.setHidden(hidden);
         adminActions.save(new AdminAction(adminId, hidden ? "sheet_hide" : "sheet_unhide", "sheet", sheetId, null,
                 Instant.now()));
+    }
+
+    /** 숨겨 둔 글 목록. 이의를 받아 다시 확인할 때 쓴다. */
+    @Transactional(readOnly = true)
+    public List<AdminHiddenSheet> hiddenSheets(Long adminId) {
+        adminGuard.require(adminId);
+        List<AdminHiddenSheet> out = new ArrayList<>();
+        for (Sheet s : sheets.findTop200ByHiddenTrueOrderByIdDesc()) {
+            out.add(new AdminHiddenSheet(s.getId(), parse(s), photoService.idsOf(s.getId())));
+        }
+        return out;
     }
 
     @Transactional(readOnly = true)

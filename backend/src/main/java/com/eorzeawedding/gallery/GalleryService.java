@@ -191,6 +191,29 @@ public class GalleryService {
         return out;
     }
 
+    /** 숨겨 둔 사진 목록. 이의를 받아 다시 확인할 때 쓴다. */
+    @Transactional(readOnly = true)
+    public List<GalleryDtos.AdminHiddenPhoto> hiddenPhotos(Long adminId) {
+        adminGuard.require(adminId);
+        List<GalleryPost> hidden = posts.findTop200ByHiddenTrueOrderByIdDesc();
+        Map<Long, String> names = nicknames(hidden.stream().map(GalleryPost::getOwnerId).distinct().toList());
+        List<GalleryDtos.AdminHiddenPhoto> out = new ArrayList<>();
+        for (GalleryPost p : hidden) {
+            out.add(new GalleryDtos.AdminHiddenPhoto(p.getId(), p.getCaption(), names.getOrDefault(p.getOwnerId(), "")));
+        }
+        return out;
+    }
+
+    /** 숨긴 사진을 다시 보이게 하거나 숨긴다. 기록을 남긴다. */
+    @Transactional
+    public void setHidden(Long adminId, Long postId, boolean hidden) {
+        adminGuard.require(adminId);
+        GalleryPost post = posts.findById(postId).orElseThrow(GalleryService::notFound);
+        post.setHidden(hidden);
+        adminActions.save(new AdminAction(adminId, hidden ? "gallery_hide" : "gallery_unhide", "gallery", postId, null,
+                Instant.now()));
+    }
+
     /** action: hide(사진 숨김), delete(사진 삭제), dismiss(신고만 닫음). */
     @Transactional
     public void act(Long adminId, Long reportId, String action) {

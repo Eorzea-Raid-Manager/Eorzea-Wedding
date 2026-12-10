@@ -32,8 +32,8 @@ export default function BanRelease() {
 
   return (
     <form onSubmit={onSubmit} className="mt-12 border-t border-[#E9E5DD] pt-6">
-      <h2 className="text-[16px] font-semibold text-[#292B2F]">재가입 차단 풀기</h2>
-      <p className="mt-1 text-[14px] leading-5 text-[#89857E]">
+      <h2 className="text-[18px] font-semibold text-[#292B2F]">재가입 차단 풀기</h2>
+      <p className="mt-1 text-[14px] leading-5 text-[#6F6B64]">
         강제 탈퇴된 이메일은 다시 가입할 수 없습니다. 잘못 막았을 때만 풉니다.
       </p>
       <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -59,7 +59,7 @@ export default function BanRelease() {
           차단 풀기
         </button>
         {msg && (
-          <span role={msg.error ? "alert" : "status"} className={msg.error ? "text-[#A33B2F]" : "text-[#89857E]"}>
+          <span role={msg.error ? "alert" : "status"} className={msg.error ? "text-[#A33B2F]" : "text-[#6F6B64]"}>
             {msg.text}
           </span>
         )}

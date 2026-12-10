@@ -24,7 +24,7 @@ export default function NotifyForm() {
 
   return (
     <section className="mt-10 border-t border-[#E9E5DD] pt-8">
-      <h2 className="text-[17px] font-semibold text-[#292B2F]">메일 알림</h2>
+      <h2 className="text-[18px] font-semibold text-[#292B2F]">메일 알림</h2>
       <label className="mt-3 flex items-start gap-3 text-[15px] text-[#292B2F]">
         <input
           type="checkbox"
@@ -35,7 +35,7 @@ export default function NotifyForm() {
         />
         <span>
           새 회신 메일 알림
-          <span className="block text-[14px] leading-6 text-[#89857E]">
+          <span className="block text-[14px] leading-6 text-[#6F6B64]">
             새 회신이 오면 하루에 한 번, 건수만 요약해서 보냅니다. 하객 이름과 전달 사항은 메일에 담기지 않습니다.
           </span>
         </span>
@@ -50,7 +50,7 @@ export default function NotifyForm() {
         />
         <span>
           언약시트 메일 알림
-          <span className="block text-[14px] leading-6 text-[#89857E]">
+          <span className="block text-[14px] leading-6 text-[#6F6B64]">
             내 모집글에 새 지원이 오거나 내 지원이 수락되면 하루에 한 번, 건수만 보냅니다. 캐릭터명과 지원 내용은 메일에 담기지 않습니다.
           </span>
         </span>

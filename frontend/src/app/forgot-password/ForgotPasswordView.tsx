@@ -36,10 +36,10 @@ export default function ForgotPasswordView() {
         </p>
       ) : (
         <form onSubmit={onSubmit} className="mt-10" noValidate>
-          <p className="mb-7 text-[15px] leading-relaxed text-[#89857E]">
+          <p className="mb-7 text-[15px] leading-relaxed text-[#6F6B64]">
             가입한 이메일을 입력하면 비밀번호를 다시 정하는 링크를 보내 드려요.
           </p>
-          <label htmlFor="email" className="mb-1 block text-[14px] text-[#89857E]">
+          <label htmlFor="email" className="mb-1 block text-[14px] text-[#6F6B64]">
             이메일
           </label>
           <input id="email" name="email" type="email" autoComplete="email" required className={input} />
@@ -56,7 +56,7 @@ export default function ForgotPasswordView() {
         </form>
       )}
 
-      <p className="mt-8 text-[14px] text-[#89857E]">
+      <p className="mt-8 text-[14px] text-[#6F6B64]">
         <Link href="/login" className="text-[#292B2F] underline underline-offset-4">
           로그인으로 돌아가기
         </Link>

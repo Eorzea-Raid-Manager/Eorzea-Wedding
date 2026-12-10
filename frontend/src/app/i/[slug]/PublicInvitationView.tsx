@@ -155,11 +155,11 @@ export default function PublicInvitationView() {
           groomName={view.content.groomName}
           brideName={view.content.brideName}
         />
-        <Link href="/" aria-label="EORZEA WEDDING 처음 화면" className="mx-auto mt-6 flex w-fit items-center gap-2 text-[14px] tracking-[0.14em] text-[#89857E]">
+        <Link href="/" aria-label="EORZEA WEDDING 처음 화면" className="mx-auto mt-6 flex w-fit items-center gap-2 text-[14px] tracking-[0.14em] text-[#6F6B64]">
           <LogoMark className="h-5 w-auto" />
           <span>EORZEA WEDDING</span>
         </Link>
-        <p className="px-6 pb-6 pt-3 text-center text-[14px] leading-6 text-[#89857E]">
+        <p className="px-6 pb-6 pt-3 text-center text-[14px] leading-6 text-[#6F6B64]">
           EORZEA WEDDING으로 만든 청첩장 · 개인이 만든 팬 서비스이며 스퀘어 에닉스와 관계가 없습니다.
           <br />
           FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.
@@ -176,7 +176,7 @@ export default function PublicInvitationView() {
       {state.kind === "missing" && (
         <>
           <p>이 주소의 청첩장을 찾을 수 없습니다.</p>
-          <p className="mt-2 text-[14px] text-[#89857E]">주소가 바뀌었거나, 비공개로 전환되었을 수 있습니다.</p>
+          <p className="mt-2 text-[14px] text-[#6F6B64]">주소가 바뀌었거나, 비공개로 전환되었을 수 있습니다.</p>
         </>
       )}
       {state.kind === "error" && <p>불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>}

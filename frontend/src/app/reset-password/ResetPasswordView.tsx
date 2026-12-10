@@ -8,7 +8,7 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 
 const input =
   "block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-3 text-[17px] text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
-const label = "mb-1 block text-[14px] text-[#89857E]";
+const label = "mb-1 block text-[14px] text-[#6F6B64]";
 
 export default function ResetPasswordView() {
   const token = useSearchParams().get("token") ?? "";

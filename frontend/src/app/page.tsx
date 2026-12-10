@@ -92,12 +92,12 @@ export default function Home() {
                 <li key={t.id} className={i % 2 === 1 ? "md:mt-16" : ""}>
                   <Link href={`/preview/${t.id}`} className="group block">
                     <CoverThumb template={t} />
-                    <p className="font-display mt-4 text-[15px] italic text-[#89857E]">
+                    <p className="font-display mt-4 text-[15px] italic text-[#6F6B64]">
                       Sample {String(TEMPLATES.indexOf(t) + 1).padStart(2, "0")}
                     </p>
                     <p className="mt-1 text-[16px] group-hover:text-[#8A6E43]">
                       {t.name}
-                      <span className="ml-2 text-[14px] text-[#89857E]">{t.tags[0]}</span>
+                      <span className="ml-2 text-[14px] text-[#6F6B64]">{t.tags[0]}</span>
                     </p>
                   </Link>
                 </li>
@@ -166,10 +166,10 @@ export default function Home() {
                   key={en}
                   className="flex items-baseline gap-5 border-t border-[#E9E5DD] py-5 md:py-6"
                 >
-                  <span className="font-display w-[112px] shrink-0 text-[16px] italic text-[#89857E] md:w-[140px] md:text-[17px]">
+                  <span className="font-display w-[112px] shrink-0 text-[16px] italic text-[#6F6B64] md:w-[140px] md:text-[17px]">
                     {en}
                   </span>
-                  <span className={`text-[18px] md:text-[24px] ${ready ? "" : "text-[#89857E]"}`}>
+                  <span className={`text-[18px] md:text-[24px] ${ready ? "" : "text-[#6F6B64]"}`}>
                     {ko}
                   </span>
                   {!ready && (

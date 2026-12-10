@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 
 const input =
   "block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-3 text-[17px] text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
-const label = "mb-1 block text-[14px] text-[#89857E]";
+const label = "mb-1 block text-[14px] text-[#6F6B64]";
 
 /** 로그인한 상태에서 비밀번호를 바꾼다. 소셜로만 가입한 계정은 재설정 링크로 안내한다. */
 export default function PasswordForm() {
@@ -20,8 +20,8 @@ export default function PasswordForm() {
   if (!user.hasPassword) {
     return (
       <section className="mt-10 border-t border-[#E9E5DD] pt-8">
-        <h2 className="text-[17px] font-semibold text-[#292B2F]">비밀번호</h2>
-        <p className="mt-2 text-[14px] leading-6 text-[#89857E]">
+        <h2 className="text-[18px] font-semibold text-[#292B2F]">비밀번호</h2>
+        <p className="mt-2 text-[14px] leading-6 text-[#6F6B64]">
           비밀번호 없이 가입한 계정입니다. 비밀번호로도 로그인하고 싶다면{" "}
           <Link href="/forgot-password" className="underline underline-offset-4">
             비밀번호 재설정
@@ -64,7 +64,7 @@ export default function PasswordForm() {
 
   return (
     <section className="mt-10 border-t border-[#E9E5DD] pt-8">
-      <h2 className="text-[17px] font-semibold text-[#292B2F]">비밀번호 바꾸기</h2>
+      <h2 className="text-[18px] font-semibold text-[#292B2F]">비밀번호 바꾸기</h2>
       <form onSubmit={onSubmit} className="mt-4" noValidate>
         <label htmlFor="pw-current" className={label}>
           현재 비밀번호
@@ -95,7 +95,7 @@ export default function PasswordForm() {
           {msg && (
             <span
               role={msg.error ? "alert" : "status"}
-              className={`text-[14px] ${msg.error ? "text-[#A33B2F]" : "text-[#89857E]"}`}
+              className={`text-[14px] ${msg.error ? "text-[#A33B2F]" : "text-[#6F6B64]"}`}
             >
               {msg.text}
             </span>

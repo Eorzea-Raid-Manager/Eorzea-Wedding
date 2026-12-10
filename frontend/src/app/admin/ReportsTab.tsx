@@ -38,18 +38,18 @@ export default function ReportsTab({ onChanged }: { onChanged: () => void }) {
 
   return (
     <section>
-      <p className="text-[14px] text-[#89857E]">처리하지 않은 신고만 보입니다. (최근 200건)</p>
+      <p className="text-[14px] text-[#6F6B64]">처리하지 않은 신고만 보입니다. (최근 200건)</p>
       {error && (
         <p role="alert" className="mt-4 text-[15px] text-[#A33B2F]">
           {error}
         </p>
       )}
-      {reports && reports.length === 0 && <p className="mt-8 text-[15px] text-[#89857E]">처리할 신고가 없습니다.</p>}
+      {reports && reports.length === 0 && <p className="mt-8 text-[15px] text-[#6F6B64]">처리할 신고가 없습니다.</p>}
       {reports && reports.length > 0 && (
         <ul className="mt-6 border-t border-[#E9E5DD]">
           {reports.map((r) => (
             <li key={r.id} className="border-b border-[#E9E5DD] py-5">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[14px] text-[#89857E]">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[14px] text-[#6F6B64]">
                 <span className="text-[#292B2F]">{r.kind === "guestbook" ? "방명록 신고" : "청첩장 신고"}</span>
                 <span>{REPORT_REASONS[r.reason] ?? r.reason}</span>
                 <span>{formatTime(r.createdAt)}</span>
@@ -64,7 +64,7 @@ export default function ReportsTab({ onChanged }: { onChanged: () => void }) {
                   <Link
                     href={`/i/${r.slug}`}
                     target="_blank"
-                    className="ml-3 text-[14px] text-[#89857E] underline underline-offset-4"
+                    className="ml-3 text-[14px] text-[#6F6B64] underline underline-offset-4"
                   >
                     청첩장 열기
                   </Link>
@@ -78,7 +78,7 @@ export default function ReportsTab({ onChanged }: { onChanged: () => void }) {
                     <p className="whitespace-pre-wrap text-[#4A4741]">{r.entry.content}</p>
                   </div>
                 ) : (
-                  <p className="mt-2 text-[14px] text-[#89857E]">이미 삭제된 글입니다.</p>
+                  <p className="mt-2 text-[14px] text-[#6F6B64]">이미 삭제된 글입니다.</p>
                 ))}
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[14px]">
                 {r.kind === "guestbook" && r.entry && (
@@ -113,7 +113,7 @@ export default function ReportsTab({ onChanged }: { onChanged: () => void }) {
                       청첩장 차단
                     </button>
                   ))}
-                <button type="button" disabled={busyId === r.id} onClick={() => act(r, "dismiss")} className={`${btn} text-[#89857E]`}>
+                <button type="button" disabled={busyId === r.id} onClick={() => act(r, "dismiss")} className={`${btn} text-[#6F6B64]`}>
                   문제없음(처리 완료)
                 </button>
               </div>

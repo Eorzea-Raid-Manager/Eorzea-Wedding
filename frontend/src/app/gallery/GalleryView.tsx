@@ -25,7 +25,7 @@ export default function GalleryView() {
   if (user === null) {
     return (
       <main className={wrap}>
-        <h1 className="font-serif-kr text-[28px] text-[#292B2F]">갤러리</h1>
+        <h1 className="font-serif-kr text-[28px] leading-tight text-[#292B2F] md:text-[32px]">갤러리</h1>
         <p className="mt-4 text-[16px] leading-7 text-[#5E5A54]">갤러리는 로그인한 사람만 볼 수 있습니다.</p>
         <Link href={loginHref(pathname)} className="mt-6 inline-block text-[16px] underline underline-offset-4">
           로그인
@@ -124,11 +124,11 @@ function Inner() {
         ) : (
           <form onSubmit={onUpload} className="max-w-[520px] space-y-5 border-y border-[#292B2F] py-6">
             <label className="block">
-              <span className="text-[14px] text-[#89857E]">사진 (JPG, PNG, WebP · 5MB 이하)</span>
+              <span className="text-[14px] text-[#6F6B64]">사진 (JPG, PNG, WebP · 5MB 이하)</span>
               <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" required className="mt-2 block text-[15px]" />
             </label>
             <label className="block">
-              <span className="text-[14px] text-[#89857E]">설명 (선택, 100자 이내)</span>
+              <span className="text-[14px] text-[#6F6B64]">설명 (선택, 100자 이내)</span>
               <input value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={100} className={textInput} />
             </label>
             <label className="flex items-start gap-2 text-[15px] leading-6 text-[#292B2F]">
@@ -156,7 +156,7 @@ function Inner() {
       {data && data.items.length === 0 && <p className="mt-10 text-[16px] text-[#5E5A54]">아직 올라온 사진이 없습니다.</p>}
       {data && data.items.length > 0 && (
         <>
-          <p className="mt-10 text-[14px] text-[#89857E]">{data.total}장</p>
+          <p className="mt-10 text-[14px] text-[#6F6B64]">{data.total}장</p>
           <ul className="mt-2 columns-1 gap-6 sm:columns-2">
             {data.items.map((p) => (
               <li key={p.id} className="mb-8 break-inside-avoid">
@@ -166,7 +166,7 @@ function Inner() {
                 </a>
                 <p className="mt-2 text-[14px] leading-6 text-[#292B2F]">
                   {p.caption && <span className="block text-[15px]">{p.caption}</span>}
-                  <span className="text-[#89857E]">{p.nickname}</span>
+                  <span className="text-[#6F6B64]">{p.nickname}</span>
                 </p>
                 <div className="mt-1 text-[14px]">
                   {p.mine ? (
@@ -195,7 +195,7 @@ function Inner() {
                       </div>
                     </form>
                   ) : (
-                    <button type="button" onClick={() => setReportingId(p.id)} className="text-[#89857E] underline underline-offset-4">
+                    <button type="button" onClick={() => setReportingId(p.id)} className="text-[#6F6B64] underline underline-offset-4">
                       신고
                     </button>
                   )}
@@ -208,7 +208,7 @@ function Inner() {
               <button type="button" disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))} className="underline underline-offset-4 disabled:opacity-40">
                 이전
               </button>
-              <span className="text-[#89857E]">
+              <span className="text-[#6F6B64]">
                 {page + 1} / {Math.ceil(data.total / data.size)}
               </span>
               <button type="button" disabled={(page + 1) * data.size >= data.total} onClick={() => setPage((p) => p + 1)} className="underline underline-offset-4 disabled:opacity-40">

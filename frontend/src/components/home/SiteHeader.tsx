@@ -57,7 +57,7 @@ export default function SiteHeader() {
               <button
                 type="button"
                 onClick={logout}
-                className="text-[14px] text-[#89857E] underline underline-offset-4 hover:text-[#292B2F]"
+                className="text-[14px] text-[#6F6B64] underline underline-offset-4 hover:text-[#292B2F]"
               >
                 로그아웃
               </button>
@@ -123,7 +123,7 @@ export default function SiteHeader() {
                   setOpen(false);
                   logout();
                 }}
-                className="text-[15px] text-[#89857E] underline underline-offset-4"
+                className="text-[15px] text-[#6F6B64] underline underline-offset-4"
               >
                 로그아웃
               </button>

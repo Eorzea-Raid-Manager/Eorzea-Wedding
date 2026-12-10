@@ -61,7 +61,7 @@ export default function ShareInvitation({
 
   return (
     <div className="px-6 pt-10 text-center text-[14px] text-[#4A4741]">
-      <p className="text-[14px] tracking-[0.2em] text-[#89857E]">SHARE</p>
+      <p className="text-[14px] tracking-[0.2em] text-[#6F6B64]">SHARE</p>
       <div className="mt-3 flex justify-center gap-6">
         <button type="button" onClick={copy} className="underline underline-offset-4">
           링크 복사
@@ -72,7 +72,7 @@ export default function ShareInvitation({
           </button>
         )}
       </div>
-      <p aria-live="polite" className="mt-2 min-h-[1.25rem] text-[14px] text-[#89857E]">
+      <p aria-live="polite" className="mt-2 min-h-[1.25rem] text-[14px] text-[#6F6B64]">
         {notice}
       </p>
     </div>

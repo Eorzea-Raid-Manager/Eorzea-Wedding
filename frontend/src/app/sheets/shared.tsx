@@ -17,7 +17,7 @@ export function RequireLogin({ children }: { children: ReactNode }) {
   if (user === null) {
     return (
       <main className={wrap}>
-        <h1 className="font-serif-kr text-[28px] text-[#292B2F]">언약시트</h1>
+        <h1 className="font-serif-kr text-[28px] leading-tight text-[#292B2F] md:text-[32px]">언약시트</h1>
         <p className="mt-4 text-[16px] leading-7 text-[#5E5A54]">
           언약시트는 로그인한 사람만 볼 수 있습니다. 모집글은 익명이고, 캐릭터명과 오픈카톡 링크는 지원을 수락한 사람에게만
           보입니다.
@@ -79,7 +79,7 @@ export function SheetFacts({ schema, sheet }: { schema: Schema; sheet: Sheet }) 
               f.type === "TEXT" ? String(v) : Array.isArray(v) ? v.map((x) => labelOf(schema, f.key, x)).join(", ") : labelOf(schema, f.key, v);
             return (
               <div key={f.key} className="grid gap-1 border-b border-[#E9E5DD] py-3 md:grid-cols-[180px_1fr] md:gap-6">
-                <dt className="text-[14px] text-[#89857E]">{f.label}</dt>
+                <dt className="text-[14px] text-[#6F6B64]">{f.label}</dt>
                 <dd className="whitespace-pre-wrap break-words text-[16px] leading-7 text-[#292B2F]">{text}</dd>
               </div>
             );
@@ -103,7 +103,7 @@ export function SheetFacts({ schema, sheet }: { schema: Schema; sheet: Sheet }) 
 export const btn = "h-11 bg-[#292B2F] px-5 text-[15px] text-[#E9E5DD] disabled:opacity-50";
 export const btnLine = "h-11 border border-[#292B2F] px-5 text-[15px] text-[#292B2F] disabled:opacity-50";
 export const textInput =
-  "block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-2 text-[16px] text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
+  "block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-2.5 text-[16px] text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
 export const areaInput =
   "block w-full border border-[#D8CFC0] bg-transparent p-3 text-[16px] leading-7 text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
 
@@ -133,14 +133,14 @@ export function MatchBadge({ match, detail = false }: { match: Match | null; det
   return (
     <span className="text-[14px] text-[#5E5A54]">
       <span className="font-semibold text-[#8A6E43]">일치 {match.percent}%</span>
-      <span className="ml-1 text-[#89857E]">
+      <span className="ml-1 text-[#6F6B64]">
         ({match.matched}/{match.total})
       </span>
       {match.mustMissed.length > 0 && (
         <span className="ml-2 text-[#A33B2F]">꼭 맞아야 하는 조건이 다릅니다: {match.mustMissed.join(", ")}</span>
       )}
       {detail && match.missed.length > 0 && match.mustMissed.length === 0 && (
-        <span className="ml-2 text-[#89857E]">맞지 않는 조건: {match.missed.join(", ")}</span>
+        <span className="ml-2 text-[#6F6B64]">맞지 않는 조건: {match.missed.join(", ")}</span>
       )}
     </span>
   );

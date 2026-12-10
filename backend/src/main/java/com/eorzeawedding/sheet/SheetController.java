@@ -211,6 +211,11 @@ public class SheetController {
         service.act(Principals.userId(jwt), reportId, request.action());
     }
 
+    @GetMapping("/api/admin/sheets/hidden")
+    public List<SheetDtos.AdminHiddenSheet> adminHiddenSheets(@AuthenticationPrincipal Jwt jwt) {
+        return service.hiddenSheets(Principals.userId(jwt));
+    }
+
     @PutMapping("/api/admin/sheets/{id}/hidden")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void adminHidden(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,

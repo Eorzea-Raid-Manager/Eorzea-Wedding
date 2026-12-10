@@ -45,7 +45,7 @@ export default function ReportInvitation({ slug }: { slug: string }) {
   if (!open) {
     return (
       <p className="mt-3 text-center text-[14px]">
-        <button type="button" onClick={() => setOpen(true)} className="text-[#89857E] underline underline-offset-4">
+        <button type="button" onClick={() => setOpen(true)} className="text-[#6F6B64] underline underline-offset-4">
           이 청첩장 신고하기
         </button>
       </p>
@@ -54,7 +54,7 @@ export default function ReportInvitation({ slug }: { slug: string }) {
 
   return (
     <div className="mx-auto mt-4 max-w-[360px] px-6 text-left text-[14px] text-[#4A4741]">
-      <label htmlFor="report-reason" className="block text-[14px] text-[#89857E]">
+      <label htmlFor="report-reason" className="block text-[14px] text-[#6F6B64]">
         신고 사유
       </label>
       <select
@@ -69,7 +69,7 @@ export default function ReportInvitation({ slug }: { slug: string }) {
           </option>
         ))}
       </select>
-      <label htmlFor="report-detail" className="mt-4 block text-[14px] text-[#89857E]">
+      <label htmlFor="report-detail" className="mt-4 block text-[14px] text-[#6F6B64]">
         내용 (선택, 300자까지)
       </label>
       <textarea
@@ -87,7 +87,7 @@ export default function ReportInvitation({ slug }: { slug: string }) {
         <button type="button" onClick={onSend} disabled={busy} className="underline underline-offset-4 disabled:opacity-50">
           {busy ? "보내는 중…" : "신고하기"}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="text-[#89857E] underline underline-offset-4">
+        <button type="button" onClick={() => setOpen(false)} className="text-[#6F6B64] underline underline-offset-4">
           취소
         </button>
       </div>

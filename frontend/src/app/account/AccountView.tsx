@@ -13,7 +13,7 @@ import { loginHref } from "@/lib/auth/redirect";
 
 const input =
   "block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-3 text-[17px] text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
-const label = "mb-1 block text-[14px] text-[#89857E]";
+const label = "mb-1 block text-[14px] text-[#6F6B64]";
 
 export default function AccountView() {
   const router = useRouter();
@@ -81,8 +81,8 @@ export default function AccountView() {
   if (user === null) {
     return (
       <main className="mx-auto w-full max-w-[560px] px-6 pb-24 pt-16 md:pt-24">
-        <h1 className="text-[24px] font-semibold text-[#292B2F]">계정</h1>
-        <p className="mt-3 text-[16px] leading-7 text-[#89857E]">로그인한 뒤에 볼 수 있습니다.</p>
+        <h1 className="font-serif-kr text-[28px] leading-tight text-[#292B2F] md:text-[32px]">계정</h1>
+        <p className="mt-3 text-[16px] leading-7 text-[#6F6B64]">로그인한 뒤에 볼 수 있습니다.</p>
         <Link href={loginHref("/account")} className="mt-8 inline-block text-[16px] underline underline-offset-4">
           로그인
         </Link>
@@ -92,12 +92,12 @@ export default function AccountView() {
 
   return (
     <main className="mx-auto w-full max-w-[560px] px-6 pb-24 pt-16 md:pt-24">
-      <h1 className="text-[24px] font-semibold text-[#292B2F]">계정</h1>
+      <h1 className="font-serif-kr text-[28px] leading-tight text-[#292B2F] md:text-[32px]">계정</h1>
       <VerifyBanner />
       <dl className="mt-8 grid grid-cols-[72px_1fr] gap-y-3 border-t border-[#E9E5DD] pt-6 text-[16px]">
-        <dt className="text-[#89857E]">이메일</dt>
+        <dt className="text-[#6F6B64]">이메일</dt>
         <dd className="break-all text-[#292B2F]">{user.email}</dd>
-        <dt className="text-[#89857E]">표시 이름</dt>
+        <dt className="text-[#6F6B64]">표시 이름</dt>
         <dd className="break-all text-[#292B2F]">{displayName(user)}</dd>
       </dl>
 
@@ -134,7 +134,7 @@ export default function AccountView() {
           {profileMsg && (
             <span
               role={profileMsg.error ? "alert" : "status"}
-              className={`text-[14px] ${profileMsg.error ? "text-[#A33B2F]" : "text-[#89857E]"}`}
+              className={`text-[14px] ${profileMsg.error ? "text-[#A33B2F]" : "text-[#6F6B64]"}`}
             >
               {profileMsg.text}
             </span>
@@ -143,7 +143,7 @@ export default function AccountView() {
       </form>
       <NotifyForm />
       <PasswordForm />
-      <p className="mt-6 text-[14px] text-[#89857E]">
+      <p className="mt-6 text-[14px] text-[#6F6B64]">
         <Link href="/my" className="underline underline-offset-4">
           내 청첩장
         </Link>

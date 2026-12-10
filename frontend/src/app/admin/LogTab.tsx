@@ -21,6 +21,7 @@ const ACTIONS: Record<string, string> = {
   sheet_delete: "언약시트: 글 삭제",
   gallery_report_dismiss: "갤러리 신고: 문제없음",
   gallery_hide: "갤러리: 사진 숨김",
+  gallery_unhide: "갤러리: 숨김 해제",
   gallery_delete: "갤러리: 사진 삭제",
 };
 
@@ -44,13 +45,13 @@ export default function LogTab() {
 
   return (
     <section>
-      <p className="text-[14px] text-[#89857E]">운영자가 한 조치의 최근 100건입니다. 이메일은 기록하지 않고 번호만 남깁니다.</p>
+      <p className="text-[14px] text-[#6F6B64]">운영자가 한 조치의 최근 100건입니다. 이메일은 기록하지 않고 번호만 남깁니다.</p>
       {error && (
         <p role="alert" className="mt-4 text-[15px] text-[#A33B2F]">
           {error}
         </p>
       )}
-      {logs && logs.length === 0 && <p className="mt-8 text-[15px] text-[#89857E]">아직 기록이 없습니다.</p>}
+      {logs && logs.length === 0 && <p className="mt-8 text-[15px] text-[#6F6B64]">아직 기록이 없습니다.</p>}
       {logs && logs.length > 0 && (
         <ul className="mt-6 border-t border-[#E9E5DD]">
           {logs.map((l) => (
@@ -61,7 +62,7 @@ export default function LogTab() {
                   {TARGETS[l.targetType] ?? l.targetType}
                   {l.targetId !== null ? ` #${l.targetId}` : ""}
                 </span>
-                <span className="text-[#89857E]">{formatTime(l.createdAt)} · 운영자 #{l.adminId}</span>
+                <span className="text-[#6F6B64]">{formatTime(l.createdAt)} · 운영자 #{l.adminId}</span>
               </div>
               {l.detail && <p className="mt-1 whitespace-pre-wrap text-[#4A4741]">{l.detail}</p>}
             </li>

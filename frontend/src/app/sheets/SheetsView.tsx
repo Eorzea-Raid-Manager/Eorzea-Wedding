@@ -148,7 +148,7 @@ function Inner() {
 
       <section className="mt-10" aria-label="조건으로 찾기">
         <div className="flex items-baseline justify-between border-b border-[#292B2F] pb-2">
-          <h2 className="text-[16px] font-semibold text-[#292B2F]">조건으로 찾기{picked ? ` (${picked})` : ""}</h2>
+          <h2 className="text-[18px] font-semibold text-[#292B2F]">조건으로 찾기{picked ? ` (${picked})` : ""}</h2>
           {picked > 0 && (
             <button
               type="button"
@@ -156,7 +156,7 @@ function Inner() {
                 setFilters({});
                 setPage(0);
               }}
-              className="text-[14px] text-[#89857E] underline underline-offset-4"
+              className="text-[14px] text-[#6F6B64] underline underline-offset-4"
             >
               모두 지우기
             </button>
@@ -164,13 +164,13 @@ function Inner() {
         </div>
         {saved.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px]">
-            <span className="text-[#89857E]">저장한 검색</span>
+            <span className="text-[#6F6B64]">저장한 검색</span>
             {saved.map((s) => (
               <span key={s.id} className="inline-flex items-center gap-1">
                 <button type="button" onClick={() => applySaved(s)} className="text-[#292B2F] underline underline-offset-4">
                   {s.name}
                 </button>
-                <button type="button" onClick={() => onDeleteSearch(s.id)} aria-label={`${s.name} 지우기`} className="text-[#89857E]">
+                <button type="button" onClick={() => onDeleteSearch(s.id)} aria-label={`${s.name} 지우기`} className="text-[#6F6B64]">
                   ×
                 </button>
               </span>
@@ -189,7 +189,7 @@ function Inner() {
             <button type="button" onClick={onSaveSearch} disabled={!searchName.trim()} className="text-[14px] underline underline-offset-4 disabled:opacity-40">
               이 조건 저장
             </button>
-            <span className="text-[14px] text-[#89857E]">저장하면 새 글이 올라올 때 하루 요약 메일로 알려 드립니다.</span>
+            <span className="text-[14px] text-[#6F6B64]">저장하면 새 글이 올라올 때 하루 요약 메일로 알려 드립니다.</span>
           </div>
         )}
         {savedError && (
@@ -220,7 +220,7 @@ function Inner() {
               <div className="mt-3 space-y-4">
                 {fields.map((f) => (
                   <fieldset key={f.key}>
-                    <legend className="text-[14px] text-[#89857E]">{f.label}</legend>
+                    <legend className="text-[14px] text-[#6F6B64]">{f.label}</legend>
                     <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
                       {f.options.map((o) => (
                         <label key={o.value} className="flex items-center gap-1.5 text-[15px] text-[#292B2F]">
@@ -250,7 +250,7 @@ function Inner() {
         )}
         {data && schema && (
           <>
-            <p className="text-[14px] text-[#89857E]">
+            <p className="text-[14px] text-[#6F6B64]">
               {data.total}개의 모집글 · 내 모집글을 써 두면 조건 일치율이 함께 표시됩니다.
             </p>
             {data.items.length === 0 && (
@@ -295,7 +295,7 @@ function Inner() {
                 >
                   이전
                 </button>
-                <span className="text-[#89857E]">
+                <span className="text-[#6F6B64]">
                   {page + 1} / {Math.ceil(data.total / data.size)}
                 </span>
                 <button

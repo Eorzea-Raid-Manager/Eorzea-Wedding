@@ -155,6 +155,10 @@ export const declineApplication = (id: number, applicationId: number) =>
 export const reportSheet = (id: number, reason: string, detail: string) =>
   authed<void>(`/api/sheets/${id}/report`, json("POST", { reason, detail }));
 
+export type AdminHiddenSheet = { sheetId: number; content: SheetContent; photos: number[] };
+export const adminHiddenSheets = () => authed<AdminHiddenSheet[]>("/api/admin/sheets/hidden");
+export const adminSheetHidden = (id: number, hidden: boolean) =>
+  authed<void>(`/api/admin/sheets/${id}/hidden`, json("PUT", { hidden }));
 export const adminSheetReports = () => authed<AdminSheetReport[]>("/api/admin/sheet-reports");
 export const adminSheetAction = (reportId: number, action: "hide" | "delete" | "dismiss") =>
   authed<void>(`/api/admin/sheet-reports/${reportId}/action`, json("POST", { action }));

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 export const INK = "#292B2F";
-export const MUTED = "#89857E";
+export const MUTED = "#6F6B64";
 export const LINE = "#D8CFC0";
 
 export const labelStyle: CSSProperties = {

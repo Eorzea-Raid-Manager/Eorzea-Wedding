@@ -88,6 +88,9 @@ public final class SheetDtos {
                               SheetView sheet) {
     }
 
+    public record AdminHiddenSheet(Long sheetId, Map<String, Object> content, List<Long> photos) {
+    }
+
     public record AdminSheetReport(Long id, Long sheetId, String reason, String detail, Instant createdAt,
                                    boolean sheetHidden, Map<String, Object> content,
                                    List<Long> photos) {

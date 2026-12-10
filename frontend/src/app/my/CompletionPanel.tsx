@@ -92,13 +92,13 @@ export default function CompletionPanel({
               <button type="button" disabled={busy} onClick={() => run(() => completeWedding(wedding.id))} className={link}>
                 {busy ? "처리 중…" : "예식 완료 처리"}
               </button>
-              <button type="button" onClick={() => setAsking(false)} className={`${link} text-[#89857E]`}>
+              <button type="button" onClick={() => setAsking(false)} className={`${link} text-[#6F6B64]`}>
                 취소
               </button>
             </div>
           </div>
         ) : (
-          <button type="button" onClick={() => setAsking(true)} className={`${link} text-[#89857E]`}>
+          <button type="button" onClick={() => setAsking(true)} className={`${link} text-[#6F6B64]`}>
             예식 완료 처리
           </button>
         )}
@@ -126,7 +126,7 @@ export default function CompletionPanel({
               사진 내려받기
             </button>
           ) : photos.length === 0 ? (
-            <p className="text-[#89857E]">청첩장에 넣은 사진이 없습니다.</p>
+            <p className="text-[#6F6B64]">청첩장에 넣은 사진이 없습니다.</p>
           ) : (
             <ul className="flex flex-wrap gap-x-4 gap-y-1">
               {photos.map((url, i) => (
@@ -156,7 +156,7 @@ export default function CompletionPanel({
           type="button"
           disabled={busy}
           onClick={() => run(() => reopenWedding(wedding.id))}
-          className={`${link} mt-1 text-[#89857E]`}
+          className={`${link} mt-1 text-[#6F6B64]`}
         >
           완료 되돌리기
         </button>

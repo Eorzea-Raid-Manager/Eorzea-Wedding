@@ -73,6 +73,18 @@ public class GalleryController {
 
     // ---- 운영자 ----
 
+    @GetMapping("/api/admin/gallery/hidden")
+    public List<GalleryDtos.AdminHiddenPhoto> adminHidden(@AuthenticationPrincipal Jwt jwt) {
+        return service.hiddenPhotos(Principals.userId(jwt));
+    }
+
+    @org.springframework.web.bind.annotation.PutMapping("/api/admin/gallery/{postId}/hidden")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void adminSetHidden(@AuthenticationPrincipal Jwt jwt, @PathVariable Long postId,
+                               @RequestBody GalleryDtos.HiddenRequest request) {
+        service.setHidden(Principals.userId(jwt), postId, request.hidden());
+    }
+
     @GetMapping("/api/admin/gallery-reports")
     public List<AdminGalleryReport> adminReports(@AuthenticationPrincipal Jwt jwt) {
         return service.openReports(Principals.userId(jwt));

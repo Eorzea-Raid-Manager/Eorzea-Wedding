@@ -13,6 +13,8 @@ export type AdminGalleryReport = {
   postHidden: boolean;
 };
 
+export type AdminHiddenPhoto = { postId: number; caption: string | null; nickname: string };
+
 export const MAX_PER_USER = 30;
 export const imageUrl = (id: number) => `/api/gallery/${id}/image`;
 
@@ -36,5 +38,8 @@ export const reportGallery = (id: number, reason: string, detail: string) =>
   authed<void>(`/api/gallery/${id}/report`, json("POST", { reason, detail }));
 
 export const adminGalleryReports = () => authed<AdminGalleryReport[]>("/api/admin/gallery-reports");
+export const adminHiddenPhotos = () => authed<AdminHiddenPhoto[]>("/api/admin/gallery/hidden");
+export const adminPhotoHidden = (postId: number, hidden: boolean) =>
+  authed<void>(`/api/admin/gallery/${postId}/hidden`, json("PUT", { hidden }));
 export const adminGalleryAction = (reportId: number, action: "hide" | "delete" | "dismiss") =>
   authed<void>(`/api/admin/gallery-reports/${reportId}/action`, json("POST", { action }));

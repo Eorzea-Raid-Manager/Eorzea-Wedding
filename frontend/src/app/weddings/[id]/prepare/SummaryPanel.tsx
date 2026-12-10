@@ -33,28 +33,28 @@ export default function SummaryPanel({ weddingId }: { weddingId: number }) {
     <section className="mt-8 border-y border-[#E9E5DD] py-5">
       <dl className="grid grid-cols-2 gap-y-4 text-[15px] md:grid-cols-4">
         <div>
-          <dt className="text-[14px] text-[#89857E]">예식</dt>
+          <dt className="text-[14px] text-[#6F6B64]">예식</dt>
           <dd className="mt-1 text-[#292B2F]">{d ?? "날짜 미정"}</dd>
         </div>
         <div>
-          <dt className="text-[14px] text-[#89857E]">회신</dt>
+          <dt className="text-[14px] text-[#6F6B64]">회신</dt>
           <dd className="mt-1 text-[#292B2F]">
             <Link href={`/weddings/${weddingId}/responses`} className="underline underline-offset-4">
               {data.replies}건
             </Link>
-            <span className="block text-[14px] text-[#89857E]">
+            <span className="block text-[14px] text-[#6F6B64]">
               참석 {data.attending} · 불참 {data.declined} · 미정 {data.undecided}
             </span>
           </dd>
         </div>
         <div>
-          <dt className="text-[14px] text-[#89857E]">준비</dt>
+          <dt className="text-[14px] text-[#6F6B64]">준비</dt>
           <dd className="mt-1 text-[#292B2F]">
             {data.checklistTotal === 0 ? "항목 없음" : `${data.checklistDone} / ${data.checklistTotal} 완료`}
           </dd>
         </div>
         <div>
-          <dt className="text-[14px] text-[#89857E]">방명록</dt>
+          <dt className="text-[14px] text-[#6F6B64]">방명록</dt>
           <dd className="mt-1 text-[#292B2F]">{data.guestbook}건</dd>
         </div>
       </dl>

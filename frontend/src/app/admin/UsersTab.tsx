@@ -82,7 +82,7 @@ export default function UsersTab({ onChanged }: { onChanged: () => void }) {
         className="flex items-end gap-4"
       >
         <label className="flex-1">
-          <span className="text-[14px] text-[#89857E]">이메일 또는 닉네임</span>
+          <span className="text-[14px] text-[#6F6B64]">이메일 또는 닉네임</span>
           <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={50} className={field} />
         </label>
         <button type="submit" className={`${btn} pb-2 text-[15px]`}>
@@ -95,7 +95,7 @@ export default function UsersTab({ onChanged }: { onChanged: () => void }) {
           {error}
         </p>
       )}
-      {data && data.items.length === 0 && <p className="mt-8 text-[15px] text-[#89857E]">해당하는 회원이 없습니다.</p>}
+      {data && data.items.length === 0 && <p className="mt-8 text-[15px] text-[#6F6B64]">해당하는 회원이 없습니다.</p>}
 
       {data && data.items.length > 0 && (
         <ul className="mt-6 border-t border-[#E9E5DD]">
@@ -107,7 +107,7 @@ export default function UsersTab({ onChanged }: { onChanged: () => void }) {
                 {u.admin && <span className="text-[14px] text-[#B99B68]">운영자</span>}
                 {u.suspended && <span className="text-[14px] text-[#A33B2F]">정지됨</span>}
               </div>
-              <p className="mt-1 text-[14px] text-[#89857E]">
+              <p className="mt-1 text-[14px] text-[#6F6B64]">
                 #{u.id} · 가입 {formatTime(u.createdAt)} · {u.emailVerified ? "이메일 인증됨" : "이메일 인증 전"} ·{" "}
                 {u.google ? (u.hasPassword ? "이메일+Google" : "Google") : "이메일"} · 웨딩 {u.weddingCount}개
               </p>
@@ -123,7 +123,7 @@ export default function UsersTab({ onChanged }: { onChanged: () => void }) {
                     <div className="max-w-[420px]">
                       {!u.suspended && (
                         <label className="block">
-                          <span className="text-[14px] text-[#89857E]">사유 (운영 기록에 남습니다)</span>
+                          <span className="text-[14px] text-[#6F6B64]">사유 (운영 기록에 남습니다)</span>
                           <input
                             value={reason}
                             onChange={(e) => setReason(e.target.value)}
@@ -163,7 +163,7 @@ export default function UsersTab({ onChanged }: { onChanged: () => void }) {
                             setOpenId(null);
                             setReason("");
                           }}
-                          className={`${btn} text-[#89857E]`}
+                          className={`${btn} text-[#6F6B64]`}
                         >
                           닫기
                         </button>
@@ -194,7 +194,7 @@ export default function UsersTab({ onChanged }: { onChanged: () => void }) {
           <button type="button" disabled={page === 0} onClick={() => setPage((p) => p - 1)} className={btn}>
             이전
           </button>
-          <span className="text-[#89857E]">{page + 1}쪽</span>
+          <span className="text-[#6F6B64]">{page + 1}쪽</span>
           <button type="button" disabled={!data.hasNext} onClick={() => setPage((p) => p + 1)} className={btn}>
             다음
           </button>

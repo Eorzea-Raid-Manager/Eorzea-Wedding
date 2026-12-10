@@ -12,6 +12,9 @@ public interface GalleryPostRepository extends JpaRepository<GalleryPost, Long> 
 
     Page<GalleryPost> findAllByHiddenFalseOrderByIdDesc(Pageable pageable);
 
+    /** 운영자가 숨긴 사진. 이의가 있을 때 다시 확인하고 되돌리는 데 쓴다. */
+    List<GalleryPost> findTop200ByHiddenTrueOrderByIdDesc();
+
     long countByOwnerId(Long ownerId);
 
     List<GalleryPost> findAllByOwnerId(Long ownerId);

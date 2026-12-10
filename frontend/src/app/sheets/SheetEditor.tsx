@@ -175,10 +175,10 @@ function Inner() {
 
   return (
     <main className={wrap}>
-      <Link href="/sheets" className="text-[14px] text-[#89857E] underline underline-offset-4">
+      <Link href="/sheets" className="text-[14px] text-[#6F6B64] underline underline-offset-4">
         언약시트 목록
       </Link>
-      <h1 className="mt-3 font-serif-kr text-[28px] text-[#292B2F]">{sheet ? "모집글 수정" : "모집글 쓰기"}</h1>
+      <h1 className="mt-3 font-serif-kr text-[28px] leading-tight text-[#292B2F] md:text-[32px]">{sheet ? "모집글 수정" : "모집글 쓰기"}</h1>
       <p className="mt-3 max-w-[640px] text-[15px] leading-7 text-[#4A4741]">
         모집글에는 캐릭터명과 오픈카톡 링크가 보이지 않습니다. 지원을 수락한 사람에게만 알려 줍니다. 임시저장은 필수 항목이
         비어 있어도 됩니다.
@@ -188,14 +188,14 @@ function Inner() {
 
       <div className="mt-10 space-y-12">
         <section>
-          <h2 className="border-b border-[#292B2F] pb-2 text-[17px] font-semibold text-[#292B2F]">수락한 사람에게만 보이는 정보</h2>
+          <h2 className="border-b border-[#292B2F] pb-2 text-[18px] font-semibold text-[#292B2F]">수락한 사람에게만 보이는 정보</h2>
           <div className="mt-4 space-y-5">
             <label className="block">
-              <span className="text-[14px] text-[#89857E]">내 캐릭터명 (필수)</span>
+              <span className="text-[14px] text-[#6F6B64]">내 캐릭터명 (필수)</span>
               <input value={characterName} onChange={(e) => setCharacterName(e.target.value)} maxLength={40} className={textInput} />
             </label>
             <label className="block">
-              <span className="text-[14px] text-[#89857E]">오픈카톡 링크 (필수, https://open.kakao.com/ 으로 시작하는 주소만)</span>
+              <span className="text-[14px] text-[#6F6B64]">오픈카톡 링크 (필수, https://open.kakao.com/ 으로 시작하는 주소만)</span>
               <input value={kakaoUrl} onChange={(e) => setKakaoUrl(e.target.value)} maxLength={300} inputMode="url" placeholder="https://open.kakao.com/o/..." className={textInput} />
             </label>
             <label className="flex items-start gap-2 text-[15px] leading-6 text-[#292B2F]">
@@ -206,7 +206,7 @@ function Inner() {
         </section>
 
         <section>
-          <h2 className="border-b border-[#292B2F] pb-2 text-[17px] font-semibold text-[#292B2F]">대표 사진 (선택, 최대 {MAX_PHOTOS}장)</h2>
+          <h2 className="border-b border-[#292B2F] pb-2 text-[18px] font-semibold text-[#292B2F]">대표 사진 (선택, 최대 {MAX_PHOTOS}장)</h2>
           {!sheet ? (
             <p className="mt-4 text-[15px] leading-6 text-[#5E5A54]">먼저 임시저장하면 사진을 올릴 수 있습니다.</p>
           ) : (
@@ -249,11 +249,11 @@ function Inner() {
 
         {schema.sections.map((section) => (
           <section key={section.no}>
-            <h2 className="border-b border-[#292B2F] pb-2 text-[17px] font-semibold text-[#292B2F]">
+            <h2 className="border-b border-[#292B2F] pb-2 text-[18px] font-semibold text-[#292B2F]">
               <span className="mr-2 text-[14px] text-[#B99B68]">{String(section.no).padStart(2, "0")}</span>
               {section.title}
             </h2>
-            {section.lead && <p className="mt-2 text-[14px] text-[#89857E]">{section.lead}</p>}
+            {section.lead && <p className="mt-2 text-[14px] text-[#6F6B64]">{section.lead}</p>}
             <div className="mt-4 space-y-6">
               {schema.fields
                 .filter((f) => f.section === section.no)
@@ -266,7 +266,7 @@ function Inner() {
                     {f.type === "SINGLE" && (
                       <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
                         {!f.required && (
-                          <label className="flex items-center gap-1.5 text-[15px] text-[#89857E]">
+                          <label className="flex items-center gap-1.5 text-[15px] text-[#6F6B64]">
                             <input type="radio" name={f.key} checked={content[f.key] === undefined} onChange={() => setSingle(f.key, "")} className="h-4 w-4 accent-[#292B2F]" />
                             정하지 않음
                           </label>
@@ -311,7 +311,7 @@ function Inner() {
                           className={`${textInput} mt-1`}
                         />
                       ))}
-                    {f.hint && <p className="mt-1 text-[14px] text-[#89857E]">{f.hint}</p>}
+                    {f.hint && <p className="mt-1 text-[14px] text-[#6F6B64]">{f.hint}</p>}
                   </fieldset>
                 ))}
             </div>
@@ -337,7 +337,7 @@ function Inner() {
           {sheet?.published ? "저장하고 계속 올려 두기" : "올리기"}
         </button>
         {sheet?.published && (
-          <button type="button" onClick={onUnpublish} disabled={busy} className="text-[14px] text-[#89857E] underline underline-offset-4">
+          <button type="button" onClick={onUnpublish} disabled={busy} className="text-[14px] text-[#6F6B64] underline underline-offset-4">
             내리기
           </button>
         )}

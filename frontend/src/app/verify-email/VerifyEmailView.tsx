@@ -42,7 +42,7 @@ export default function VerifyEmailView() {
         </>
       ) : (
         <>
-          <p className="mt-6 text-[15px] leading-7 text-[#89857E]">아래 버튼을 누르면 이메일 인증이 완료됩니다.</p>
+          <p className="mt-6 text-[15px] leading-7 text-[#6F6B64]">아래 버튼을 누르면 이메일 인증이 완료됩니다.</p>
           <div aria-live="polite" className="min-h-[1.5rem] pt-3">
             {state === "error" && <p className="text-[14px] text-[#A5483F]">{message}</p>}
           </div>
@@ -55,7 +55,7 @@ export default function VerifyEmailView() {
             {state === "busy" ? "처리 중…" : "인증 완료하기"}
           </button>
           {state === "error" && (
-            <p className="mt-6 text-[14px] text-[#89857E]">
+            <p className="mt-6 text-[14px] text-[#6F6B64]">
               로그인한 뒤 &lsquo;내 청첩장&rsquo; 화면에서 인증 메일을 다시 받을 수 있어요.
             </p>
           )}
