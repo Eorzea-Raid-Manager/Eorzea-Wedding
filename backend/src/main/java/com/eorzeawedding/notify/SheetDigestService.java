@@ -1,7 +1,13 @@
 package com.eorzeawedding.notify;
 
 import com.eorzeawedding.mail.MailSender;
+import com.eorzeawedding.sheet.SavedSearch;
+import com.eorzeawedding.sheet.SavedSearchRepository;
 import com.eorzeawedding.sheet.Sheet;
+import com.eorzeawedding.sheet.SheetBlockRepository;
+import com.eorzeawedding.sheet.SheetSchema;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.eorzeawedding.sheet.SheetApplication;
 import com.eorzeawedding.sheet.SheetApplicationRepository;
 import com.eorzeawedding.sheet.SheetRepository;
@@ -10,7 +16,10 @@ import com.eorzeawedding.user.UserRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -22,7 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 언약시트 알림 메일. 하루 한 번 보낸다.
- * (1) 최근 24시간에 새 지원을 받은 글쓴이에게 건수만, (2) 최근 24시간에 지원이 수락된 지원자에게 건수만 알린다.
+ * (1) 최근 24시간에 새 지원을 받은 글쓴이에게 건수만, (2) 최근 24시간에 지원이 수락된 지원자에게 건수만,
+ * (3) 저장해 둔 검색 조건에 맞는 새 모집글이 올라왔을 때 그 건수만 알린다.
  * 캐릭터명, 오픈카톡 링크, 지원 내용은 메일에 담지 않는다. 이메일 인증을 마쳤고 알림을 켠 사람에게만 보낸다.
  */
 @Service
@@ -37,10 +47,17 @@ public class SheetDigestService {
     private final SheetRepository sheets;
     private final UserRepository users;
     private final MailSender mail;
+    private final SavedSearchRepository savedSearches;
+    private final SheetBlockRepository blocks;
+    private final ObjectMapper mapper;
     private final String siteUrl;
 
     public SheetDigestService(SheetApplicationRepository applications, SheetRepository sheets, UserRepository users,
-                              MailSender mail, @Value("${app.site-url}") String siteUrl) {
+                              MailSender mail, SavedSearchRepository savedSearches, SheetBlockRepository blocks,
+                              ObjectMapper mapper, @Value("${app.site-url}") String siteUrl) {
+        this.savedSearches = savedSearches;
+        this.blocks = blocks;
+        this.mapper = mapper;
         this.applications = applications;
         this.sheets = sheets;
         this.users = users;
@@ -54,7 +71,7 @@ public class SheetDigestService {
         List<SheetApplication> fresh = applications.findAllByCreatedAtAfter(since);
         List<SheetApplication> accepted = applications.findAllByStatusAndDecidedAtAfter(SheetApplication.ACCEPTED, since);
         if (fresh.isEmpty() && accepted.isEmpty()) {
-            return new Result(0, 0, 0);
+            return new Result(0, 0, sendSavedSearchMails(since));
         }
 
         // 글쓴이별 새 지원 건수
@@ -102,8 +119,69 @@ public class SheetDigestService {
                     + siteUrl + "/sheets/mine\n\n" + footer();
             sent += trySend(u, "[EORZEA WEDDING] 언약시트 지원이 수락되었습니다", body);
         }
+        sent += sendSavedSearchMails(since);
         log.info("언약시트 알림: 새 지원={} 수락={} 발송={}", newCount, accepted.size(), sent);
         return new Result(newCount, accepted.size(), sent);
+    }
+
+    private static final TypeReference<LinkedHashMap<String, Object>> CONTENT_TYPE = new TypeReference<>() {
+    };
+
+    /** 저장한 검색 조건에 맞는 새 모집글 건수를 사람마다 한 통으로 알린다. 보낸 메일 수를 돌려준다. */
+    private int sendSavedSearchMails(Instant since) {
+        List<Sheet> newSheets = sheets.findAllByPublishedTrueAndHiddenFalseAndStatusAndPublishedAtAfter(Sheet.OPEN, since);
+        if (newSheets.isEmpty()) {
+            return 0;
+        }
+        Map<Long, List<SavedSearch>> byUser = new LinkedHashMap<>();
+        for (SavedSearch s : savedSearches.findAll()) {
+            byUser.computeIfAbsent(s.getUserId(), k -> new java.util.ArrayList<>()).add(s);
+        }
+        Map<Long, User> userById = users.findAllById(byUser.keySet()).stream()
+                .collect(Collectors.toMap(User::getId, Function.identity()));
+        Map<Long, Map<String, Object>> contents = new HashMap<>();
+        for (Sheet s : newSheets) {
+            try {
+                contents.put(s.getId(), mapper.readValue(s.getContent(), CONTENT_TYPE));
+            } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+                contents.put(s.getId(), new LinkedHashMap<>());
+            }
+        }
+        int sent = 0;
+        for (Map.Entry<Long, List<SavedSearch>> e : byUser.entrySet()) {
+            User u = userById.get(e.getKey());
+            if (!canSend(u)) {
+                continue;
+            }
+            Set<Long> blocked = new HashSet<>(blocks.blockedBy(u.getId()));
+            blocked.addAll(blocks.blockersOf(u.getId()));
+            StringBuilder lines = new StringBuilder();
+            int total = 0;
+            for (SavedSearch search : e.getValue()) {
+                Map<String, Set<String>> filters = SheetSchema.filtersOf(SheetSchema.paramsOf(search.getQuery()));
+                int count = 0;
+                for (Sheet s : newSheets) {
+                    if (s.getOwnerId().equals(u.getId()) || blocked.contains(s.getOwnerId())) {
+                        continue;
+                    }
+                    if (SheetSchema.matches(contents.get(s.getId()), filters)) {
+                        count++;
+                    }
+                }
+                if (count > 0) {
+                    lines.append("· ").append(search.getName()).append(": 새 모집글 ").append(count).append("건\n");
+                    total += count;
+                }
+            }
+            if (total == 0) {
+                continue;
+            }
+            String body = "저장해 둔 검색 조건에 맞는 새 모집글이 올라왔습니다.\n\n" + lines + "\n"
+                    + "모집글의 내용은 메일에 담지 않았습니다. 아래 주소에서 확인해 주세요.\n"
+                    + siteUrl + "/sheets\n\n" + footer();
+            sent += trySend(u, "[EORZEA WEDDING] 저장한 조건에 맞는 새 모집글 " + total + "건", body);
+        }
+        return sent;
     }
 
     private static boolean canSend(User u) {

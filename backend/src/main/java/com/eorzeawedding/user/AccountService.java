@@ -39,6 +39,7 @@ public class AccountService {
     private final InvitationImageRepository imageRows;
     private final WeddingInviteRepository invites;
     private final SheetService sheetService;
+    private final com.eorzeawedding.gallery.GalleryService galleryService;
     private final PasswordEncoder passwordEncoder;
     private final AttemptLimiter limiter;
     private final int maxWrongPasswords;
@@ -47,7 +48,7 @@ public class AccountService {
                           UserIdentityRepository identities, WeddingRepository weddings,
                           WeddingMemberRepository members, ImageService images,
                           InvitationImageRepository imageRows, WeddingInviteRepository invites,
-                          SheetService sheetService,
+                          SheetService sheetService, com.eorzeawedding.gallery.GalleryService galleryService,
                           PasswordEncoder passwordEncoder, AttemptLimiter limiter,
                           @Value("${app.throttle.login-per-pair:5}") int maxWrongPasswords) {
         this.users = users;
@@ -60,6 +61,7 @@ public class AccountService {
         this.imageRows = imageRows;
         this.invites = invites;
         this.sheetService = sheetService;
+        this.galleryService = galleryService;
         this.passwordEncoder = passwordEncoder;
         this.limiter = limiter;
         this.maxWrongPasswords = maxWrongPasswords;
@@ -171,6 +173,7 @@ public class AccountService {
         invites.clearCreator(userId);
         invites.clearUsedBy(userId);
         sheetService.deleteAllOf(userId);
+        galleryService.deleteAllOf(userId);
         refreshTokens.deleteAllForUser(userId);
         emailTokens.deleteAllForUser(userId);
         identities.deleteAllForUser(userId);

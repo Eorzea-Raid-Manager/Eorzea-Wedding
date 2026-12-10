@@ -11,6 +11,9 @@ import com.eorzeawedding.sheet.SheetDtos.AdminSheetReport;
 import com.eorzeawedding.sheet.SheetDtos.ApplicationView;
 import com.eorzeawedding.sheet.SheetDtos.AppliedView;
 import com.eorzeawedding.sheet.SheetDtos.ApplyRequest;
+import com.eorzeawedding.sheet.SheetDtos.BlockView;
+import com.eorzeawedding.sheet.SheetDtos.SavedSearchView;
+import com.eorzeawedding.sheet.SheetDtos.SearchRequest;
 import com.eorzeawedding.sheet.SheetDtos.MyApplication;
 import com.eorzeawedding.sheet.SheetDtos.ReportRequest;
 import com.eorzeawedding.sheet.SheetDtos.Reveal;
@@ -22,8 +25,11 @@ import com.eorzeawedding.sheet.SheetDtos.SheetView;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -48,6 +54,9 @@ public class SheetService {
     private static final int NAME_MAX = 40;
     private static final int MESSAGE_MAX = 500;
     private static final int ACTION_LIMIT = 10;
+    public static final Duration BUMP_INTERVAL = Duration.ofHours(24);
+    public static final int MAX_SAVED_SEARCHES = 5;
+    private static final int MAX_BLOCKS = 200;
     private static final Set<String> STATUSES = Set.of(Sheet.OPEN, Sheet.CONTACTING, Sheet.CLOSED);
     private static final Set<String> REPORT_REASONS = Set.of("contact", "money", "offline", "minor", "abuse", "other");
     private static final Pattern KAKAO = Pattern.compile("^https://open\\.kakao\\.com/[A-Za-z0-9/_\\-?=&.%]+$");
@@ -64,11 +73,14 @@ public class SheetService {
     private final AdminGuard adminGuard;
     private final AdminActionRepository adminActions;
     private final SheetPhotoService photoService;
+    private final SheetBlockRepository blocks;
+    private final SavedSearchRepository searches;
 
     public SheetService(SheetRepository sheets, SheetApplicationRepository applications, SheetReportRepository reports,
                         EmailVerificationGuard verification, ProfanityFilter profanity, AttemptLimiter limiter,
                         ObjectMapper mapper, AdminGuard adminGuard, AdminActionRepository adminActions,
-                        SheetPhotoService photoService) {
+                        SheetPhotoService photoService, SheetBlockRepository blocks,
+                        SavedSearchRepository searches) {
         this.sheets = sheets;
         this.applications = applications;
         this.reports = reports;
@@ -79,6 +91,8 @@ public class SheetService {
         this.adminGuard = adminGuard;
         this.adminActions = adminActions;
         this.photoService = photoService;
+        this.blocks = blocks;
+        this.searches = searches;
     }
 
     public SchemaResponse schema() {
@@ -91,23 +105,15 @@ public class SheetService {
     @Transactional(readOnly = true)
     public SheetPage list(Long userId, Map<String, String> params) {
         boolean onlyOpen = !"all".equals(params.get("status"));
-        Map<String, Set<String>> filters = new LinkedHashMap<>();
-        for (SheetSchema.Field f : SheetSchema.fields()) {
-            String raw = params.get(f.key());
-            if (f.searchable() && raw != null && !raw.isBlank()) {
-                Set<String> values = new LinkedHashSet<>();
-                for (String v : raw.split(",")) {
-                    if (!v.isBlank()) {
-                        values.add(v.trim());
-                    }
-                }
-                filters.put(f.key(), values);
-            }
-        }
+        Map<String, Set<String>> filters = SheetSchema.filtersOf(params);
         Map<String, Object> viewerContent = myContent(userId);
+        Set<Long> blocked = blockedWith(userId);
         List<Sheet> matched = new ArrayList<>();
         for (Sheet s : sheets.findTop500ByPublishedTrueAndHiddenFalseAndStatusNotOrderByIdDesc(Sheet.CLOSED)) {
             if (onlyOpen && !Sheet.OPEN.equals(s.getStatus())) {
+                continue;
+            }
+            if (blocked.contains(s.getOwnerId())) {
                 continue;
             }
             Map<String, Object> content = parse(s);
@@ -115,6 +121,8 @@ public class SheetService {
                 matched.add(s);
             }
         }
+        // 끌어올린 글이 위로 온다. 같은 시각이면 새 글이 먼저.
+        matched.sort(Comparator.comparing(Sheet::listedAt).reversed().thenComparing(Sheet::getId, Comparator.reverseOrder()));
         int page = Math.max(0, parseInt(params.get("page")));
         int from = Math.min(matched.size(), page * PAGE_SIZE);
         int to = Math.min(matched.size(), from + PAGE_SIZE);
@@ -140,6 +148,9 @@ public class SheetService {
         Sheet s = sheets.findById(sheetId).orElseThrow(SheetService::notFound);
         if (!s.getOwnerId().equals(userId)) {
             requireVisible(s);
+            if (blockedWith(userId).contains(s.getOwnerId())) {
+                throw notFound();
+            }
         }
         return view(s, parse(s), userId, true);
     }
@@ -219,6 +230,9 @@ public class SheetService {
         if (s.getOwnerId().equals(userId)) {
             throw invalid("내 모집글에는 지원할 수 없습니다.");
         }
+        if (blockedWith(userId).contains(s.getOwnerId())) {
+            throw notFound();
+        }
         if (!Sheet.OPEN.equals(s.getStatus())) {
             throw new ApiException(HttpStatus.CONFLICT, "sheet_not_open", "지금은 지원을 받지 않는 글입니다.");
         }
@@ -250,15 +264,32 @@ public class SheetService {
     }
 
     @Transactional(readOnly = true)
-    public List<ApplicationView> applicationsOf(Long userId, Long sheetId) {
+    public List<ApplicationView> applicationsOf(Long userId, Long sheetId, String sort) {
         Sheet s = owned(userId, sheetId);
+        Map<String, Object> sheetContent = parse(s);
         List<ApplicationView> out = new ArrayList<>();
         for (SheetApplication a : applications.findAllBySheetIdOrderByIdDesc(s.getId())) {
             boolean accepted = SheetApplication.ACCEPTED.equals(a.getStatus());
             out.add(new ApplicationView(a.getId(), a.getStatus(), a.getMessage(),
-                    accepted ? a.getCharacterName() : null, a.getCreatedAt()));
+                    accepted ? a.getCharacterName() : null, a.getCreatedAt(),
+                    applicantMatch(sheetContent, a.getApplicantId())));
+        }
+        if ("match".equals(sort)) {
+            // 일치율이 높은 순. 일치율이 없는 지원은 뒤로, 같으면 최근 지원이 먼저.
+            out.sort(Comparator.comparingInt((ApplicationView v) -> v.match() == null ? -1 : v.match().percent())
+                    .reversed().thenComparing(ApplicationView::id, Comparator.reverseOrder()));
         }
         return out;
+    }
+
+    /** 지원자의 가장 최근 모집글(내 정보)과 이 글의 희망 조건을 견준다. 지원자가 글을 쓰지 않았으면 null. */
+    private MatchView applicantMatch(Map<String, Object> sheetContent, Long applicantId) {
+        Map<String, Object> applicantContent = myContent(applicantId);
+        if (applicantContent == null) {
+            return null;
+        }
+        SheetMatcher.Match m = SheetMatcher.compare(sheetContent, applicantContent);
+        return m == null ? null : new MatchView(m.matched(), m.total(), m.percent(), m.missed(), m.mustMissed());
     }
 
     /** 지원을 수락한다. 모집글은 컨택중으로 바뀌어 새 지원을 받지 않는다. */
@@ -273,7 +304,8 @@ public class SheetService {
         }
         a.setStatus(SheetApplication.ACCEPTED);
         s.setStatus(Sheet.CONTACTING);
-        return new ApplicationView(a.getId(), a.getStatus(), a.getMessage(), a.getCharacterName(), a.getCreatedAt());
+        return new ApplicationView(a.getId(), a.getStatus(), a.getMessage(), a.getCharacterName(), a.getCreatedAt(),
+                applicantMatch(parse(s), a.getApplicantId()));
     }
 
     @Transactional
@@ -285,16 +317,17 @@ public class SheetService {
             throw new ApiException(HttpStatus.CONFLICT, "already_decided", "이미 처리한 지원서입니다.");
         }
         a.setStatus(SheetApplication.DECLINED);
-        return new ApplicationView(a.getId(), a.getStatus(), a.getMessage(), null, a.getCreatedAt());
+        return new ApplicationView(a.getId(), a.getStatus(), a.getMessage(), null, a.getCreatedAt(), null);
     }
 
     /** 내가 지원한 글. 수락됐으면 모집자의 캐릭터명과 오픈카톡 링크가 함께 온다. */
     @Transactional(readOnly = true)
     public List<AppliedView> applied(Long userId) {
         List<AppliedView> out = new ArrayList<>();
+        Set<Long> blocked = blockedWith(userId);
         for (SheetApplication a : applications.findAllByApplicantIdOrderByIdDesc(userId)) {
             Optional<Sheet> sheet = sheets.findById(a.getSheetId());
-            if (sheet.isEmpty()) {
+            if (sheet.isEmpty() || blocked.contains(sheet.get().getOwnerId())) {
                 continue;
             }
             out.add(new AppliedView(a.getId(), a.getStatus(), a.getMessage(), a.getCreatedAt(),
@@ -394,6 +427,125 @@ public class SheetService {
         sheets.deleteAllByOwner(userId);
         applications.deleteAllByApplicant(userId);
         reports.deleteAllByReporter(userId);
+        blocks.deleteAllOf(userId);
+        searches.deleteAllOf(userId);
+    }
+
+    // ---- 끌어올리기 ----
+
+    /** 올라와 있는 글을 목록 맨 위로 올린다. 한 글에 하루에 한 번. */
+    @Transactional
+    public SheetView bump(Long userId, Long sheetId) {
+        verification.require(userId);
+        Sheet s = owned(userId, sheetId);
+        if (!s.isPublished() || s.isHidden() || !Sheet.OPEN.equals(s.getStatus())) {
+            throw new ApiException(HttpStatus.CONFLICT, "not_bumpable", "올라와 있고 지원을 받는 글만 끌어올릴 수 있습니다.");
+        }
+        Instant now = Instant.now();
+        Instant next = nextBumpAt(s);
+        if (next != null && next.isAfter(now)) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "bump_too_soon",
+                    "끌어올리기는 하루에 한 번만 할 수 있습니다.");
+        }
+        s.bump(now);
+        return view(s, parse(s), userId, true);
+    }
+
+    /** 다음에 끌어올릴 수 있는 시각. 아직 끌어올린 적이 없으면 null. */
+    private static Instant nextBumpAt(Sheet s) {
+        return s.getBumpedAt() == null ? null : s.getBumpedAt().plus(BUMP_INTERVAL);
+    }
+
+    // ---- 차단 ----
+
+    /** 내가 차단했거나 나를 차단한 사람. 서로의 모집글이 보이지 않는다. */
+    private Set<Long> blockedWith(Long userId) {
+        Set<Long> ids = new HashSet<>(blocks.blockedBy(userId));
+        ids.addAll(blocks.blockersOf(userId));
+        return ids;
+    }
+
+    /** 모집글의 글쓴이를 차단한다. 글쓴이가 누구인지는 알 수 없고, 이 글은 더 이상 보이지 않는다. */
+    @Transactional
+    public void blockOwner(Long userId, Long sheetId) {
+        Sheet s = sheets.findById(sheetId).orElseThrow(SheetService::notFound);
+        requireVisible(s);
+        if (s.getOwnerId().equals(userId)) {
+            throw invalid("내 모집글의 글쓴이는 차단할 수 없습니다.");
+        }
+        addBlock(userId, s.getOwnerId());
+    }
+
+    /** 받은 지원서를 낸 사람을 차단한다. 처리하지 않은 지원은 거절된다. */
+    @Transactional
+    public void blockApplicant(Long userId, Long sheetId, Long applicationId) {
+        owned(userId, sheetId);
+        SheetApplication a = applications.findByIdAndSheetId(applicationId, sheetId)
+                .orElseThrow(SheetService::notFound);
+        if (SheetApplication.PENDING.equals(a.getStatus())) {
+            a.setStatus(SheetApplication.DECLINED);
+        }
+        addBlock(userId, a.getApplicantId());
+    }
+
+    private void addBlock(Long blockerId, Long blockedId) {
+        throttle("sheet-block:" + blockerId);
+        if (blocks.existsByBlockerIdAndBlockedId(blockerId, blockedId)) {
+            return;
+        }
+        if (blocks.countByBlockerId(blockerId) >= MAX_BLOCKS) {
+            throw new ApiException(HttpStatus.CONFLICT, "too_many_blocks", "차단 목록이 가득 찼습니다.");
+        }
+        blocks.save(new SheetBlock(blockerId, blockedId));
+    }
+
+    @Transactional(readOnly = true)
+    public List<BlockView> blocksOf(Long userId) {
+        List<BlockView> out = new ArrayList<>();
+        for (SheetBlock b : blocks.findAllByBlockerIdOrderByIdDesc(userId)) {
+            out.add(new BlockView(b.getId(), b.getCreatedAt()));
+        }
+        return out;
+    }
+
+    @Transactional
+    public void unblock(Long userId, Long blockId) {
+        blocks.delete(blocks.findByIdAndBlockerId(blockId, userId).orElseThrow(SheetService::notFound));
+    }
+
+    // ---- 저장한 검색 ----
+
+    @Transactional(readOnly = true)
+    public List<SavedSearchView> savedSearches(Long userId) {
+        List<SavedSearchView> out = new ArrayList<>();
+        for (SavedSearch s : searches.findAllByUserIdOrderByIdDesc(userId)) {
+            out.add(new SavedSearchView(s.getId(), s.getName(), s.getQuery(), s.getCreatedAt()));
+        }
+        return out;
+    }
+
+    @Transactional
+    public SavedSearchView saveSearch(Long userId, SearchRequest request) {
+        String name = request == null ? null : clean(request.name());
+        if (name == null || name.length() > 30) {
+            throw invalid("검색 이름을 30자 이내로 적어 주세요.");
+        }
+        profanity.require(name);
+        String query = SheetSchema.canonicalQuery(SheetSchema.paramsOf(request.query()));
+        if (query.length() > 500) {
+            throw invalid("검색 조건이 너무 깁니다.");
+        }
+        if (searches.countByUserId(userId) >= MAX_SAVED_SEARCHES) {
+            throw new ApiException(HttpStatus.CONFLICT, "too_many_searches",
+                    "저장한 검색은 " + MAX_SAVED_SEARCHES + "개까지입니다. 쓰지 않는 검색을 지워 주세요.");
+        }
+        SavedSearch saved = searches.save(new SavedSearch(userId, name, query));
+        return new SavedSearchView(saved.getId(), saved.getName(), saved.getQuery(), saved.getCreatedAt());
+    }
+
+    @Transactional
+    public void deleteSearch(Long userId, Long searchId) {
+        searches.delete(searches.findByIdAndUserId(searchId, userId).orElseThrow(SheetService::notFound));
     }
 
     // ---- 내부 ----
@@ -484,7 +636,8 @@ public class SheetService {
                 mine ? s.getCharacterName() : null, mine ? s.getKakaoUrl() : null,
                 mine ? Boolean.valueOf(s.isAdultConfirmed()) : null,
                 mine ? Long.valueOf(applications.countBySheetId(s.getId())) : null,
-                mineApplication, reveal, match, photoService.idsOf(s.getId()));
+                mineApplication, reveal, match, photoService.idsOf(s.getId()), s.listedAt(),
+                mine ? nextBumpAt(s) : null);
     }
 
     private Map<String, Object> parse(Sheet s) {

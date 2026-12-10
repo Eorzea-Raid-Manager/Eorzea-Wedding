@@ -6,6 +6,9 @@ import com.eorzeawedding.sheet.SheetDtos.ActionRequest;
 import com.eorzeawedding.sheet.SheetDtos.ApplicationView;
 import com.eorzeawedding.sheet.SheetDtos.AppliedView;
 import com.eorzeawedding.sheet.SheetDtos.ApplyRequest;
+import com.eorzeawedding.sheet.SheetDtos.BlockView;
+import com.eorzeawedding.sheet.SheetDtos.SavedSearchView;
+import com.eorzeawedding.sheet.SheetDtos.SearchRequest;
 import com.eorzeawedding.sheet.SheetDtos.HiddenRequest;
 import com.eorzeawedding.sheet.SheetDtos.ReportRequest;
 import com.eorzeawedding.sheet.SheetDtos.SchemaResponse;
@@ -120,8 +123,59 @@ public class SheetController {
     }
 
     @GetMapping("/api/sheets/{id}/applications")
-    public List<ApplicationView> applications(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
-        return service.applicationsOf(Principals.userId(jwt), id);
+    public List<ApplicationView> applications(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+                                              @RequestParam(value = "sort", defaultValue = "recent") String sort) {
+        return service.applicationsOf(Principals.userId(jwt), id, sort);
+    }
+
+    @PostMapping("/api/sheets/{id}/bump")
+    public SheetView bump(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        return service.bump(Principals.userId(jwt), id);
+    }
+
+    // ---- 차단 ----
+
+    @GetMapping("/api/sheets/blocks")
+    public List<BlockView> blocks(@AuthenticationPrincipal Jwt jwt) {
+        return service.blocksOf(Principals.userId(jwt));
+    }
+
+    @DeleteMapping("/api/sheets/blocks/{blockId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void unblock(@AuthenticationPrincipal Jwt jwt, @PathVariable Long blockId) {
+        service.unblock(Principals.userId(jwt), blockId);
+    }
+
+    @PostMapping("/api/sheets/{id}/block")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void blockOwner(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        service.blockOwner(Principals.userId(jwt), id);
+    }
+
+    @PostMapping("/api/sheets/{id}/applications/{applicationId}/block")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void blockApplicant(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+                               @PathVariable Long applicationId) {
+        service.blockApplicant(Principals.userId(jwt), id, applicationId);
+    }
+
+    // ---- 저장한 검색 ----
+
+    @GetMapping("/api/sheets/searches")
+    public List<SavedSearchView> searches(@AuthenticationPrincipal Jwt jwt) {
+        return service.savedSearches(Principals.userId(jwt));
+    }
+
+    @PostMapping("/api/sheets/searches")
+    @ResponseStatus(HttpStatus.CREATED)
+    public SavedSearchView saveSearch(@AuthenticationPrincipal Jwt jwt, @RequestBody SearchRequest request) {
+        return service.saveSearch(Principals.userId(jwt), request);
+    }
+
+    @DeleteMapping("/api/sheets/searches/{searchId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteSearch(@AuthenticationPrincipal Jwt jwt, @PathVariable Long searchId) {
+        service.deleteSearch(Principals.userId(jwt), searchId);
     }
 
     @PostMapping("/api/sheets/{id}/applications/{applicationId}/accept")

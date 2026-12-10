@@ -51,7 +51,7 @@ class SheetNotifyTest {
 
         synchronized List<Sent> to(String email) {
             // 가입 때 나가는 인증 메일은 빼고 알림 메일만 본다.
-            return sent.stream().filter(s -> s.to().equals(email) && s.subject().contains("새 지원") || s.to().equals(email) && s.subject().contains("수락")).toList();
+            return sent.stream().filter(s -> s.to().equals(email) && (s.subject().contains("새 지원") || s.subject().contains("수락") || s.subject().contains("새 모집글"))).toList();
         }
     }
 
@@ -153,5 +153,30 @@ class SheetNotifyTest {
 
         digest.send(Instant.now());
         assertEquals(0, mailbox.to(owner.email()).size());
+    }
+    @Test
+    void savedSearchMailTellsOnlyTheCountOfNewMatchingSheets() throws Exception {
+        Person watcher = person();
+        Person writer = person();
+        mvc.perform(post("/api/sheets/searches").cookie(watcher.cookie()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"초코보 찾기\",\"query\":\"world=chocobo\"}")).andExpect(status().isCreated());
+
+        MvcResult c = mvc.perform(post("/api/sheets").cookie(writer.cookie()).contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"content":{"world":"chocobo","times":["weekend"],"styles":["housing"],"voice":"yes",
+                                    "relation":"close_friend","slots":"1","keywords":"새글"},
+                         "characterName":"비밀글쓴이","kakaoUrl":"%s","adultConfirmed":true}
+                        """.formatted(KAKAO))).andExpect(status().isCreated()).andReturn();
+        long sheetId = ((Number) JsonPath.read(c.getResponse().getContentAsString(), "$.id")).longValue();
+        mvc.perform(post("/api/sheets/" + sheetId + "/publish").cookie(writer.cookie())).andExpect(status().isOk());
+
+        digest.send(Instant.now());
+        List<Sent> mails = mailbox.to(watcher.email());
+        assertEquals(1, mails.size());
+        assertTrue(mails.get(0).subject().contains("새 모집글"));
+        assertTrue(mails.get(0).text().contains("초코보 찾기"));
+        assertFalse(mails.get(0).text().contains("비밀글쓴이"));
+        // 글을 쓴 사람 자신에게는 가지 않는다.
+        assertEquals(0, mailbox.to(writer.email()).size());
     }
 }

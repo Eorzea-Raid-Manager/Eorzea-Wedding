@@ -45,6 +45,10 @@ export type Sheet = {
   match: Match | null;
   /** 대표 사진 번호. 주소는 photoUrl() */
   photos: number[];
+  /** 목록에서 순서를 정하는 시각(올린 때 또는 끌어올린 때) */
+  listedAt: string;
+  /** 글쓴이 본인에게만. 다음에 끌어올릴 수 있는 시각. 지금 올릴 수 있으면 null */
+  nextBumpAt: string | null;
 };
 
 export type SheetPage = { items: Sheet[]; page: number; size: number; total: number };
@@ -60,7 +64,11 @@ export type ApplicationView = {
   message: string | null;
   characterName: string | null;
   createdAt: string;
+  /** 지원자의 모집글과 견준 일치율. 지원자가 모집글을 쓰지 않았으면 null */
+  match: Match | null;
 };
+export type BlockView = { id: number; createdAt: string };
+export type SavedSearch = { id: number; name: string; query: string; createdAt: string };
 export type AppliedView = {
   applicationId: number;
   status: "pending" | "accepted" | "declined";
@@ -127,7 +135,18 @@ export const deleteSheet = (id: number) => authed<void>(`/api/sheets/${id}`, jso
 export const applySheet = (id: number, input: { characterName: string; message: string; adultConfirmed: boolean }) =>
   authed<Sheet>(`/api/sheets/${id}/apply`, json("POST", input));
 export const withdrawApplication = (id: number) => authed<void>(`/api/sheets/${id}/apply`, json("DELETE"));
-export const listApplications = (id: number) => authed<ApplicationView[]>(`/api/sheets/${id}/applications`);
+export const listApplications = (id: number, sort: "recent" | "match" = "recent") =>
+  authed<ApplicationView[]>(`/api/sheets/${id}/applications?sort=${sort}`);
+export const bumpSheet = (id: number) => authed<Sheet>(`/api/sheets/${id}/bump`, json("POST"));
+export const blockSheetOwner = (id: number) => authed<void>(`/api/sheets/${id}/block`, json("POST"));
+export const blockApplicant = (id: number, applicationId: number) =>
+  authed<void>(`/api/sheets/${id}/applications/${applicationId}/block`, json("POST"));
+export const listBlocks = () => authed<BlockView[]>("/api/sheets/blocks");
+export const unblock = (blockId: number) => authed<void>(`/api/sheets/blocks/${blockId}`, json("DELETE"));
+export const listSavedSearches = () => authed<SavedSearch[]>("/api/sheets/searches");
+export const saveSearch = (name: string, query: string) =>
+  authed<SavedSearch>("/api/sheets/searches", json("POST", { name, query }));
+export const deleteSavedSearch = (id: number) => authed<void>(`/api/sheets/searches/${id}`, json("DELETE"));
 export const acceptApplication = (id: number, applicationId: number) =>
   authed<ApplicationView>(`/api/sheets/${id}/applications/${applicationId}/accept`, json("POST"));
 export const declineApplication = (id: number, applicationId: number) =>

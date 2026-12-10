@@ -109,7 +109,7 @@ public final class SheetSchema {
             text("cannot", 3, "불가능한 조건", 200, ""),
             text("flexible", 3, "조율 가능한 부분", 200, ""),
             // 04 관계
-            single("relation", 4, "관계 성향", opts("romance", "유사 연애", "close_friend", "친밀한 친구"), true, true),
+            single("relation", 4, "관계 성향", opts("romance", "유사 연애", "close_friend", "친밀한 친구", "business", "비즈니스"), true, true),
             single("one_only", 4, "원앤온리", YES_NO_TALK, false, true),
             text("affection", 4, "기대하는 애정 표현, 함께 보낼 시간", 200, ""),
             text("others", 4, "다른 지인과의 관계 기준", 200, ""),
@@ -269,6 +269,61 @@ public final class SheetSchema {
             }
         }
         return texts.toArray(new String[0]);
+    }
+
+    /** 요청 값에서 검색 조건을 뽑는다. 검색에 쓰는 항목만, 선택지에 있는 값만 남긴다. */
+    public static Map<String, Set<String>> filtersOf(Map<String, String> params) {
+        Map<String, Set<String>> filters = new LinkedHashMap<>();
+        for (Field f : FIELDS) {
+            String raw = params.get(f.key());
+            if (!f.searchable() || raw == null || raw.isBlank()) {
+                continue;
+            }
+            Set<String> values = new LinkedHashSet<>();
+            for (String v : raw.split(",")) {
+                if (!v.isBlank()) {
+                    values.add(v.trim());
+                }
+            }
+            if (!values.isEmpty()) {
+                filters.put(f.key(), values);
+            }
+        }
+        return filters;
+    }
+
+    /** 저장할 검색 조건 글자(world=a&times=b,c)를 만들고 확인한다. 모르는 항목이나 값이면 400. */
+    public static String canonicalQuery(Map<String, String> params) {
+        Map<String, Set<String>> filters = filtersOf(params);
+        List<String> parts = new ArrayList<>();
+        for (Map.Entry<String, Set<String>> e : filters.entrySet()) {
+            Field f = BY_KEY.get(e.getKey());
+            for (String v : e.getValue()) {
+                if (!allowed(f, v)) {
+                    throw bad(f.label() + "에 없는 선택지입니다.");
+                }
+            }
+            parts.add(e.getKey() + "=" + String.join(",", e.getValue()));
+        }
+        if (parts.isEmpty()) {
+            throw bad("저장할 검색 조건을 하나 이상 골라 주세요.");
+        }
+        return String.join("&", parts);
+    }
+
+    /** canonicalQuery 가 만든 글자를 다시 요청 값 형태로 푼다. */
+    public static Map<String, String> paramsOf(String query) {
+        Map<String, String> params = new LinkedHashMap<>();
+        if (query == null || query.isBlank()) {
+            return params;
+        }
+        for (String part : query.split("&")) {
+            int eq = part.indexOf('=');
+            if (eq > 0) {
+                params.put(part.substring(0, eq), part.substring(eq + 1));
+            }
+        }
+        return params;
     }
 
     /**

@@ -53,7 +53,11 @@ public final class SheetDtos {
                             Map<String, Object> content, Instant createdAt, Instant updatedAt,
                             String characterName, String kakaoUrl, Boolean adultConfirmed,
                             Long applicationCount, MyApplication myApplication, Reveal reveal,
-                            MatchView match, List<Long> photos) {
+                            MatchView match, List<Long> photos,
+                            /** 목록에서 순서를 정하는 시각(올린 때 또는 끌어올린 때). */
+                            Instant listedAt,
+                            /** 글쓴이에게만. 다음에 끌어올릴 수 있는 시각. 지금 올릴 수 있으면 비어 있다. */
+                            Instant nextBumpAt) {
     }
 
     /** 사진 목록 응답. */
@@ -64,7 +68,19 @@ public final class SheetDtos {
     }
 
     /** 모집자가 보는 지원서. 지원자의 캐릭터명은 수락된 뒤에만 채워진다. */
-    public record ApplicationView(Long id, String status, String message, String characterName, Instant createdAt) {
+    public record ApplicationView(Long id, String status, String message, String characterName, Instant createdAt,
+                                  /** 지원자의 모집글과 견준 일치율. 지원자가 모집글을 쓰지 않았으면 비어 있다. */
+                                  MatchView match) {
+    }
+
+    /** 차단 목록. 상대가 누구인지는 알려 주지 않는다. */
+    public record BlockView(Long id, Instant createdAt) {
+    }
+
+    public record SearchRequest(String name, String query) {
+    }
+
+    public record SavedSearchView(Long id, String name, String query, Instant createdAt) {
     }
 
     /** 내가 지원한 글과 결과. */

@@ -3,7 +3,17 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import VerifyBanner from "@/components/auth/VerifyBanner";
-import { listSheets, photoUrl, STATUS_LABEL, type Schema, type SheetPage } from "@/lib/sheet/api";
+import {
+  deleteSavedSearch,
+  listSavedSearches,
+  listSheets,
+  photoUrl,
+  saveSearch,
+  STATUS_LABEL,
+  type SavedSearch,
+  type Schema,
+  type SheetPage,
+} from "@/lib/sheet/api";
 import { headline, listOf, MatchBadge, RequireLogin, SAFETY, useSchema, wrap, btn, btnLine } from "./shared";
 
 type Filters = Record<string, string[]>;
@@ -26,6 +36,20 @@ function Inner() {
   const [page, setPage] = useState(0);
   const [data, setData] = useState<SheetPage | null>(null);
   const [error, setError] = useState("");
+  const [saved, setSaved] = useState<SavedSearch[]>([]);
+  const [savedTick, setSavedTick] = useState(0);
+  const [searchName, setSearchName] = useState("");
+  const [savedError, setSavedError] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    listSavedSearches().then((res) => {
+      if (alive && res.ok) setSaved(res.data);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [savedTick]);
 
   const query = useMemo(() => {
     const q = new URLSearchParams();
@@ -48,6 +72,38 @@ function Inner() {
       alive = false;
     };
   }, [query]);
+
+  /** 현재 고른 조건(상태·쪽 제외)을 저장 형식으로 만든다. */
+  function filterQuery() {
+    const q: string[] = [];
+    for (const [k, v] of Object.entries(filters)) if (v.length) q.push(`${k}=${v.join(",")}`);
+    return q.join("&");
+  }
+
+  async function onSaveSearch() {
+    setSavedError("");
+    const res = await saveSearch(searchName, filterQuery());
+    if (res.ok) {
+      setSearchName("");
+      setSavedTick((n) => n + 1);
+    } else setSavedError(res.messages[0] ?? "저장하지 못했습니다.");
+  }
+
+  async function onDeleteSearch(id: number) {
+    const res = await deleteSavedSearch(id);
+    if (res.ok) setSavedTick((n) => n + 1);
+    else setSavedError(res.messages[0] ?? "지우지 못했습니다.");
+  }
+
+  function applySaved(s: SavedSearch) {
+    const next: Filters = {};
+    for (const part of s.query.split("&")) {
+      const eq = part.indexOf("=");
+      if (eq > 0) next[part.slice(0, eq)] = part.slice(eq + 1).split(",").filter(Boolean);
+    }
+    setFilters(next);
+    setPage(0);
+  }
 
   function toggle(key: string, value: string) {
     setPage(0);
@@ -106,6 +162,41 @@ function Inner() {
             </button>
           )}
         </div>
+        {saved.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+            <span className="text-[#89857E]">저장한 검색</span>
+            {saved.map((s) => (
+              <span key={s.id} className="inline-flex items-center gap-1">
+                <button type="button" onClick={() => applySaved(s)} className="text-[#292B2F] underline underline-offset-4">
+                  {s.name}
+                </button>
+                <button type="button" onClick={() => onDeleteSearch(s.id)} aria-label={`${s.name} 지우기`} className="text-[#89857E]">
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+        {picked > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <input
+              value={searchName}
+              onChange={(e) => setSearchName(e.target.value)}
+              maxLength={30}
+              placeholder="이 조건의 이름"
+              className="h-9 w-44 border-0 border-b border-[#D8CFC0] bg-transparent text-[14px] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]"
+            />
+            <button type="button" onClick={onSaveSearch} disabled={!searchName.trim()} className="text-[13px] underline underline-offset-4 disabled:opacity-40">
+              이 조건 저장
+            </button>
+            <span className="text-[12px] text-[#89857E]">저장하면 새 글이 올라올 때 하루 요약 메일로 알려 드립니다.</span>
+          </div>
+        )}
+        {savedError && (
+          <p role="alert" className="mt-2 text-[13px] text-[#A33B2F]">
+            {savedError}
+          </p>
+        )}
         <label className="mt-3 flex items-center gap-2 text-[14px] text-[#292B2F]">
           <input
             type="checkbox"

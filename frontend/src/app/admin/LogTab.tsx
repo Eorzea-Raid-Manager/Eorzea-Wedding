@@ -19,9 +19,12 @@ const ACTIONS: Record<string, string> = {
   sheet_hide: "언약시트: 글 숨김",
   sheet_unhide: "언약시트: 숨김 해제",
   sheet_delete: "언약시트: 글 삭제",
+  gallery_report_dismiss: "갤러리 신고: 문제없음",
+  gallery_hide: "갤러리: 사진 숨김",
+  gallery_delete: "갤러리: 사진 삭제",
 };
 
-const TARGETS: Record<string, string> = { user: "회원", wedding: "웨딩", report: "신고", sheet: "모집글" };
+const TARGETS: Record<string, string> = { user: "회원", wedding: "웨딩", report: "신고", sheet: "모집글", gallery: "갤러리 사진" };
 
 export default function LogTab() {
   const [logs, setLogs] = useState<AdminLog[] | null>(null);

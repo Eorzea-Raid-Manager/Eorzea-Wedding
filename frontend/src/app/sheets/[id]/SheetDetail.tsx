@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import VerifyBanner from "@/components/auth/VerifyBanner";
 import {
   APPLICATION_LABEL,
   applySheet,
+  blockSheetOwner,
   getSheet,
   reportSheet,
   REPORT_REASONS,
@@ -15,7 +16,7 @@ import {
   withdrawApplication,
   type Sheet,
 } from "@/lib/sheet/api";
-import { areaInput, headline, MatchBadge, RequireLogin, SAFETY, SheetFacts, textInput, useSchema, wrap, btn, btnLine } from "../shared";
+import { AfterAcceptGuide, areaInput, headline, MatchBadge, RequireLogin, SAFETY, SheetFacts, textInput, useSchema, wrap, btn, btnLine } from "../shared";
 
 export default function SheetDetail() {
   return (
@@ -28,6 +29,7 @@ export default function SheetDetail() {
 function Inner() {
   const { id } = useParams<{ id: string }>();
   const sheetId = Number(id);
+  const router = useRouter();
   const schema = useSchema();
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [missing, setMissing] = useState(false);
@@ -77,6 +79,16 @@ function Inner() {
       if (again.ok) setSheet(again.data);
     } else setError(res.messages[0] ?? "취소하지 못했습니다.");
     setBusy(false);
+  }
+
+  async function onBlock() {
+    if (busy) return;
+    if (!window.confirm("이 글쓴이를 차단할까요? 서로의 모집글이 보이지 않게 됩니다. 차단 목록에서 언제든 풀 수 있습니다.")) return;
+    setBusy(true);
+    const res = await blockSheetOwner(sheetId);
+    setBusy(false);
+    if (res.ok) router.push("/sheets");
+    else setError(res.messages[0] ?? "차단하지 못했습니다.");
   }
 
   async function onReport(e: FormEvent) {
@@ -164,9 +176,7 @@ function Inner() {
                   )}
                 </dd>
               </dl>
-              <p className="mt-3 text-[13px] leading-6 text-[#5E5A54]">
-                첫 만남은 인게임과 음성 채팅으로 하세요. 게임 밖 정보나 금전을 요구하면 대화를 멈추고 신고해 주세요.
-              </p>
+              <AfterAcceptGuide role="applicant" />
             </div>
           ) : app ? (
             <div>
@@ -241,9 +251,14 @@ function Inner() {
               </div>
             </form>
           ) : (
-            <button type="button" onClick={() => setReporting(true)} className="text-[13px] text-[#89857E] underline underline-offset-4">
-              이 글 신고하기
-            </button>
+            <div className="flex gap-6 text-[13px] text-[#89857E]">
+              <button type="button" onClick={() => setReporting(true)} className="underline underline-offset-4">
+                이 글 신고하기
+              </button>
+              <button type="button" onClick={onBlock} disabled={busy} className="underline underline-offset-4">
+                이 글쓴이 차단
+              </button>
+            </div>
           )}
         </div>
       )}

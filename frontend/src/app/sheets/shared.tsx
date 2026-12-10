@@ -107,6 +107,26 @@ export const textInput =
 export const areaInput =
   "block w-full border border-[#D8CFC0] bg-transparent p-3 text-[15px] leading-7 text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
 
+/** 지원이 수락된 뒤 첫 만남 안내. 모집자와 지원자 양쪽에 보여 준다. */
+export function AfterAcceptGuide({ role }: { role: "owner" | "applicant" }) {
+  return (
+    <div className="mt-3 border-l-2 border-[#B99B68] pl-3 text-[13px] leading-6 text-[#5E5A54]">
+      <p className="font-semibold text-[#292B2F]">첫 만남 전에</p>
+      <ol className="mt-1 list-decimal pl-4">
+        <li>오픈카톡으로 먼저 인사하고, 서로의 캐릭터명이 맞는지 확인하세요.</li>
+        <li>첫 만남은 인게임과 음성 채팅으로 하세요. 마음이 맞지 않으면 언제든 멈춰도 됩니다.</li>
+        <li>게임 밖 연락처나 개인정보, 금전, 현실 만남을 요구하면 대화를 멈추세요.</li>
+        <li>
+          {role === "owner"
+            ? "불편한 상대는 차단하면 서로의 모집글이 보이지 않습니다."
+            : "불편한 모집자는 글에서 이 글쓴이를 차단하거나 신고해 주세요."}
+        </li>
+        {role === "owner" && <li>마음이 맞으면 아래 예식 만들기로 이 사람과 함께 준비를 시작할 수 있습니다.</li>}
+      </ol>
+    </div>
+  );
+}
+
 /** 조건 일치율. 내 모집글과 견준 값이 있을 때만 그린다. */
 export function MatchBadge({ match, detail = false }: { match: Match | null; detail?: boolean }) {
   if (!match) return null;

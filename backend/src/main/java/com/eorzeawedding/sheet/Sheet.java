@@ -48,6 +48,14 @@ public class Sheet {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
+    /** 처음(또는 다시) 올린 시각. 저장한 검색 조건의 새 글 알림이 쓴다. */
+    @Column(name = "published_at")
+    private Instant publishedAt;
+
+    /** 마지막으로 끌어올린 시각. */
+    @Column(name = "bumped_at")
+    private Instant bumpedAt;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt = Instant.now();
 
@@ -72,8 +80,35 @@ public class Sheet {
     }
 
     public void setPublished(boolean published) {
+        if (published && !this.published) {
+            this.publishedAt = Instant.now();
+        }
         this.published = published;
         this.updatedAt = Instant.now();
+    }
+
+    public void bump(Instant now) {
+        this.bumpedAt = now;
+    }
+
+    /** 목록에서 순서를 정하는 시각. 만든 때, 올린 때, 끌어올린 때 중 가장 늦은 것. */
+    public Instant listedAt() {
+        Instant latest = createdAt;
+        if (publishedAt != null && publishedAt.isAfter(latest)) {
+            latest = publishedAt;
+        }
+        if (bumpedAt != null && bumpedAt.isAfter(latest)) {
+            latest = bumpedAt;
+        }
+        return latest;
+    }
+
+    public Instant getPublishedAt() {
+        return publishedAt;
+    }
+
+    public Instant getBumpedAt() {
+        return bumpedAt;
     }
 
     public void setHidden(boolean hidden) {
