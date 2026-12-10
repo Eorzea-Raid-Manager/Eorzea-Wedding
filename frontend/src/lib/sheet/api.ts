@@ -84,6 +84,7 @@ export type AdminSheetReport = {
   createdAt: string;
   sheetHidden: boolean;
   content: SheetContent;
+  photos: number[];
 };
 
 export const STATUS_LABEL: Record<string, string> = {

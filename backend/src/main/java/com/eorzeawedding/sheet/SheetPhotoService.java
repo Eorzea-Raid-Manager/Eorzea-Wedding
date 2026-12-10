@@ -1,5 +1,6 @@
 package com.eorzeawedding.sheet;
 
+import com.eorzeawedding.admin.AdminGuard;
 import com.eorzeawedding.common.ApiException;
 import com.eorzeawedding.auth.EmailVerificationGuard;
 import com.eorzeawedding.image.ImageSanitizer;
@@ -32,13 +33,15 @@ public class SheetPhotoService {
     private final SheetPhotoRepository photos;
     private final ImageStorage storage;
     private final EmailVerificationGuard verification;
+    private final AdminGuard adminGuard;
 
     public SheetPhotoService(SheetRepository sheets, SheetPhotoRepository photos, ImageStorage storage,
-                             EmailVerificationGuard verification) {
+                             EmailVerificationGuard verification, AdminGuard adminGuard) {
         this.sheets = sheets;
         this.photos = photos;
         this.storage = storage;
         this.verification = verification;
+        this.adminGuard = adminGuard;
     }
 
     @Transactional(readOnly = true)
@@ -93,13 +96,13 @@ public class SheetPhotoService {
         return idsOf(sheetId);
     }
 
-    /** 글을 보는 사람(올라간 글, 숨겨지지 않은 글) 또는 글쓴이만 볼 수 있다. */
+    /** 글을 보는 사람(올라간 글, 숨겨지지 않은 글), 글쓴이, 운영자만 볼 수 있다. 운영자는 숨긴 글의 사진도 신고 검토를 위해 본다. */
     @Transactional(readOnly = true)
     public Loaded load(Long userId, Long sheetId, Long photoId) {
         Sheet sheet = sheets.findById(sheetId).orElseThrow(SheetPhotoService::notFound);
         boolean mine = sheet.getOwnerId().equals(userId);
         if (!mine && (!sheet.isPublished() || sheet.isHidden())) {
-            throw notFound();
+            adminGuard.require(userId); // 운영자가 아니면 404
         }
         SheetPhoto photo = photos.findByIdAndSheetId(photoId, sheetId).orElseThrow(SheetPhotoService::notFound);
         byte[] data = storage.get(photo.getObjectKey());

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { adminSheetAction, adminSheetReports, REPORT_REASONS, type AdminSheetReport } from "@/lib/sheet/api";
+import { adminSheetAction, adminSheetReports, photoUrl, REPORT_REASONS, type AdminSheetReport } from "@/lib/sheet/api";
 import { headline, useSchema } from "../sheets/shared";
 import { btn, formatTime } from "./ui";
 
@@ -70,6 +70,16 @@ export default function SheetReportsTab({ onChanged }: { onChanged: () => void }
                   모집글 열기
                 </Link>
               </p>
+              {r.photos.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {r.photos.map((pid) => (
+                    <a key={pid} href={photoUrl(r.sheetId, pid)} target="_blank" rel="noreferrer">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={photoUrl(r.sheetId, pid)} alt="신고된 모집글 사진" className="h-[96px] w-[128px] object-cover" />
+                    </a>
+                  ))}
+                </div>
+              )}
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
                 {!r.sheetHidden && (
                   <button

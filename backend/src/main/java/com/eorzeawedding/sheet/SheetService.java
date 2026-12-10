@@ -369,7 +369,8 @@ public class SheetService {
                 continue;
             }
             out.add(new AdminSheetReport(r.getId(), r.getSheetId(), r.getReason(), r.getDetail(), r.getCreatedAt(),
-                    sheet.get().isHidden(), parse(sheet.get())));
+                    sheet.get().isHidden(), parse(sheet.get()),
+                    photoService.idsOf(sheet.get().getId())));
         }
         return out;
     }

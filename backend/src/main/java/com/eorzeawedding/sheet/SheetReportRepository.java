@@ -1,5 +1,6 @@
 package com.eorzeawedding.sheet;
 
+import java.time.Instant;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -15,6 +16,8 @@ public interface SheetReportRepository extends JpaRepository<SheetReport, Long> 
     boolean existsBySheetIdAndReporterId(Long sheetId, Long reporterId);
 
     long countByStatus(String status);
+
+    long countByStatusAndCreatedAtAfter(String status, Instant after);
 
     @Modifying
     @Query("delete from SheetReport r where r.sheetId = :sheetId")

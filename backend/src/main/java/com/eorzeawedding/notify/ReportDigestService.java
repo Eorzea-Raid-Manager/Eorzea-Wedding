@@ -1,9 +1,13 @@
 package com.eorzeawedding.notify;
 
 import com.eorzeawedding.admin.AdminGuard;
+import com.eorzeawedding.gallery.GalleryReport;
+import com.eorzeawedding.gallery.GalleryReportRepository;
 import com.eorzeawedding.mail.MailSender;
 import com.eorzeawedding.report.Report;
 import com.eorzeawedding.report.ReportRepository;
+import com.eorzeawedding.sheet.SheetReport;
+import com.eorzeawedding.sheet.SheetReportRepository;
 import java.time.Duration;
 import java.time.Instant;
 import org.slf4j.Logger;
@@ -12,7 +16,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 처리 대기 중인 신고가 있으면 운영자에게 요약 메일을 보낸다. 신고 내용은 담지 않고 건수와 운영자 화면 주소만 담는다. */
+/**
+ * 처리 대기 중인 신고(청첩장·방명록, 언약시트, 갤러리)가 있으면 운영자에게 요약 메일을 보낸다.
+ * 신고 내용은 담지 않고 건수와 운영자 화면 주소만 담는다.
+ */
 @Service
 public class ReportDigestService {
 
@@ -22,13 +29,18 @@ public class ReportDigestService {
     }
 
     private final ReportRepository reports;
+    private final SheetReportRepository sheetReports;
+    private final GalleryReportRepository galleryReports;
     private final AdminGuard admins;
     private final MailSender mail;
     private final String siteUrl;
 
-    public ReportDigestService(ReportRepository reports, AdminGuard admins, MailSender mail,
+    public ReportDigestService(ReportRepository reports, SheetReportRepository sheetReports,
+                               GalleryReportRepository galleryReports, AdminGuard admins, MailSender mail,
                                @Value("${app.site-url}") String siteUrl) {
         this.reports = reports;
+        this.sheetReports = sheetReports;
+        this.galleryReports = galleryReports;
         this.admins = admins;
         this.mail = mail;
         this.siteUrl = siteUrl.endsWith("/") ? siteUrl.substring(0, siteUrl.length() - 1) : siteUrl;
@@ -36,12 +48,19 @@ public class ReportDigestService {
 
     @Transactional(readOnly = true)
     public Result send(Instant now) {
-        long open = reports.countByStatus(Report.OPEN);
+        long invitation = reports.countByStatus(Report.OPEN);
+        long sheet = sheetReports.countByStatus(SheetReport.OPEN);
+        long gallery = galleryReports.countByStatus(GalleryReport.OPEN);
+        long open = invitation + sheet + gallery;
         if (open == 0) {
             return new Result(0, 0, 0);
         }
-        long recent = reports.countByStatusAndCreatedAtAfter(Report.OPEN, now.minus(Duration.ofHours(24)));
-        String body = "처리를 기다리는 신고가 " + open + "건 있습니다. (최근 24시간에 들어온 신고 " + recent + "건)\n\n"
+        Instant since = now.minus(Duration.ofHours(24));
+        long recent = reports.countByStatusAndCreatedAtAfter(Report.OPEN, since)
+                + sheetReports.countByStatusAndCreatedAtAfter(SheetReport.OPEN, since)
+                + galleryReports.countByStatusAndCreatedAtAfter(GalleryReport.OPEN, since);
+        String body = "처리를 기다리는 신고가 " + open + "건 있습니다. (최근 24시간에 들어온 신고 " + recent + "건)\n"
+                + "청첩장·방명록 " + invitation + "건, 언약시트 " + sheet + "건, 갤러리 " + gallery + "건\n\n"
                 + siteUrl + "/admin\n\n"
                 + "신고 내용은 메일에 담지 않았습니다. 운영자 화면에서 확인해 주세요.";
         int sent = 0;

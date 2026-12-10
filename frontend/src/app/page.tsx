@@ -23,7 +23,7 @@ const FEATURES: [string, string, boolean][] = [
   ["RSVP", "참석 회신", true],
   ["Checklist", "예식 준비 체크리스트", true],
   ["Photo spots", "스크린샷 촬영 장소", true],
-  ["Gallery", "사진 갤러리", false],
+  ["Gallery", "사진 갤러리", true],
   ["Guestbook", "방명록", true],
 ];
 
@@ -172,11 +172,9 @@ export default function Home() {
                   <span className={`text-[18px] md:text-[24px] ${ready ? "" : "text-[#89857E]"}`}>
                     {ko}
                   </span>
-                  <span
-                    className={`ml-auto shrink-0 text-[12px] ${ready ? "text-[#8A6E43]" : "text-[#A8A39B]"}`}
-                  >
-                    {ready ? "사용 가능" : "준비 중"}
-                  </span>
+                  {!ready && (
+                    <span className="ml-auto shrink-0 text-[12px] text-[#A8A39B]">준비 중</span>
+                  )}
                 </li>
               ))}
             </ul>

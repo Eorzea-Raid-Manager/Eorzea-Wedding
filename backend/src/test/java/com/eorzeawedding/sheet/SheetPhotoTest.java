@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -19,6 +20,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -26,6 +28,7 @@ import org.springframework.test.web.servlet.MvcResult;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@TestPropertySource(properties = "app.admin.emails=sheet-photo-admin@example.com")
 class SheetPhotoTest {
 
     private static final String PASSWORD = "password-1234";
@@ -38,7 +41,10 @@ class SheetPhotoTest {
     JdbcTemplate jdbc;
 
     private Cookie person() throws Exception {
-        String email = "sheet-photo-" + UUID.randomUUID() + "@example.com";
+        return person("sheet-photo-" + UUID.randomUUID() + "@example.com");
+    }
+
+    private Cookie person(String email) throws Exception {
         mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"email":"%s","password":"%s","nickname":"사진","agreedToTerms":true}
@@ -111,5 +117,31 @@ class SheetPhotoTest {
         // 글을 지우면 사진 기록도 사라진다
         mvc.perform(delete("/api/sheets/" + id).cookie(owner)).andExpect(status().is2xxSuccessful());
         assertEquals(0, jdbc.queryForObject("select count(*) from sheet_photos where sheet_id = ?", Integer.class, id));
+    }
+
+    @Test
+    void adminCanSeePhotosOfHiddenSheetWhileReviewingReports() throws Exception {
+        Cookie owner = person();
+        Cookie viewer = person();
+        Cookie admin = person("sheet-photo-admin@example.com");
+        long id = createSheet(owner);
+        MvcResult up = mvc.perform(multipart("/api/sheets/" + id + "/photos").file(file(JPEG)).cookie(owner)
+                .param("noNameplate", "true")).andExpect(status().isCreated()).andReturn();
+        long photo = ((Number) JsonPath.read(up.getResponse().getContentAsString(), "$.photos[0]")).longValue();
+        mvc.perform(post("/api/sheets/" + id + "/publish").cookie(owner)).andExpect(status().isOk());
+        mvc.perform(post("/api/sheets/" + id + "/report").cookie(viewer).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"reason\":\"other\",\"detail\":\"사진 확인\"}")).andExpect(status().isCreated());
+
+        // 신고 목록에 사진 번호가 들어 있다
+        String reports = mvc.perform(get("/api/admin/sheet-reports").cookie(admin)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertEquals(photo, ((Number) ((java.util.List<?>) JsonPath.read(reports,
+                "$[?(@.sheetId==" + id + ")].photos[0]")).get(0)).longValue());
+
+        // 숨긴 뒤에는 일반 회원에게 사진이 보이지 않고, 운영자만 계속 볼 수 있다
+        mvc.perform(put("/api/admin/sheets/" + id + "/hidden").cookie(admin).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"hidden\":true}")).andExpect(status().isNoContent());
+        mvc.perform(get("/api/sheets/" + id + "/photos/" + photo).cookie(viewer)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/sheets/" + id + "/photos/" + photo).cookie(admin)).andExpect(status().isOk());
     }
 }
