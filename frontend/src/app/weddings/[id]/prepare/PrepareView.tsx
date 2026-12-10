@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { loginHref } from "@/lib/auth/redirect";
+import { listWeddings } from "@/lib/wedding/api";
 import ChecklistTab from "./ChecklistTab";
 import SummaryPanel from "./SummaryPanel";
 
@@ -12,6 +14,21 @@ export default function PrepareView() {
   const weddingId = Number(id);
   const pathname = usePathname();
   const { user } = useAuth();
+  /** null: 아직 모름, false: 읽기만 가능 */
+  const [canEdit, setCanEdit] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (!user || !Number.isInteger(weddingId)) return;
+    let alive = true;
+    listWeddings().then((res) => {
+      if (!alive) return;
+      const mine = res.ok ? res.data.find((w) => w.id === weddingId) : undefined;
+      setCanEdit(mine ? mine.myPermission !== "read" : false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [user, weddingId]);
 
   const wrap = "mx-auto w-full max-w-[720px] px-6 pb-24 pt-14 md:pt-20";
 
@@ -43,7 +60,7 @@ export default function PrepareView() {
       </p>
 
       <SummaryPanel weddingId={weddingId} />
-      <ChecklistTab weddingId={weddingId} />
+      {canEdit !== null && <ChecklistTab weddingId={weddingId} canEdit={canEdit} />}
     </main>
   );
 }

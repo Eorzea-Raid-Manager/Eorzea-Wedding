@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import LogoMark from "@/components/home/LogoMark";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import InvitationIntro from "@/components/invitation/InvitationIntro";
 import InvitationRenderer from "@/components/invitation/InvitationRenderer";
 import { introOf, motionOf, musicOf, type IntroStyleId, type MotionStyleId, type MusicTrackId } from "@/lib/invitation/effects";
 import { THEME_PRESETS } from "@/lib/invitation/presets";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { saveInvitation, type SavedInvitation } from "@/lib/wedding/api";
+import { clearDraft, loadDraft, saveDraft, type Draft } from "@/lib/invitation/draft";
+import { loginHref } from "@/lib/auth/redirect";
 import { SAMPLE_CONTENT, sampleContentFor } from "@/lib/invitation/sample";
 import { TEMPLATES, getTemplate } from "@/lib/invitation/templates";
 import type { FontChoiceId, ThemePresetId } from "@/lib/invitation/types";
@@ -26,10 +28,10 @@ const TABS: [Tab, string][] = [
   ["share", "공유"],
 ];
 
-function initialFields(saved: SavedInvitation | null): EditableFields {
+function initialFields(saved: SavedInvitation | null, draft: Draft | null): EditableFields {
   const c = SAMPLE_CONTENT;
   const s = saved?.content ?? {};
-  return {
+  const base: EditableFields = {
     title: saved?.title ?? c.title,
     groomName: s.groomName ?? c.groomName,
     brideName: s.brideName ?? c.brideName,
@@ -40,6 +42,7 @@ function initialFields(saved: SavedInvitation | null): EditableFields {
     directions: s.directions ?? c.directions,
     introduction: saved?.introduction ?? c.introduction,
   };
+  return saved ? base : { ...base, ...(draft?.fields ?? {}) };
 }
 
 /** 지금 쓰는 사진의 중심점만 보낸다. (빠진 사진의 값은 버린다) */
@@ -63,7 +66,23 @@ function savedPreset(saved: SavedInvitation | null, fallback: ThemePresetId): Th
   return saved && saved.themePreset in THEME_PRESETS ? (saved.themePreset as ThemePresetId) : fallback;
 }
 
-export default function PreviewClient({
+type Props = {
+  initialTemplateId: string;
+  /** 있으면 내 웨딩을 편집하는 화면이고, 없으면 로그인 없이 보는 샘플 미리보기다. */
+  weddingId?: number;
+  saved?: SavedInvitation | null;
+};
+
+const noopSubscribe = () => () => {};
+
+/** 임시 내용은 이 브라우저에서만 읽을 수 있으므로, 화면이 붙은 뒤에 그린다. */
+export default function PreviewClient(props: Props) {
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  if (!mounted) return <div style={{ background: "#F1EFEA", minHeight: "100vh" }} />;
+  return <PreviewEditor {...props} />;
+}
+
+function PreviewEditor({
   initialTemplateId,
   weddingId,
   saved = null,
@@ -74,25 +93,27 @@ export default function PreviewClient({
   saved?: SavedInvitation | null;
 }) {
   const { user } = useAuth();
+  // 미리보기이거나, 아직 한 번도 저장하지 않은 새 청첩장이면 이어서 쓸 임시 내용이 있는지 본다.
+  const [draft] = useState<Draft | null>(() => (saved ? null : loadDraft(initialTemplateId)));
   const [tab, setTab] = useState<Tab>("content");
   const [device, setDevice] = useState<DeviceId>("mobile");
 
   const [templateId, setTemplateId] = useState(initialTemplateId);
   const template = getTemplate(templateId);
-  const [preset, setPreset] = useState<ThemePresetId>(savedPreset(saved, template.defaultPreset));
+  const [preset, setPreset] = useState<ThemePresetId>(savedPreset(saved, draft?.preset ?? template.defaultPreset));
   const [font, setFont] = useState<FontChoiceId>(
-    saved && ["serif_a", "serif_b", "serif_c"].includes(saved.fontChoice) ? (saved.fontChoice as FontChoiceId) : template.defaultFont,
+    saved && ["serif_a", "serif_b", "serif_c"].includes(saved.fontChoice) ? (saved.fontChoice as FontChoiceId) : (draft?.font ?? template.defaultFont),
   );
-  const [decorationOn, setDecorationOn] = useState(saved?.decorationOn ?? true);
-  const [intro, setIntro] = useState<IntroStyleId>(introOf(saved?.introStyle));
-  const [motion, setMotion] = useState<MotionStyleId>(motionOf(saved?.motionStyle));
-  const [music, setMusic] = useState<MusicTrackId>(musicOf(saved?.musicTrack));
+  const [decorationOn, setDecorationOn] = useState(saved?.decorationOn ?? draft?.decorationOn ?? true);
+  const [intro, setIntro] = useState<IntroStyleId>(introOf(saved?.introStyle ?? draft?.intro));
+  const [motion, setMotion] = useState<MotionStyleId>(motionOf(saved?.motionStyle ?? draft?.motion));
+  const [music, setMusic] = useState<MusicTrackId>(musicOf(saved?.musicTrack ?? draft?.music));
   // 0이면 첫 화면 연출을 보여 주지 않는다. 연출을 고르거나 다시 보기를 누를 때마다 올려서 처음부터 다시 그린다.
   const [replay, setReplay] = useState(0);
   const replayNow = () => setReplay((n) => n + 1);
   const [fullPreview, setFullPreview] = useState(false);
 
-  const [fields, setFields] = useState<EditableFields>(() => initialFields(saved));
+  const [fields, setFields] = useState<EditableFields>(() => initialFields(saved, draft));
   const [invitation, setInvitation] = useState<SavedInvitation | null>(saved);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
@@ -114,6 +135,12 @@ export default function PreviewClient({
       u.photos.forEach((p) => URL.revokeObjectURL(p));
     };
   }, []);
+
+  // 아직 서버에 저장하지 않은 동안에는 바뀔 때마다 이 브라우저에 임시로 남긴다.
+  useEffect(() => {
+    if (invitation) return;
+    saveDraft({ templateId, preset, font, decorationOn, intro, motion, music, fields });
+  }, [invitation, templateId, preset, font, decorationOn, intro, motion, music, fields]);
 
   const content = useMemo(() => {
     const art = sampleContentFor(template.id, THEME_PRESETS[preset].tokens);
@@ -157,6 +184,7 @@ export default function PreviewClient({
     setSaving(false);
     if (res.ok) {
       setInvitation(res.data);
+      clearDraft();
       setNotice({ text: "저장했습니다.", error: false });
     } else {
       setNotice({
@@ -230,6 +258,47 @@ export default function PreviewClient({
             )}
           </span>
         </div>
+
+        {weddingId === undefined && (
+          <section
+            aria-label="미리보기 안내"
+            style={{ border: "1px solid #B99B68", background: "#FAF9F6", padding: "16px 20px", marginBottom: 24 }}
+          >
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: INK }}>
+              지금은 미리보기입니다. 서버에 저장되지 않고, 공유 주소도 만들 수 없습니다.
+            </p>
+            <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.8, color: "#5E5A54" }}>
+              저장하고 하객에게 보내려면 로그인해야 합니다. 쓰던 내용과 고른 디자인은 이 브라우저에 임시로 남아서, 로그인한 뒤 이어서
+              쓸 수 있습니다. 사진은 남지 않아 다시 올려야 합니다.
+            </p>
+            <p style={{ margin: "12px 0 0", display: "flex", flexWrap: "wrap", gap: 20, fontSize: 14 }}>
+              {user ? (
+                <Link href={`/my?template=${templateId}`} style={{ color: INK, fontWeight: 600 }}>
+                  이 내용으로 청첩장 만들기
+                </Link>
+              ) : (
+                <>
+                  <Link href={loginHref(`/my?template=${templateId}`)} style={{ color: INK, fontWeight: 600 }}>
+                    로그인하고 저장하기
+                  </Link>
+                  <Link href={loginHref(`/my?template=${templateId}`, "/signup")} style={{ color: INK }}>
+                    회원가입
+                  </Link>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  clearDraft();
+                  window.location.reload();
+                }}
+                style={{ background: "none", border: 0, padding: 0, color: MUTED, textDecoration: "underline", cursor: "pointer", fontSize: 14, fontFamily: "inherit" }}
+              >
+                임시 내용 지우기
+              </button>
+            </p>
+          </section>
+        )}
 
         <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[340px_minmax(0,1fr)]">
           <aside className="lg:sticky lg:top-6 lg:max-h-[calc(100vh-72px)] lg:self-start lg:overflow-y-auto lg:pr-2">

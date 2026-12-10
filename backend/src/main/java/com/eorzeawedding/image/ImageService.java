@@ -59,6 +59,8 @@ public class ImageService {
         if (type == null) {
             throw invalid("JPG, PNG, WebP 사진만 올릴 수 있습니다.");
         }
+        // 촬영 위치·기기 정보 같은 메타데이터는 저장하기 전에 지운다. 공개 청첩장에 그대로 나가지 않게 한다.
+        data = ImageSanitizer.strip(type, data);
         String key = UUID.randomUUID().toString();
         storage.put(key, data);
         try {

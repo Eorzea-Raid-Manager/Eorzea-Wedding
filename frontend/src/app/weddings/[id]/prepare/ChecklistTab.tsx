@@ -27,7 +27,7 @@ function ordered(items: ChecklistItem[]): ChecklistItem[] {
   });
 }
 
-export default function ChecklistTab({ weddingId }: { weddingId: number }) {
+export default function ChecklistTab({ weddingId, canEdit }: { weddingId: number; canEdit: boolean }) {
   const [items, setItems] = useState<ChecklistItem[] | null>(null);
   const [error, setError] = useState("");
   const [title, setTitle] = useState("");
@@ -110,11 +110,18 @@ export default function ChecklistTab({ weddingId }: { weddingId: number }) {
         <p className="text-[14px] text-[#292B2F]">
           {items ? `${doneCount} / ${items.length} 완료` : ""}
         </p>
-        <button type="button" onClick={loadDefaults} disabled={busy} className={linkButton}>
-          기본 항목 불러오기
-        </button>
+        {canEdit && (
+          <button type="button" onClick={loadDefaults} disabled={busy} className={linkButton}>
+            기본 항목 불러오기
+          </button>
+        )}
       </div>
 
+      {!canEdit && (
+        <p className="mt-3 text-[13px] text-[#89857E]">읽기 권한이라 할 일을 바꿀 수 없습니다.</p>
+      )}
+
+      {canEdit && (
       <form onSubmit={add} className="mt-4 flex flex-wrap gap-2">
         <input
           value={title}
@@ -135,10 +142,13 @@ export default function ChecklistTab({ weddingId }: { weddingId: number }) {
           추가
         </button>
       </form>
+      )}
 
       {items && items.length === 0 && (
         <p className="mt-8 text-[14px] leading-7 text-[#89857E]">
-          아직 적은 할 일이 없습니다. &lsquo;기본 항목 불러오기&rsquo;로 예식 준비 순서를 한 번에 채울 수 있습니다.
+          {canEdit
+            ? "아직 적은 할 일이 없습니다. ‘기본 항목 불러오기’로 예식 준비 순서를 한 번에 채울 수 있습니다."
+            : "아직 적은 할 일이 없습니다."}
         </p>
       )}
 
@@ -152,6 +162,7 @@ export default function ChecklistTab({ weddingId }: { weddingId: number }) {
                   type="checkbox"
                   checked={i.done}
                   onChange={() => toggle(i)}
+                  disabled={!canEdit}
                   aria-label={`${i.title} 완료`}
                   className="h-4 w-4 shrink-0 accent-[#292B2F]"
                 />
@@ -166,12 +177,15 @@ export default function ChecklistTab({ weddingId }: { weddingId: number }) {
                   type="date"
                   value={i.dueDate ?? ""}
                   onChange={(e) => changeDue(i, e.target.value)}
+                  disabled={!canEdit}
                   aria-label={`${i.title} 기한`}
                   className={`h-8 border-0 bg-transparent text-[12px] ${late ? "text-[#A33B2F]" : "text-[#89857E]"}`}
                 />
-                <button type="button" onClick={() => remove(i)} className={linkButton}>
-                  삭제
-                </button>
+                {canEdit && (
+                  <button type="button" onClick={() => remove(i)} className={linkButton}>
+                    삭제
+                  </button>
+                )}
               </li>
             );
           })}

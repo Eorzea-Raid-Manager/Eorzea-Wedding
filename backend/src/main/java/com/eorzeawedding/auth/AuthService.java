@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
     /** 지금 시행 중인 이용약관·개인정보 처리방침의 날짜. 내용을 바꾸면 프론트(legal.ts)의 날짜와 함께 바꾼다. */
-    public static final String TERMS_VERSION = "2026-12-09";
+    public static final String TERMS_VERSION = "2026-12-10";
 
     /** BCrypt 는 72바이트를 넘는 비밀번호를 처리하지 못한다. */
     private static final int MAX_PASSWORD_BYTES = 72;

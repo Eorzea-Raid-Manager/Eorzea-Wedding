@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { clearDraft } from "@/lib/invitation/draft";
 import { fetchMe, logout as apiLogout, type AuthUser } from "./api";
 
 type AuthState = {
@@ -27,6 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await apiLogout();
+    clearDraft();
     setUser(null);
   }, []);
 
