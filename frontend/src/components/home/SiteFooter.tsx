@@ -21,8 +21,6 @@ export default function SiteFooter() {
           </p>
         </div>
         <dl className="grid grid-cols-[72px_1fr] gap-x-4">
-          <dt className="text-[#A8A39B]">운영</dt>
-          <dd>{LEGAL.operator}</dd>
           <dt className="text-[#A8A39B]">문의</dt>
           <dd>
             <Link href="/contact" className="underline underline-offset-4">
