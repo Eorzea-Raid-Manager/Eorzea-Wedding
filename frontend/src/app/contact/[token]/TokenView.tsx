@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getInquiryByToken, replyByToken, type InquiryView } from "@/lib/inquiry/api";
 import { wrap } from "../../sheets/shared";
 import Thread from "../Thread";
 
-export default function TokenView({ token }: { token: string }) {
+export default function TokenView() {
+  const params = useParams<{ token: string }>();
+  const token = params.token;
   const [inquiry, setInquiry] = useState<InquiryView | null>(null);
   const [missing, setMissing] = useState(false);
   const [error, setError] = useState("");

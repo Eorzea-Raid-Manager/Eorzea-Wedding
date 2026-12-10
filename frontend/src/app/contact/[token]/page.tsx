@@ -1,5 +1,6 @@
 import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import SiteFooter from "@/components/home/SiteFooter";
 import SiteHeader from "@/components/home/SiteHeader";
 import TokenView from "./TokenView";
@@ -11,12 +12,13 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-export default async function InquiryTokenPage({ params }: { params: Promise<{ token: string }> }) {
-  const { token } = await params;
+export default function InquiryTokenPage() {
   return (
     <>
       <SiteHeader />
-      <TokenView token={token} />
+      <Suspense fallback={null}>
+        <TokenView />
+      </Suspense>
       <SiteFooter />
     </>
   );

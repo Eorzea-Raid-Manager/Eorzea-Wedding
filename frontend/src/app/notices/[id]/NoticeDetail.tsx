@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getNotice, kindLabel, noticeDate, type Notice } from "@/lib/notice/api";
 import { wrap } from "../../sheets/shared";
 
-export default function NoticeDetail({ id }: { id: number }) {
+export default function NoticeDetail() {
+  const params = useParams<{ id: string }>();
+  const id = Number(params.id);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [state, setState] = useState<"loading" | "missing" | "error">("loading");
 
