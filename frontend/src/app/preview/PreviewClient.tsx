@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LogoMark from "@/components/home/LogoMark";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import InvitationIntro from "@/components/invitation/InvitationIntro";
 import InvitationRenderer from "@/components/invitation/InvitationRenderer";
@@ -176,11 +177,14 @@ export default function PreviewClient({
     <div style={{ background: "#F1EFEA", minHeight: "100vh" }}>
       <div className="mx-auto max-w-[1360px] px-5 py-6">
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: 16, rowGap: 10, marginBottom: 20 }}>
-          {weddingId === undefined && (
-            <Link href="/" style={{ fontSize: 13, color: MUTED, textDecoration: "underline" }}>
-              처음 화면
-            </Link>
-          )}
+          <Link
+            href="/"
+            aria-label="EORZEA WEDDING 처음 화면"
+            style={{ display: "inline-flex", alignItems: "center", gap: 10, color: INK, textDecoration: "none", alignSelf: "center" }}
+          >
+            <LogoMark className="h-6 w-auto" />
+            <span className="font-display" style={{ fontSize: 15, letterSpacing: "0.14em" }}>EORZEA WEDDING</span>
+          </Link>
           <Link
             href={weddingId === undefined ? "/samples" : "/my"}
             style={{ fontSize: 13, color: MUTED, textDecoration: "underline" }}

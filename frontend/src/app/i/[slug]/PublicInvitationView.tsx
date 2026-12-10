@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LogoMark from "@/components/home/LogoMark";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import InvitationIntro from "@/components/invitation/InvitationIntro";
@@ -154,7 +155,11 @@ export default function PublicInvitationView() {
           groomName={view.content.groomName}
           brideName={view.content.brideName}
         />
-        <p className="px-6 py-6 text-center text-[11px] leading-6 text-[#89857E]">
+        <Link href="/" aria-label="EORZEA WEDDING 처음 화면" className="mx-auto mt-6 flex w-fit items-center gap-2 text-[11px] tracking-[0.14em] text-[#89857E]">
+          <LogoMark className="h-5 w-auto" />
+          <span>EORZEA WEDDING</span>
+        </Link>
+        <p className="px-6 pb-6 pt-3 text-center text-[11px] leading-6 text-[#89857E]">
           EORZEA WEDDING으로 만든 청첩장 · 개인이 만든 팬 서비스이며 스퀘어 에닉스와 관계가 없습니다.
           <br />
           FINAL FANTASY XIV © SQUARE ENIX CO., LTD. All Rights Reserved.
@@ -175,8 +180,9 @@ export default function PublicInvitationView() {
         </>
       )}
       {state.kind === "error" && <p>불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>}
-      <Link href="/" className="mt-8 inline-block text-[13px] underline underline-offset-4">
-        EORZEA WEDDING
+      <Link href="/" aria-label="EORZEA WEDDING 처음 화면" className="mx-auto mt-8 flex w-fit items-center gap-2 text-[13px] tracking-[0.14em]">
+        <LogoMark className="h-6 w-auto" />
+        <span>EORZEA WEDDING</span>
       </Link>
     </main>
   );

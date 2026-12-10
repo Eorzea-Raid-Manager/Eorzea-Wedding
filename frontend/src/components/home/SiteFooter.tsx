@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LogoMark from "@/components/home/LogoMark";
 import { LEGAL } from "@/lib/legal";
 
 export default function SiteFooter() {
@@ -6,7 +7,10 @@ export default function SiteFooter() {
     <footer className="bg-[#292B2F] text-[#D9D5CD]">
       <div className="mx-auto grid max-w-[1200px] gap-10 px-6 py-16 text-[13px] leading-[1.9] md:grid-cols-[1fr_auto]">
         <div>
-          <p className="font-display text-[20px] tracking-[0.18em] text-[#FAF9F6]">EORZEA WEDDING</p>
+          <Link href="/" className="flex items-center gap-3 font-display text-[20px] tracking-[0.18em] text-[#FAF9F6]">
+            <LogoMark className="h-7 w-auto" />
+            <span>EORZEA WEDDING</span>
+          </Link>
           <p className="mt-4 max-w-[560px] text-[#A8A39B]">
             EORZEA WEDDING은 개인이 만든 팬 서비스이며, 스퀘어 에닉스와 관계가 없습니다.
             <br />

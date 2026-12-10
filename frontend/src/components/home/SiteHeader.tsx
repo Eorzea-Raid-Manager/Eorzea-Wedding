@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { displayName } from "@/lib/auth/name";
+import LogoMark from "@/components/home/LogoMark";
 
 const NAV: [string, string][] = [
   ["/samples", "샘플"],
@@ -18,8 +19,13 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-[#E9E5DD] bg-[#FAF9F6]/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center px-6">
-        <Link href="/" className="font-display text-[22px] tracking-[0.18em] text-[#292B2F]">
-          EORZEA WEDDING
+        <Link
+          href="/"
+          aria-label="EORZEA WEDDING 처음 화면"
+          className="flex items-center gap-3 font-display text-[18px] tracking-[0.14em] text-[#292B2F] sm:text-[22px] sm:tracking-[0.18em]"
+        >
+          <LogoMark className="h-7 w-auto shrink-0 sm:h-8" />
+          <span>EORZEA WEDDING</span>
         </Link>
         <nav className="ml-auto hidden items-center gap-9 md:flex" aria-label="주 메뉴">
           {NAV.map(([href, label]) => (
