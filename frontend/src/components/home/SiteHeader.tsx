@@ -13,6 +13,7 @@ const NAV: [string, string][] = [
   ["/spots", "촬영 장소"],
   ["/sheets", "언약시트"],
   ["/gallery", "갤러리"],
+  ["/notices", "공지사항"],
   ["/#how", "이용 방법"],
   ["/#features", "기능"],
 ];
