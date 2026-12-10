@@ -5,6 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { loginHref } from "@/lib/auth/redirect";
 import { getAdminOverview, type AdminOverview } from "@/lib/wedding/api";
+import InquiriesTab from "./InquiriesTab";
+import NoticesTab from "./NoticesTab";
 import InvitationsTab from "./InvitationsTab";
 import LogTab from "./LogTab";
 import ReportsTab from "./ReportsTab";
@@ -12,7 +14,7 @@ import GalleryReportsTab from "./GalleryReportsTab";
 import SheetReportsTab from "./SheetReportsTab";
 import UsersTab from "./UsersTab";
 
-type Tab = "overview" | "reports" | "sheets" | "gallery" | "users" | "invitations" | "log";
+type Tab = "overview" | "notices" | "inquiries" | "reports" | "sheets" | "gallery" | "users" | "invitations" | "log";
 
 const wrap = "mx-auto w-full max-w-[720px] px-6 pb-24 pt-16 md:pt-24";
 
@@ -71,6 +73,8 @@ export default function AdminView() {
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "overview", label: "현황" },
+    { id: "notices", label: "공지" },
+    { id: "inquiries", label: "문의" },
     { id: "reports", label: overview && overview.openReports > 0 ? `신고 ${overview.openReports}` : "신고" },
     { id: "sheets", label: "언약시트 신고" },
     { id: "gallery", label: "갤러리 신고" },
@@ -120,6 +124,8 @@ export default function AdminView() {
             <Stat label="최근 24시간 새 신고" value={overview.newReportsLast24h} />
           </div>
         )}
+        {tab === "notices" && <NoticesTab />}
+        {tab === "inquiries" && <InquiriesTab />}
         {tab === "reports" && <ReportsTab onChanged={loadOverview} />}
         {tab === "sheets" && <SheetReportsTab onChanged={loadOverview} />}
         {tab === "gallery" && <GalleryReportsTab />}

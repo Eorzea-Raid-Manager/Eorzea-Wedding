@@ -25,12 +25,22 @@ export default function SiteFooter() {
           <dd>{LEGAL.operator}</dd>
           <dt className="text-[#A8A39B]">문의</dt>
           <dd>
+            <Link href="/contact" className="underline underline-offset-4">
+              문의하기
+            </Link>
+            <span className="mx-2 text-[#A8A39B]">·</span>
             <a href={`mailto:${LEGAL.email}`} className="underline underline-offset-4">
               {LEGAL.email}
             </a>
           </dd>
           <dt className="text-[#A8A39B]">게임 안</dt>
           <dd>{LEGAL.game}</dd>
+          <dt className="text-[#A8A39B]">소식</dt>
+          <dd>
+            <Link href="/notices" className="underline underline-offset-4">
+              공지사항
+            </Link>
+          </dd>
           <dt className="text-[#A8A39B]">약관</dt>
           <dd>
             <Link href="/terms" className="underline underline-offset-4">

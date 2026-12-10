@@ -39,8 +39,8 @@ const SOCIAL_ERRORS: Record<string, string> = {
   no_account: "가입된 계정이 없습니다. 회원가입 화면에서 약관에 동의하고 시작해 주세요.",
   email_unverified: "Google 계정의 이메일이 확인되지 않아 사용할 수 없습니다.",
   agree_required: "이용약관과 개인정보 처리방침에 동의해 주세요.",
-  account_suspended: "운영 정책에 따라 이용이 정지된 계정입니다. 문의처로 연락해 주세요.",
-  email_banned: "이 이메일로는 가입할 수 없습니다. 문의처로 연락해 주세요.",
+  account_suspended: "운영 정책에 따라 이용이 정지된 계정입니다. 문의 양식(/contact)이나 문의처로 연락해 주세요.",
+  email_banned: "이 이메일로는 가입할 수 없습니다. 문의 양식(/contact)이나 문의처로 연락해 주세요.",
   too_many: "시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
   social_login_failed: "로그인하지 못했습니다. 잠시 후 다시 시도해 주세요.",
 };

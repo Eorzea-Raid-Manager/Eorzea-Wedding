@@ -57,6 +57,9 @@ public class RequestIdFilter extends OncePerRequestFilter {
         if (path.startsWith("/api/invites/")) {
             return "/api/invites/*";
         }
+        if (path.startsWith("/api/inquiries/t/")) {
+            return "/api/inquiries/t/*";
+        }
         if (path.startsWith("/api/images/")) {
             return "/api/images/*";
         }

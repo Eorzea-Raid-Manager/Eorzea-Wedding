@@ -27,7 +27,7 @@ class InvitationOptionsControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.templates.length()").value(10))
                 .andExpect(jsonPath("$.themePresets.length()").value(6))
-                .andExpect(jsonPath("$.fontChoices.length()").value(3));
+                .andExpect(jsonPath("$.fontChoices.length()").value(4));
     }
 
     @Test

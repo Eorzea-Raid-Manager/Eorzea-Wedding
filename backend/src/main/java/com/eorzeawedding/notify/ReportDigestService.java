@@ -3,6 +3,8 @@ package com.eorzeawedding.notify;
 import com.eorzeawedding.admin.AdminGuard;
 import com.eorzeawedding.gallery.GalleryReport;
 import com.eorzeawedding.gallery.GalleryReportRepository;
+import com.eorzeawedding.inquiry.Inquiry;
+import com.eorzeawedding.inquiry.InquiryRepository;
 import com.eorzeawedding.mail.MailSender;
 import com.eorzeawedding.report.Report;
 import com.eorzeawedding.report.ReportRepository;
@@ -29,22 +31,24 @@ public class ReportDigestService {
 
     private static final Logger log = LoggerFactory.getLogger(ReportDigestService.class);
 
-    public record Result(long open, long recent, int sent) {
+    public record Result(long open, long recent, int sent, long inquiries) {
     }
 
     private final ReportRepository reports;
     private final SheetReportRepository sheetReports;
     private final GalleryReportRepository galleryReports;
+    private final InquiryRepository inquiryRepo;
     private final AdminGuard admins;
     private final MailSender mail;
     private final String siteUrl;
 
     public ReportDigestService(ReportRepository reports, SheetReportRepository sheetReports,
-                               GalleryReportRepository galleryReports, AdminGuard admins, MailSender mail,
+                               GalleryReportRepository galleryReports, InquiryRepository inquiryRepo, AdminGuard admins, MailSender mail,
                                @Value("${app.site-url}") String siteUrl) {
         this.reports = reports;
         this.sheetReports = sheetReports;
         this.galleryReports = galleryReports;
+        this.inquiryRepo = inquiryRepo;
         this.admins = admins;
         this.mail = mail;
         this.siteUrl = siteUrl.endsWith("/") ? siteUrl.substring(0, siteUrl.length() - 1) : siteUrl;
@@ -56,27 +60,40 @@ public class ReportDigestService {
         long sheet = sheetReports.countByStatus(SheetReport.OPEN);
         long gallery = galleryReports.countByStatus(GalleryReport.OPEN);
         long open = invitation + sheet + gallery;
-        if (open == 0) {
-            return new Result(0, 0, 0);
+        long inquiryOpen = inquiryRepo.countByStatus(Inquiry.OPEN);
+        if (open == 0 && inquiryOpen == 0) {
+            return new Result(0, 0, 0, 0);
         }
         Instant since = now.minus(Duration.ofHours(24));
         long recent = reports.countByStatusAndCreatedAtAfter(Report.OPEN, since)
                 + sheetReports.countByStatusAndCreatedAtAfter(SheetReport.OPEN, since)
                 + galleryReports.countByStatusAndCreatedAtAfter(GalleryReport.OPEN, since);
-        String body = "처리를 기다리는 신고가 " + open + "건 있습니다. (최근 24시간에 들어온 신고 " + recent + "건)\n"
-                + "청첩장·방명록 " + invitation + "건, 언약시트 " + sheet + "건, 갤러리 " + gallery + "건\n\n"
-                + siteUrl + "/admin\n\n"
-                + "신고 내용은 메일에 담지 않았습니다. 운영자 화면에서 확인해 주세요.";
+        StringBuilder text = new StringBuilder();
+        if (open > 0) {
+            text.append("처리를 기다리는 신고가 ").append(open).append("건 있습니다. (최근 24시간에 들어온 신고 ")
+                    .append(recent).append("건)\n")
+                    .append("청첩장·방명록 ").append(invitation).append("건, 언약시트 ").append(sheet)
+                    .append("건, 갤러리 ").append(gallery).append("건\n");
+        }
+        if (inquiryOpen > 0) {
+            text.append("답변을 기다리는 문의가 ").append(inquiryOpen).append("건 있습니다.\n");
+        }
+        text.append("\n").append(siteUrl).append("/admin\n\n")
+                .append("신고와 문의 내용은 메일에 담지 않았습니다. 운영자 화면에서 확인해 주세요.");
+        String body = text.toString();
+        String subject = "[" + brand + "] "
+                + (open > 0 ? "처리 대기 신고 " + open + "건" + (inquiryOpen > 0 ? ", 문의 " + inquiryOpen + "건" : "")
+                        : "답변 대기 문의 " + inquiryOpen + "건");
         int sent = 0;
         for (String to : admins.emails()) {
             try {
-                mail.send(to, "[" + brand + "] 처리 대기 신고 " + open + "건", body);
+                mail.send(to, subject, body);
                 sent++;
             } catch (RuntimeException e) {
                 log.warn("신고 알림 메일을 보내지 못했습니다.", e);
             }
         }
-        log.info("신고 알림: 대기={} 최근={} 발송={}", open, recent, sent);
-        return new Result(open, recent, sent);
+        log.info("신고 알림: 대기={} 최근={} 문의={} 발송={}", open, recent, inquiryOpen, sent);
+        return new Result(open, recent, sent, inquiryOpen);
     }
 }

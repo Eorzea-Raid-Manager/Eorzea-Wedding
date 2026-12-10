@@ -7,6 +7,11 @@ import { formatTime } from "./ui";
 const ACTIONS: Record<string, string> = {
   suspend_user: "이용 정지",
   unsuspend_user: "정지 해제",
+  notice_create: "공지 등록",
+  notice_update: "공지 수정",
+  notice_delete: "공지 삭제",
+  inquiry_reply: "문의 답변",
+  inquiry_status: "문의 상태 변경",
   delete_user: "강제 탈퇴",
   block_invitation: "청첩장 차단",
   unblock_invitation: "차단 해제",

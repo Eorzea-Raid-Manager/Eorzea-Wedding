@@ -1,5 +1,6 @@
 package com.eorzeawedding.retention;
 
+import com.eorzeawedding.inquiry.InquiryService;
 import com.eorzeawedding.wedding.WeddingAccess;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -17,10 +18,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class RetentionController {
 
     private final PhotoRetentionRunner runner;
+    private final InquiryService inquiries;
     private final byte[] secret;
 
-    public RetentionController(PhotoRetentionRunner runner, @Value("${app.retention.cron-secret:}") String secret) {
+    public RetentionController(PhotoRetentionRunner runner, InquiryService inquiries, @Value("${app.retention.cron-secret:}") String secret) {
         this.runner = runner;
+        this.inquiries = inquiries;
         this.secret = secret.getBytes(StandardCharsets.UTF_8);
     }
 
@@ -31,6 +34,9 @@ public class RetentionController {
         if (!ok) {
             throw WeddingAccess.notFound();
         }
-        return runner.runOnce(Instant.now());
+        Instant now = Instant.now();
+        // 처리 완료 뒤 1년이 지난 문의도 같은 예약 호출에서 함께 지운다. (결과 모양은 그대로 둔다)
+        inquiries.purgeResolved(now);
+        return runner.runOnce(now);
     }
 }
