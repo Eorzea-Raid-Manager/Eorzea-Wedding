@@ -25,6 +25,8 @@ ENV NODE_ENV=production \
 RUN addgroup -S app && adduser -S app -G app
 COPY --from=build --chown=app:app /app/.next/standalone ./
 COPY --from=build --chown=app:app /app/.next/static ./.next/static
+# standalone 은 public 폴더를 포함하지 않으므로 따로 복사한다. (홈 사진, 글꼴, 배경음악, 링크 미리보기 사진)
+COPY --from=build --chown=app:app /app/public ./public
 USER app
 EXPOSE 8080
 CMD ["node", "server.js"]
