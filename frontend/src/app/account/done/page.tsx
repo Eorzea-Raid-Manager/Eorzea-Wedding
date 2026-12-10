@@ -10,10 +10,10 @@ export default function WithdrawnPage() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-[560px] px-6 pb-24 pt-16 md:pt-24">
         <h1 className="text-[24px] font-semibold text-[#292B2F]">탈퇴가 끝났습니다</h1>
-        <p className="mt-4 text-[15px] leading-7 text-[#5E5A54]">
+        <p className="mt-4 text-[16px] leading-7 text-[#5E5A54]">
           계정과 만든 청첩장, 사진을 모두 삭제했습니다. 그동안 이용해 주셔서 감사합니다.
         </p>
-        <Link href="/" className="mt-8 inline-block text-[15px] underline underline-offset-4">
+        <Link href="/" className="mt-8 inline-block text-[16px] underline underline-offset-4">
           처음 화면으로
         </Link>
       </main>

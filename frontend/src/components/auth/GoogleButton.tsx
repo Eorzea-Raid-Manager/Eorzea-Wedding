@@ -6,7 +6,7 @@ export default function GoogleButton({ href, label }: { href: string; label: str
   return (
     <a
       href={href}
-      className="flex h-11 w-full items-center justify-center gap-3 border border-[#747775] bg-white px-3 text-[14px] font-medium text-[#1F1F1F] hover:bg-[#F8F8F8]"
+      className="flex h-11 w-full items-center justify-center gap-3 border border-[#747775] bg-white px-3 text-[15px] font-medium text-[#1F1F1F] hover:bg-[#F8F8F8]"
     >
       <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
         <path

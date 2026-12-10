@@ -19,7 +19,7 @@ import {
 } from "@/lib/wedding/api";
 
 const select =
-  "border-0 border-b border-[#D8CFC0] bg-transparent py-2 text-[14px] text-[#292B2F] outline-none focus:border-[#292B2F]";
+  "border-0 border-b border-[#D8CFC0] bg-transparent py-2 text-[15px] text-[#292B2F] outline-none focus:border-[#292B2F]";
 
 export default function MembersView() {
   const { id } = useParams<{ id: string }>();
@@ -65,8 +65,8 @@ export default function MembersView() {
     return (
       <main className="mx-auto w-full max-w-[560px] px-6 pb-24 pt-16 md:pt-24">
         <h1 className="text-[24px] font-semibold text-[#292B2F]">함께하는 사람</h1>
-        <p className="mt-3 text-[15px] leading-7 text-[#89857E]">로그인이 필요합니다.</p>
-        <Link href={loginHref(pathname)} className="mt-8 inline-block text-[15px] underline underline-offset-4">
+        <p className="mt-3 text-[16px] leading-7 text-[#89857E]">로그인이 필요합니다.</p>
+        <Link href={loginHref(pathname)} className="mt-8 inline-block text-[16px] underline underline-offset-4">
           로그인
         </Link>
       </main>
@@ -130,16 +130,16 @@ export default function MembersView() {
 
   return (
     <main className="mx-auto w-full max-w-[560px] px-6 pb-24 pt-16 md:pt-24">
-      <Link href="/my" className="text-[13px] text-[#89857E] underline underline-offset-4">
+      <Link href="/my" className="text-[14px] text-[#89857E] underline underline-offset-4">
         내 청첩장
       </Link>
       <h1 className="mt-3 text-[24px] font-semibold text-[#292B2F]">함께하는 사람</h1>
-      <p className="mt-3 text-[14px] leading-7 text-[#89857E]">
+      <p className="mt-3 text-[15px] leading-7 text-[#89857E]">
         최대 5명까지 함께할 수 있습니다. 쓰지 않은 초대 링크도 자리를 차지합니다.
       </p>
 
       {error && (
-        <p role="alert" className="mt-6 text-[14px] leading-6 text-[#A33B2F]">
+        <p role="alert" className="mt-6 text-[15px] leading-6 text-[#A33B2F]">
           {error}
         </p>
       )}
@@ -150,11 +150,11 @@ export default function MembersView() {
             {members.map((m) => (
               <li key={m.userId} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#E9E5DD] py-4">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[16px] text-[#292B2F]">
+                  <p className="truncate text-[17px] text-[#292B2F]">
                     {m.nickname}
-                    {m.me && <span className="ml-2 text-[12px] text-[#89857E]">나</span>}
+                    {m.me && <span className="ml-2 text-[14px] text-[#89857E]">나</span>}
                   </p>
-                  <p className="mt-1 text-[12px] text-[#89857E]">
+                  <p className="mt-1 text-[14px] text-[#89857E]">
                     {ROLE_LABEL[m.role] ?? m.role}
                     {m.role === "owner" ? "" : ` · ${PERMISSION_LABEL[m.permission] ?? m.permission}`}
                   </p>
@@ -173,7 +173,7 @@ export default function MembersView() {
                     <button
                       type="button"
                       onClick={() => onRemove(m)}
-                      className="text-[13px] text-[#89857E] underline underline-offset-4"
+                      className="text-[14px] text-[#89857E] underline underline-offset-4"
                     >
                       내보내기
                     </button>
@@ -183,7 +183,7 @@ export default function MembersView() {
                   <button
                     type="button"
                     onClick={() => onRemove(m)}
-                    className="text-[13px] text-[#89857E] underline underline-offset-4"
+                    className="text-[14px] text-[#89857E] underline underline-offset-4"
                   >
                     나가기
                   </button>
@@ -197,19 +197,19 @@ export default function MembersView() {
       {isOwner && (
         <section className="mt-14" aria-label="초대">
           <h2 className="text-[18px] font-semibold text-[#292B2F]">초대하기</h2>
-          <p className="mt-3 text-[14px] leading-7 text-[#89857E]">
+          <p className="mt-3 text-[15px] leading-7 text-[#89857E]">
             링크를 만들어 카카오톡 등으로 보내세요. 링크는 한 사람만 쓸 수 있고 7일 뒤에 사라집니다. 받은 사람은
             로그인한 뒤 링크를 열면 합류합니다.
           </p>
           <div className="mt-5 flex flex-wrap items-end gap-6">
-            <label className="text-[12px] text-[#89857E]">
+            <label className="text-[14px] text-[#89857E]">
               <span className="block pb-1">역할</span>
               <select className={select} value={role} onChange={(e) => setRole(e.target.value as "partner" | "helper")}>
                 <option value="partner">배우자</option>
                 <option value="helper">도우미</option>
               </select>
             </label>
-            <label className="text-[12px] text-[#89857E]">
+            <label className="text-[14px] text-[#89857E]">
               <span className="block pb-1">권한</span>
               <select
                 className={select}
@@ -224,7 +224,7 @@ export default function MembersView() {
               type="button"
               onClick={onCreate}
               disabled={busy}
-              className="bg-[#292B2F] px-5 py-3 text-[14px] text-[#FAF9F6] disabled:opacity-50"
+              className="bg-[#292B2F] px-5 py-3 text-[15px] text-[#FAF9F6] disabled:opacity-50"
             >
               {busy ? "만드는 중…" : "초대 링크 만들기"}
             </button>
@@ -232,7 +232,7 @@ export default function MembersView() {
 
           {created && link && (
             <div className="mt-6 border border-[#E9E5DD] p-4">
-              <p className="text-[12px] text-[#89857E]">
+              <p className="text-[14px] text-[#89857E]">
                 이 화면을 벗어나면 이 링크는 다시 볼 수 없습니다. 지금 복사해 주세요.
               </p>
               <input
@@ -240,12 +240,12 @@ export default function MembersView() {
                 value={link}
                 onFocus={(e) => e.currentTarget.select()}
                 aria-label="초대 링크"
-                className="mt-3 block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-2 text-[14px] text-[#292B2F] outline-none"
+                className="mt-3 block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-2 text-[15px] text-[#292B2F] outline-none"
               />
               <button
                 type="button"
                 onClick={() => onCopy(link)}
-                className="mt-3 text-[14px] underline underline-offset-4"
+                className="mt-3 text-[15px] underline underline-offset-4"
               >
                 {copied ? "복사했습니다" : "링크 복사"}
               </button>
@@ -254,18 +254,18 @@ export default function MembersView() {
 
           {invites.length > 0 && (
             <>
-              <h3 className="mt-10 text-[14px] font-semibold text-[#292B2F]">아직 쓰지 않은 초대</h3>
+              <h3 className="mt-10 text-[15px] font-semibold text-[#292B2F]">아직 쓰지 않은 초대</h3>
               <ul className="mt-2 border-t border-[#E9E5DD]">
                 {invites.map((i) => (
                   <li key={i.id} className="flex items-center gap-4 border-b border-[#E9E5DD] py-3">
-                    <p className="flex-1 text-[14px] text-[#292B2F]">
+                    <p className="flex-1 text-[15px] text-[#292B2F]">
                       {ROLE_LABEL[i.role]} · {PERMISSION_LABEL[i.permission]}
-                      <span className="ml-2 text-[12px] text-[#89857E]">{formatDate(i.expiresAt)}까지</span>
+                      <span className="ml-2 text-[14px] text-[#89857E]">{formatDate(i.expiresAt)}까지</span>
                     </p>
                     <button
                       type="button"
                       onClick={() => onRevoke(i.id)}
-                      className="text-[13px] text-[#89857E] underline underline-offset-4"
+                      className="text-[14px] text-[#89857E] underline underline-offset-4"
                     >
                       취소
                     </button>

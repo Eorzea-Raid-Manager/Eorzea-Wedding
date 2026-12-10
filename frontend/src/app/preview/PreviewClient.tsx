@@ -56,7 +56,7 @@ const headerButton: CSSProperties = {
   minWidth: 96,
   height: 44,
   padding: "0 24px",
-  fontSize: 15,
+  fontSize: 16,
   fontWeight: 600,
   fontFamily: "inherit",
   cursor: "pointer",
@@ -211,21 +211,21 @@ function PreviewEditor({
             style={{ display: "inline-flex", alignItems: "center", gap: 10, color: INK, textDecoration: "none", alignSelf: "center" }}
           >
             <LogoMark className="h-6 w-auto" />
-            <span className="font-display" style={{ fontSize: 15, letterSpacing: "0.14em" }}>EORZEA WEDDING</span>
+            <span className="font-display" style={{ fontSize: 16, letterSpacing: "0.14em" }}>EORZEA WEDDING</span>
           </Link>
           <Link
             href={weddingId === undefined ? "/samples" : "/my"}
-            style={{ fontSize: 13, color: MUTED, textDecoration: "underline" }}
+            style={{ fontSize: 14, color: MUTED, textDecoration: "underline" }}
           >
             {weddingId === undefined ? "샘플 목록" : "내 청첩장"}
           </Link>
           <h1 style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>
             {weddingId === undefined ? "청첩장 미리보기" : "청첩장 편집"}
           </h1>
-          <span style={{ fontSize: 13, color: MUTED }}>{TEMPLATES.length}개 샘플 중 {template.name}</span>
+          <span style={{ fontSize: 14, color: MUTED }}>{TEMPLATES.length}개 샘플 중 {template.name}</span>
           <span style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             {notice && (
-              <span role={notice.error ? "alert" : "status"} style={{ fontSize: 13, color: notice.error ? "#A33B2F" : MUTED }}>
+              <span role={notice.error ? "alert" : "status"} style={{ fontSize: 14, color: notice.error ? "#A33B2F" : MUTED }}>
                 {notice.text}
               </span>
             )}
@@ -264,14 +264,14 @@ function PreviewEditor({
             aria-label="미리보기 안내"
             style={{ border: "1px solid #B99B68", background: "#FAF9F6", padding: "16px 20px", marginBottom: 24 }}
           >
-            <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: INK }}>
+            <p style={{ margin: 0, fontSize: 16, fontWeight: 600, color: INK }}>
               지금은 미리보기입니다. 서버에 저장되지 않고, 공유 주소도 만들 수 없습니다.
             </p>
-            <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.8, color: "#5E5A54" }}>
+            <p style={{ margin: "8px 0 0", fontSize: 15, lineHeight: 1.8, color: "#5E5A54" }}>
               저장하고 하객에게 보내려면 로그인해야 합니다. 쓰던 내용과 고른 디자인은 이 브라우저에 임시로 남아서, 로그인한 뒤 이어서
               쓸 수 있습니다. 사진은 남지 않아 다시 올려야 합니다.
             </p>
-            <p style={{ margin: "12px 0 0", display: "flex", flexWrap: "wrap", gap: 20, fontSize: 14 }}>
+            <p style={{ margin: "12px 0 0", display: "flex", flexWrap: "wrap", gap: 20, fontSize: 15 }}>
               {user ? (
                 <Link href={`/my?template=${templateId}`} style={{ color: INK, fontWeight: 600 }}>
                   이 내용으로 청첩장 만들기
@@ -292,7 +292,7 @@ function PreviewEditor({
                   clearDraft();
                   window.location.reload();
                 }}
-                style={{ background: "none", border: 0, padding: 0, color: MUTED, textDecoration: "underline", cursor: "pointer", fontSize: 14, fontFamily: "inherit" }}
+                style={{ background: "none", border: 0, padding: 0, color: MUTED, textDecoration: "underline", cursor: "pointer", fontSize: 15, fontFamily: "inherit" }}
               >
                 임시 내용 지우기
               </button>
@@ -318,7 +318,7 @@ function PreviewEditor({
                       borderBottom: `2px solid ${on ? INK : "transparent"}`,
                       marginBottom: -1,
                       color: on ? INK : MUTED,
-                      fontSize: 14,
+                      fontSize: 15,
                       fontWeight: on ? 600 : 400,
                       cursor: "pointer",
                     }}

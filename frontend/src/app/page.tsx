@@ -28,9 +28,9 @@ const FEATURES: [string, string, boolean][] = [
 ];
 
 const btnSolid =
-  "inline-block bg-[#8A6E43] px-6 py-3 text-[14px] text-[#FAF9F6] hover:bg-[#735A35]";
+  "inline-block bg-[#8A6E43] px-6 py-3 text-[15px] text-[#FAF9F6] hover:bg-[#735A35]";
 const btnLine =
-  "inline-block border border-[#8A6E43] px-6 py-3 text-[14px] text-[#8A6E43] hover:bg-[#8A6E43] hover:text-[#FAF9F6]";
+  "inline-block border border-[#8A6E43] px-6 py-3 text-[15px] text-[#8A6E43] hover:bg-[#8A6E43] hover:text-[#FAF9F6]";
 
 export default function Home() {
   return (
@@ -65,7 +65,7 @@ export default function Home() {
           </div>
           <div>
             <h2 className="font-display text-[56px] leading-none md:text-[88px]">Invitation</h2>
-            <p className="mb-6 mt-8 text-[12px] tracking-[0.3em] text-[#8A6E43]">
+            <p className="mb-6 mt-8 text-[14px] tracking-[0.3em] text-[#8A6E43]">
               INVITATION OF EORZEA WEDDING
             </p>
             <p className="font-serif-kr text-[17px] leading-[2] md:text-[19px]">
@@ -92,12 +92,12 @@ export default function Home() {
                 <li key={t.id} className={i % 2 === 1 ? "md:mt-16" : ""}>
                   <Link href={`/preview/${t.id}`} className="group block">
                     <CoverThumb template={t} />
-                    <p className="font-display mt-4 text-[14px] italic text-[#89857E]">
+                    <p className="font-display mt-4 text-[15px] italic text-[#89857E]">
                       Sample {String(TEMPLATES.indexOf(t) + 1).padStart(2, "0")}
                     </p>
-                    <p className="mt-1 text-[15px] group-hover:text-[#8A6E43]">
+                    <p className="mt-1 text-[16px] group-hover:text-[#8A6E43]">
                       {t.name}
-                      <span className="ml-2 text-[13px] text-[#89857E]">{t.tags[0]}</span>
+                      <span className="ml-2 text-[14px] text-[#89857E]">{t.tags[0]}</span>
                     </p>
                   </Link>
                 </li>
@@ -105,7 +105,7 @@ export default function Home() {
             </ul>
             <div className="order-first md:order-none">
               <h2 className="font-display text-[64px] leading-none md:text-[112px]">Samples</h2>
-              <p className="font-serif-kr mt-8 text-[16px] leading-[2] md:text-[18px]">
+              <p className="font-serif-kr mt-8 text-[17px] leading-[2] md:text-[18px]">
                 사진 중심, 사진 없는 타이포, 어두운 톤, 계절 분위기까지.
                 <br />
                 {TEMPLATES.length}가지 샘플에서 고르고, 색과 글꼴만 바꿔도 다른 청첩장이
@@ -132,7 +132,7 @@ export default function Home() {
                     <span className="font-display text-[28px] leading-none text-[#8A6E43]">{n}</span>
                     <div>
                       <p className="text-[17px] font-semibold">{title}</p>
-                      <p className="mt-2 text-[15px] leading-[1.8] text-[#5E5A54]">{text}</p>
+                      <p className="mt-2 text-[16px] leading-[1.8] text-[#5E5A54]">{text}</p>
                     </div>
                   </li>
                 ))}
@@ -155,7 +155,7 @@ export default function Home() {
           <div className="mx-auto grid max-w-[1200px] gap-12 px-6 py-24 md:grid-cols-[1fr_1.4fr] md:py-32">
             <div>
               <h2 className="font-display text-[64px] leading-none md:text-[112px]">Features</h2>
-              <p className="font-serif-kr mt-8 text-[16px] leading-[2] md:text-[18px]">
+              <p className="font-serif-kr mt-8 text-[17px] leading-[2] md:text-[18px]">
                 청첩장에서 시작해 하객 회신, 좌석, 사진과 방명록까지 언약식 준비를 한곳에
                 모읍니다.
               </p>
@@ -166,14 +166,14 @@ export default function Home() {
                   key={en}
                   className="flex items-baseline gap-5 border-t border-[#E9E5DD] py-5 md:py-6"
                 >
-                  <span className="font-display w-[92px] shrink-0 text-[15px] italic text-[#89857E] md:w-[120px] md:text-[17px]">
+                  <span className="font-display w-[112px] shrink-0 text-[16px] italic text-[#89857E] md:w-[140px] md:text-[17px]">
                     {en}
                   </span>
                   <span className={`text-[18px] md:text-[24px] ${ready ? "" : "text-[#89857E]"}`}>
                     {ko}
                   </span>
                   {!ready && (
-                    <span className="ml-auto shrink-0 text-[12px] text-[#A8A39B]">준비 중</span>
+                    <span className="ml-auto shrink-0 text-[14px] text-[#A8A39B]">준비 중</span>
                   )}
                 </li>
               ))}
@@ -186,7 +186,7 @@ export default function Home() {
           <div className="mx-auto max-w-[1200px] px-6 py-24 md:py-32">
             <div className="grid gap-6 md:grid-cols-[1fr_1.3fr] md:items-end">
               <h2 className="font-display text-[64px] leading-none md:text-[112px]">Moments</h2>
-              <p className="font-serif-kr text-[16px] leading-[2] text-[#E9E5DD] md:max-w-[26em] md:text-[18px]">
+              <p className="font-serif-kr text-[17px] leading-[2] text-[#E9E5DD] md:max-w-[26em] md:text-[18px]">
                 서로에게 반지를 건네고, 친구들의 축하를 받는 순간까지. 두 사람이 남긴 스크린샷이
                 청첩장의 첫 장면이 됩니다.
               </p>
@@ -251,7 +251,7 @@ export default function Home() {
             </p>
             <Link
               href="/preview"
-              className="mt-10 inline-block bg-[#FAF9F6] px-7 py-3 text-[14px] text-[#292B2F] hover:bg-[#E9E5DD]"
+              className="mt-10 inline-block bg-[#FAF9F6] px-7 py-3 text-[15px] text-[#292B2F] hover:bg-[#E9E5DD]"
             >
               청첩장 만들기
             </Link>

@@ -75,7 +75,7 @@ export default function CompletionPanel({
   if (!completed) {
     if (!canManage) return null;
     return (
-      <div className="mt-3 text-[13px] text-[#4A4741]">
+      <div className="mt-3 text-[14px] text-[#4A4741]">
         {asking ? (
           <div className="max-w-[460px] border-l-2 border-[#B99B68] pl-4 leading-7">
             <p className="text-[#292B2F]">예식을 마쳤나요?</p>
@@ -108,7 +108,7 @@ export default function CompletionPanel({
 
   const left = daysLeft(wedding.photosExpireAt);
   return (
-    <div className="mt-3 max-w-[460px] border-l-2 border-[#B99B68] pl-4 text-[13px] leading-7 text-[#4A4741]">
+    <div className="mt-3 max-w-[460px] border-l-2 border-[#B99B68] pl-4 text-[14px] leading-7 text-[#4A4741]">
       <p className="text-[#292B2F]">예식 완료 · {ymd(wedding.completedAt)}</p>
       {purged ? (
         <p>보관 기간({RETENTION_DAYS}일)이 지나 올린 사진과 받은 회신을 삭제했습니다. 청첩장 글, 체크리스트, 방명록은 그대로 있습니다.</p>

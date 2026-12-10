@@ -51,7 +51,12 @@ public final class SheetSchema {
     private static final List<Option> TIMES = opts(
             "weekday_day", "평일 낮", "weekday_night", "평일 저녁·밤", "weekend", "주말", "late", "새벽", "irregular", "불규칙");
     private static final List<Option> GENDER = opts("male", "남성", "female", "여성");
+    private static final List<Option> OWN_GENDER = opts(
+            "male", "남성", "female", "여성", "nonbinary", "논바이너리", "private", "기재하고 싶지 않음");
+    private static final List<Option> PAIRING = opts("hl", "HL", "bl", "BL", "gl", "GL", "any", "상관없음");
     private static final List<Option> GENDER_ANY = opts("any", "상관없음", "male", "남성", "female", "여성");
+    private static final List<Option> WANT_GENDER = opts(
+            "any", "상관없음", "male", "남성", "female", "여성", "nonbinary", "논바이너리");
     private static final List<Option> RACES = opts(
             "hyur", "휴런", "elezen", "엘레젠", "lalafell", "라라펠", "miqote", "미코테",
             "hrothgar", "루가딘", "roegadyn", "로스갈", "aura", "아우라", "viera", "비에라");
@@ -76,6 +81,8 @@ public final class SheetSchema {
 
     private static final List<Field> FIELDS = List.of(
             // 01 나에 대하여
+            single("gender", 1, "성별", OWN_GENDER, false, true),
+            multi("pairing", 1, "캐릭터 조합", PAIRING, false, true),
             single("world", 1, "서버", WORLDS, true, true),
             multi("times", 1, "접속 시간대", TIMES, true, true),
             multi("styles", 1, "주 플레이 스타일", STYLES, true, true),
@@ -93,8 +100,8 @@ public final class SheetSchema {
             multi("shot_mood", 2, "좋아하는 스크린샷 분위기", opts("romantic", "로맨틱", "calm", "잔잔한 풍경", "fantasy", "판타지", "funny", "유쾌한", "dramatic", "극적인"), false, true),
             text("tastes", 2, "특별한 취향", 200, ""),
             // 03 내가 찾는 사람
-            single("want_gender", 3, "희망 상대 성별", GENDER_ANY, false, true),
-            single("want_char_gender", 3, "희망 캐릭터 성별", GENDER_ANY, false, true),
+            multi("want_gender", 3, "희망 상대 성별", WANT_GENDER, false, true),
+            multi("want_char_gender", 3, "희망 캐릭터 성별", GENDER_ANY, false, true),
             multi("want_race", 3, "희망 종족", RACES, false, true),
             multi("want_world", 3, "희망 서버", WORLDS, false, true),
             single("want_transfer", 3, "서버 이동·초월", opts("ok", "이동 가능", "no", "이동 어려움", "talk", "협의"), false, true),
@@ -103,7 +110,8 @@ public final class SheetSchema {
             multi("want_styles", 3, "희망 플레이 스타일", STYLES, false, true),
             text("want_notes", 3, "희망 외형·성향 자세히", 200, ""),
             multi("must_have", 3, "꼭 맞아야 하는 조건",
-                    opts("world", "서버", "times", "접속 시간대", "voice", "음성 채팅", "styles", "플레이 스타일", "race", "종족", "char_gender", "캐릭터 성별"),
+                    opts("world", "서버", "times", "접속 시간대", "voice", "음성 채팅", "styles", "플레이 스타일", "race", "종족", "char_gender", "캐릭터 성별",
+                            "gender", "성별", "pairing", "캐릭터 조합"),
                     false, false),
             text("nice_to_have", 3, "우대 조건", 200, ""),
             text("cannot", 3, "불가능한 조건", 200, ""),
@@ -177,6 +185,20 @@ public final class SheetSchema {
 
     private static ApiException bad(String message) {
         return new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", message);
+    }
+
+    /** 예전에 하나만 고르던 항목이 복수 선택으로 바뀌었으므로, 저장된 글자 값을 목록으로 바꿔 읽는다. */
+    public static Map<String, Object> coerceLegacy(Map<String, Object> content) {
+        if (content == null) {
+            return new LinkedHashMap<>();
+        }
+        for (Map.Entry<String, Object> e : content.entrySet()) {
+            Field f = BY_KEY.get(e.getKey());
+            if (f != null && f.type() == Type.MULTI && e.getValue() instanceof String s) {
+                e.setValue(s.isBlank() ? new ArrayList<String>() : new ArrayList<>(List.of(s)));
+            }
+        }
+        return content;
     }
 
     /** 받은 값을 정의에 맞게 걸러 낸다. 모르는 항목이나 선택지에 없는 값이면 400. 비어 있는 값은 뺀다. */

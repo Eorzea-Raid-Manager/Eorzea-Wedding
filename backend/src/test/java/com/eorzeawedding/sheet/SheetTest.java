@@ -85,7 +85,9 @@ class SheetTest {
         Person p = person();
         mvc.perform(get("/api/sheets/schema").cookie(p.cookie())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.sections.length()").value(8))
-                .andExpect(jsonPath("$.fields[0].key").value("world"));
+                .andExpect(jsonPath("$.fields[?(@.key=='world')].required").value(true))
+                .andExpect(jsonPath("$.fields[?(@.key=='gender')].section").value(1))
+                .andExpect(jsonPath("$.fields[?(@.key=='pairing')].section").value(1));
     }
 
     @Test

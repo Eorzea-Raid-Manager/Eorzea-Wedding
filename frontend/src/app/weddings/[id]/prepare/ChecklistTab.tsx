@@ -101,13 +101,13 @@ export default function ChecklistTab({ weddingId, canEdit }: { weddingId: number
   return (
     <section className="mt-8">
       {error && (
-        <p role="alert" className="mb-4 text-[14px] text-[#A33B2F]">
+        <p role="alert" className="mb-4 text-[15px] text-[#A33B2F]">
           {error}
         </p>
       )}
 
       <div className="flex items-baseline justify-between">
-        <p className="text-[14px] text-[#292B2F]">
+        <p className="text-[15px] text-[#292B2F]">
           {items ? `${doneCount} / ${items.length} 완료` : ""}
         </p>
         {canEdit && (
@@ -118,7 +118,7 @@ export default function ChecklistTab({ weddingId, canEdit }: { weddingId: number
       </div>
 
       {!canEdit && (
-        <p className="mt-3 text-[13px] text-[#89857E]">읽기 권한이라 할 일을 바꿀 수 없습니다.</p>
+        <p className="mt-3 text-[14px] text-[#89857E]">읽기 권한이라 할 일을 바꿀 수 없습니다.</p>
       )}
 
       {canEdit && (
@@ -145,7 +145,7 @@ export default function ChecklistTab({ weddingId, canEdit }: { weddingId: number
       )}
 
       {items && items.length === 0 && (
-        <p className="mt-8 text-[14px] leading-7 text-[#89857E]">
+        <p className="mt-8 text-[15px] leading-7 text-[#89857E]">
           {canEdit
             ? "아직 적은 할 일이 없습니다. ‘기본 항목 불러오기’로 예식 준비 순서를 한 번에 채울 수 있습니다."
             : "아직 적은 할 일이 없습니다."}
@@ -167,7 +167,7 @@ export default function ChecklistTab({ weddingId, canEdit }: { weddingId: number
                   className="h-4 w-4 shrink-0 accent-[#292B2F]"
                 />
                 <span
-                  className={`min-w-0 flex-1 break-words text-[15px] ${
+                  className={`min-w-0 flex-1 break-words text-[16px] ${
                     i.done ? "text-[#89857E] line-through" : "text-[#292B2F]"
                   }`}
                 >
@@ -179,7 +179,7 @@ export default function ChecklistTab({ weddingId, canEdit }: { weddingId: number
                   onChange={(e) => changeDue(i, e.target.value)}
                   disabled={!canEdit}
                   aria-label={`${i.title} 기한`}
-                  className={`h-8 border-0 bg-transparent text-[12px] ${late ? "text-[#A33B2F]" : "text-[#89857E]"}`}
+                  className={`h-8 border-0 bg-transparent text-[14px] ${late ? "text-[#A33B2F]" : "text-[#89857E]"}`}
                 />
                 {canEdit && (
                   <button type="button" onClick={() => remove(i)} className={linkButton}>

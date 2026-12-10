@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { displayName } from "@/lib/auth/name";
@@ -18,42 +19,45 @@ const NAV: [string, string][] = [
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
+  const pathname = usePathname();
+  // 이용 방법·기능은 홈 화면 안의 위치라서 홈에서만 보인다.
+  const links = pathname === "/" ? NAV : NAV.filter(([href]) => !href.startsWith("/#"));
   return (
     <header className="sticky top-0 z-40 border-b border-[#E9E5DD] bg-[#FAF9F6]/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center px-6">
         <Link
           href="/"
           aria-label="EORZEA WEDDING 처음 화면"
-          className="flex items-center gap-3 font-display text-[18px] tracking-[0.14em] text-[#292B2F] sm:text-[22px] sm:tracking-[0.18em]"
+          className="mr-8 flex shrink-0 items-center gap-3 font-display text-[18px] tracking-[0.14em] text-[#292B2F] sm:text-[19px]"
         >
           <LogoMark className="h-7 w-auto shrink-0 sm:h-8" />
           <span>EORZEA WEDDING</span>
         </Link>
-        <nav className="ml-auto hidden items-center gap-9 md:flex" aria-label="주 메뉴">
-          {NAV.map(([href, label]) => (
-            <Link key={href} href={href} className="text-[14px] text-[#292B2F] hover:text-[#8A6E43]">
+        <nav className="ml-auto hidden items-center gap-7 lg:flex xl:gap-9" aria-label="주 메뉴">
+          {links.map(([href, label]) => (
+            <Link key={href} href={href} className="text-[15px] text-[#292B2F] hover:text-[#8A6E43]">
               {label}
             </Link>
           ))}
           {user === null && (
-            <Link href="/login" className="text-[14px] text-[#292B2F] hover:text-[#8A6E43]">
+            <Link href="/login" className="text-[15px] text-[#292B2F] hover:text-[#8A6E43]">
               로그인
             </Link>
           )}
           {user && (
-            <Link href="/my" className="text-[14px] text-[#292B2F] hover:text-[#8A6E43]">
+            <Link href="/my" className="text-[15px] text-[#292B2F] hover:text-[#8A6E43]">
               내 청첩장
             </Link>
           )}
           {user && (
-            <span className="flex items-center gap-3 text-[14px] text-[#292B2F]">
+            <span className="flex items-center gap-3 text-[15px] text-[#292B2F]">
               <Link href="/account" className="hover:text-[#8A6E43]">
                 {displayName(user)}
               </Link>
               <button
                 type="button"
                 onClick={logout}
-                className="text-[13px] text-[#89857E] underline underline-offset-4 hover:text-[#292B2F]"
+                className="text-[14px] text-[#89857E] underline underline-offset-4 hover:text-[#292B2F]"
               >
                 로그아웃
               </button>
@@ -61,14 +65,14 @@ export default function SiteHeader() {
           )}
           <Link
             href="/preview"
-            className="border border-[#292B2F] px-4 py-2 text-[13px] text-[#292B2F] hover:bg-[#292B2F] hover:text-[#FAF9F6]"
+            className="border border-[#292B2F] px-4 py-2 text-[14px] text-[#292B2F] hover:bg-[#292B2F] hover:text-[#FAF9F6]"
           >
             청첩장 만들기
           </Link>
         </nav>
         <button
           type="button"
-          className="ml-auto flex h-10 w-10 flex-col items-end justify-center gap-[6px] md:hidden"
+          className="ml-auto flex h-10 w-10 flex-col items-end justify-center gap-[6px] lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
@@ -79,13 +83,13 @@ export default function SiteHeader() {
         </button>
       </div>
       {open && (
-        <nav id="mobile-menu" className="border-t border-[#E9E5DD] px-6 pb-6 md:hidden" aria-label="모바일 메뉴">
-          {NAV.map(([href, label]) => (
+        <nav id="mobile-menu" className="border-t border-[#E9E5DD] px-6 pb-6 lg:hidden" aria-label="모바일 메뉴">
+          {links.map(([href, label]) => (
             <Link
               key={href}
               href={href}
               onClick={() => setOpen(false)}
-              className="block border-b border-[#E9E5DD] py-4 text-[16px] text-[#292B2F]"
+              className="block border-b border-[#E9E5DD] py-4 text-[17px] text-[#292B2F]"
             >
               {label}
             </Link>
@@ -94,7 +98,7 @@ export default function SiteHeader() {
             <Link
               href="/login"
               onClick={() => setOpen(false)}
-              className="block border-b border-[#E9E5DD] py-4 text-[16px] text-[#292B2F]"
+              className="block border-b border-[#E9E5DD] py-4 text-[17px] text-[#292B2F]"
             >
               로그인
             </Link>
@@ -103,13 +107,13 @@ export default function SiteHeader() {
             <Link
               href="/my"
               onClick={() => setOpen(false)}
-              className="block border-b border-[#E9E5DD] py-4 text-[16px] text-[#292B2F]"
+              className="block border-b border-[#E9E5DD] py-4 text-[17px] text-[#292B2F]"
             >
               내 청첩장
             </Link>
           )}
           {user && (
-            <div className="flex items-center justify-between border-b border-[#E9E5DD] py-4 text-[16px] text-[#292B2F]">
+            <div className="flex items-center justify-between border-b border-[#E9E5DD] py-4 text-[17px] text-[#292B2F]">
               <Link href="/account" onClick={() => setOpen(false)}>
                 {displayName(user)}
               </Link>
@@ -119,7 +123,7 @@ export default function SiteHeader() {
                   setOpen(false);
                   logout();
                 }}
-                className="text-[14px] text-[#89857E] underline underline-offset-4"
+                className="text-[15px] text-[#89857E] underline underline-offset-4"
               >
                 로그아웃
               </button>
@@ -128,7 +132,7 @@ export default function SiteHeader() {
           <Link
             href="/preview"
             onClick={() => setOpen(false)}
-            className="mt-5 block bg-[#292B2F] py-3 text-center text-[15px] text-[#FAF9F6]"
+            className="mt-5 block bg-[#292B2F] py-3 text-center text-[16px] text-[#FAF9F6]"
           >
             청첩장 만들기
           </Link>

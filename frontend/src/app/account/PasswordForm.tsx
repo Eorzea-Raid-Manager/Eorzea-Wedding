@@ -6,8 +6,8 @@ import { changePassword } from "@/lib/auth/api";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
 const input =
-  "block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-3 text-[16px] text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
-const label = "mb-1 block text-[12px] text-[#89857E]";
+  "block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-3 text-[17px] text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
+const label = "mb-1 block text-[14px] text-[#89857E]";
 
 /** 로그인한 상태에서 비밀번호를 바꾼다. 소셜로만 가입한 계정은 재설정 링크로 안내한다. */
 export default function PasswordForm() {
@@ -20,8 +20,8 @@ export default function PasswordForm() {
   if (!user.hasPassword) {
     return (
       <section className="mt-10 border-t border-[#E9E5DD] pt-8">
-        <h2 className="text-[16px] font-semibold text-[#292B2F]">비밀번호</h2>
-        <p className="mt-2 text-[13px] leading-6 text-[#89857E]">
+        <h2 className="text-[17px] font-semibold text-[#292B2F]">비밀번호</h2>
+        <p className="mt-2 text-[14px] leading-6 text-[#89857E]">
           비밀번호 없이 가입한 계정입니다. 비밀번호로도 로그인하고 싶다면{" "}
           <Link href="/forgot-password" className="underline underline-offset-4">
             비밀번호 재설정
@@ -64,7 +64,7 @@ export default function PasswordForm() {
 
   return (
     <section className="mt-10 border-t border-[#E9E5DD] pt-8">
-      <h2 className="text-[16px] font-semibold text-[#292B2F]">비밀번호 바꾸기</h2>
+      <h2 className="text-[17px] font-semibold text-[#292B2F]">비밀번호 바꾸기</h2>
       <form onSubmit={onSubmit} className="mt-4" noValidate>
         <label htmlFor="pw-current" className={label}>
           현재 비밀번호
@@ -88,14 +88,14 @@ export default function PasswordForm() {
           <button
             type="submit"
             disabled={busy}
-            className="bg-[#292B2F] px-5 py-2 text-[14px] text-[#FAF9F6] disabled:opacity-50"
+            className="bg-[#292B2F] px-5 py-2 text-[15px] text-[#FAF9F6] disabled:opacity-50"
           >
             {busy ? "바꾸는 중…" : "비밀번호 바꾸기"}
           </button>
           {msg && (
             <span
               role={msg.error ? "alert" : "status"}
-              className={`text-[13px] ${msg.error ? "text-[#A33B2F]" : "text-[#89857E]"}`}
+              className={`text-[14px] ${msg.error ? "text-[#A33B2F]" : "text-[#89857E]"}`}
             >
               {msg.text}
             </span>

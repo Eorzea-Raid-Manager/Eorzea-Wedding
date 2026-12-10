@@ -18,11 +18,11 @@ export function RequireLogin({ children }: { children: ReactNode }) {
     return (
       <main className={wrap}>
         <h1 className="font-serif-kr text-[28px] text-[#292B2F]">언약시트</h1>
-        <p className="mt-4 text-[15px] leading-7 text-[#5E5A54]">
+        <p className="mt-4 text-[16px] leading-7 text-[#5E5A54]">
           언약시트는 로그인한 사람만 볼 수 있습니다. 모집글은 익명이고, 캐릭터명과 오픈카톡 링크는 지원을 수락한 사람에게만
           보입니다.
         </p>
-        <Link href={loginHref(pathname)} className="mt-6 inline-block text-[15px] underline underline-offset-4">
+        <Link href={loginHref(pathname)} className="mt-6 inline-block text-[16px] underline underline-offset-4">
           로그인
         </Link>
       </main>
@@ -79,8 +79,8 @@ export function SheetFacts({ schema, sheet }: { schema: Schema; sheet: Sheet }) 
               f.type === "TEXT" ? String(v) : Array.isArray(v) ? v.map((x) => labelOf(schema, f.key, x)).join(", ") : labelOf(schema, f.key, v);
             return (
               <div key={f.key} className="grid gap-1 border-b border-[#E9E5DD] py-3 md:grid-cols-[180px_1fr] md:gap-6">
-                <dt className="text-[13px] text-[#89857E]">{f.label}</dt>
-                <dd className="whitespace-pre-wrap break-words text-[15px] leading-7 text-[#292B2F]">{text}</dd>
+                <dt className="text-[14px] text-[#89857E]">{f.label}</dt>
+                <dd className="whitespace-pre-wrap break-words text-[16px] leading-7 text-[#292B2F]">{text}</dd>
               </div>
             );
           })
@@ -89,7 +89,7 @@ export function SheetFacts({ schema, sheet }: { schema: Schema; sheet: Sheet }) 
         return (
           <section key={section.no} className="mt-10">
             <h2 className="font-serif-kr text-[18px] text-[#292B2F]">
-              <span className="mr-2 text-[13px] text-[#B99B68]">{String(section.no).padStart(2, "0")}</span>
+              <span className="mr-2 text-[14px] text-[#B99B68]">{String(section.no).padStart(2, "0")}</span>
               {section.title}
             </h2>
             <dl className="mt-3 border-t border-[#292B2F]">{rows}</dl>
@@ -100,17 +100,17 @@ export function SheetFacts({ schema, sheet }: { schema: Schema; sheet: Sheet }) 
   );
 }
 
-export const btn = "h-10 bg-[#292B2F] px-5 text-[14px] text-[#E9E5DD] disabled:opacity-50";
-export const btnLine = "h-10 border border-[#292B2F] px-5 text-[14px] text-[#292B2F] disabled:opacity-50";
+export const btn = "h-11 bg-[#292B2F] px-5 text-[15px] text-[#E9E5DD] disabled:opacity-50";
+export const btnLine = "h-11 border border-[#292B2F] px-5 text-[15px] text-[#292B2F] disabled:opacity-50";
 export const textInput =
-  "block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-2 text-[15px] text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
+  "block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-2 text-[16px] text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
 export const areaInput =
-  "block w-full border border-[#D8CFC0] bg-transparent p-3 text-[15px] leading-7 text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
+  "block w-full border border-[#D8CFC0] bg-transparent p-3 text-[16px] leading-7 text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
 
 /** 지원이 수락된 뒤 첫 만남 안내. 모집자와 지원자 양쪽에 보여 준다. */
 export function AfterAcceptGuide({ role }: { role: "owner" | "applicant" }) {
   return (
-    <div className="mt-3 border-l-2 border-[#B99B68] pl-3 text-[13px] leading-6 text-[#5E5A54]">
+    <div className="mt-3 border-l-2 border-[#B99B68] pl-3 text-[14px] leading-6 text-[#5E5A54]">
       <p className="font-semibold text-[#292B2F]">첫 만남 전에</p>
       <ol className="mt-1 list-decimal pl-4">
         <li>오픈카톡으로 먼저 인사하고, 서로의 캐릭터명이 맞는지 확인하세요.</li>
@@ -131,7 +131,7 @@ export function AfterAcceptGuide({ role }: { role: "owner" | "applicant" }) {
 export function MatchBadge({ match, detail = false }: { match: Match | null; detail?: boolean }) {
   if (!match) return null;
   return (
-    <span className="text-[12px] text-[#5E5A54]">
+    <span className="text-[14px] text-[#5E5A54]">
       <span className="font-semibold text-[#8A6E43]">일치 {match.percent}%</span>
       <span className="ml-1 text-[#89857E]">
         ({match.matched}/{match.total})

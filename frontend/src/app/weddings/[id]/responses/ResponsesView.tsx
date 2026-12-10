@@ -85,8 +85,8 @@ export default function ResponsesView() {
   if (user === null) {
     return (
       <main className={wrap}>
-        <p className="text-[15px] text-[#292B2F]">로그인이 필요합니다.</p>
-        <Link href={loginHref(pathname)} className="mt-4 inline-block text-[15px] underline underline-offset-4">
+        <p className="text-[16px] text-[#292B2F]">로그인이 필요합니다.</p>
+        <Link href={loginHref(pathname)} className="mt-4 inline-block text-[16px] underline underline-offset-4">
           로그인
         </Link>
       </main>
@@ -105,13 +105,13 @@ export default function ResponsesView() {
     : [];
   return (
     <main className={wrap}>
-      <Link href="/my" className="text-[13px] text-[#89857E] underline underline-offset-4">
+      <Link href="/my" className="text-[14px] text-[#89857E] underline underline-offset-4">
         내 청첩장
       </Link>
       <h1 className="mt-3 text-[24px] font-semibold text-[#292B2F]">참석 회신과 방명록</h1>
 
       {error && (
-        <p role="alert" className="mt-6 text-[14px] text-[#A33B2F]">
+        <p role="alert" className="mt-6 text-[15px] text-[#A33B2F]">
           {error}
         </p>
       )}
@@ -125,14 +125,14 @@ export default function ResponsesView() {
             ["미정", `${s.undecided}명`],
           ].map(([label, value]) => (
             <div key={label}>
-              <dt className="text-[12px] text-[#89857E]">{label}</dt>
+              <dt className="text-[14px] text-[#89857E]">{label}</dt>
               <dd className="mt-1 text-[22px] text-[#292B2F]">{value}</dd>
             </div>
           ))}
         </dl>
       )}
       {s && (
-        <p className="mt-3 text-[12px] text-[#89857E]">
+        <p className="mt-3 text-[14px] text-[#89857E]">
           예상 인원은 참석한 분과 함께 오는 인원을 더한 숫자입니다.
         </p>
       )}
@@ -140,11 +140,11 @@ export default function ResponsesView() {
       {data && data.items.length > 0 && (
         <>
           <p className="mt-8">
-            <a href={`/api/weddings/${weddingId}/responses.csv`} className="text-[14px] underline underline-offset-4">
+            <a href={`/api/weddings/${weddingId}/responses.csv`} className="text-[15px] underline underline-offset-4">
               CSV로 내려받기
             </a>
           </p>
-          <div role="group" aria-label="회신 보기" className="mt-6 flex gap-5 text-[14px]">
+          <div role="group" aria-label="회신 보기" className="mt-6 flex gap-5 text-[15px]">
             {filters.map((f) => (
               <button
                 key={f.id}
@@ -161,15 +161,15 @@ export default function ResponsesView() {
             {shown.map((r) => (
               <li key={r.id} className="border-b border-[#E9E5DD] py-4">
                 <div className="flex items-baseline gap-3">
-                  <span className="text-[16px] text-[#292B2F]">{r.guestName}</span>
-                  {r.world && <span className="text-[13px] text-[#89857E]">{r.world}</span>}
-                  <span className="ml-auto text-[13px] text-[#292B2F]">
+                  <span className="text-[17px] text-[#292B2F]">{r.guestName}</span>
+                  {r.world && <span className="text-[14px] text-[#89857E]">{r.world}</span>}
+                  <span className="ml-auto text-[14px] text-[#292B2F]">
                     {STATUS[r.attendanceStatus]}
                     {r.attendanceStatus === "attending" && r.companionCount > 0 ? ` +${r.companionCount}` : ""}
                   </span>
                 </div>
-                {r.message && <p className="mt-2 whitespace-pre-wrap text-[14px] leading-6 text-[#292B2F]">{r.message}</p>}
-                <div className="mt-2 flex items-center gap-4 text-[12px] text-[#89857E]">
+                {r.message && <p className="mt-2 whitespace-pre-wrap text-[15px] leading-6 text-[#292B2F]">{r.message}</p>}
+                <div className="mt-2 flex items-center gap-4 text-[14px] text-[#89857E]">
                   {formatTime(r.createdAt)}
                   <button type="button" onClick={() => remove(r)} className="underline underline-offset-4">
                     삭제
@@ -181,27 +181,27 @@ export default function ResponsesView() {
         </>
       )}
       {data && data.items.length === 0 && (
-        <p className="mt-8 text-[14px] text-[#89857E]">아직 받은 회신이 없습니다. 청첩장을 공개하고 주소를 보내 보세요.</p>
+        <p className="mt-8 text-[15px] text-[#89857E]">아직 받은 회신이 없습니다. 청첩장을 공개하고 주소를 보내 보세요.</p>
       )}
 
       <h2 className="mt-16 text-[18px] font-semibold text-[#292B2F]">방명록</h2>
       {book && book.length === 0 && (
-        <p className="mt-4 text-[14px] text-[#89857E]">아직 남겨진 방명록이 없습니다.</p>
+        <p className="mt-4 text-[15px] text-[#89857E]">아직 남겨진 방명록이 없습니다.</p>
       )}
       {book && book.length > 0 && (
         <ul className="mt-4 border-t border-[#E9E5DD]">
           {book.map((e) => (
             <li key={e.id} className="border-b border-[#E9E5DD] py-4">
               <div className="flex items-baseline gap-3">
-                <span className="text-[16px] text-[#292B2F]">{e.authorName}</span>
-                {e.world && <span className="text-[13px] text-[#89857E]">{e.world}</span>}
-                <span className="ml-auto flex gap-3 text-[12px] text-[#A33B2F]">
+                <span className="text-[17px] text-[#292B2F]">{e.authorName}</span>
+                {e.world && <span className="text-[14px] text-[#89857E]">{e.world}</span>}
+                <span className="ml-auto flex gap-3 text-[14px] text-[#A33B2F]">
                   {e.reportCount > 0 && <span>신고 {e.reportCount}건</span>}
                   {e.visibility === "hidden" && <span>숨김</span>}
                 </span>
               </div>
-              <p className="mt-2 whitespace-pre-wrap text-[14px] leading-6 text-[#292B2F]">{e.content}</p>
-              <div className="mt-2 flex items-center gap-4 text-[12px] text-[#89857E]">
+              <p className="mt-2 whitespace-pre-wrap text-[15px] leading-6 text-[#292B2F]">{e.content}</p>
+              <div className="mt-2 flex items-center gap-4 text-[14px] text-[#89857E]">
                 {formatTime(e.createdAt)}
                 <button type="button" onClick={() => toggleHidden(e)} className="underline underline-offset-4">
                   {e.visibility === "visible" ? "숨기기" : "다시 보이기"}

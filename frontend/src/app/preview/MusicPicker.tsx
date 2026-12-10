@@ -57,18 +57,18 @@ export default function MusicPicker({
               role="radio"
               aria-checked={on}
               onClick={() => onChange(id)}
-              style={{ flex: 1, textAlign: "left", padding: "7px 0 7px 12px", background: "none", border: 0, cursor: "pointer", color: INK, fontSize: 14 }}
+              style={{ flex: 1, textAlign: "left", padding: "7px 0 7px 12px", background: "none", border: 0, cursor: "pointer", color: INK, fontSize: 15 }}
             >
               <strong style={{ fontWeight: on ? 600 : 500 }}>{info.label}</strong>
-              {info.title && <span style={{ marginLeft: 8, fontSize: 12, color: MUTED }}>{info.title}</span>}
-              <span style={{ display: "block", fontSize: 12, color: MUTED, lineHeight: 1.6 }}>{info.mood}</span>
+              {info.title && <span style={{ marginLeft: 8, fontSize: 14, color: MUTED }}>{info.title}</span>}
+              <span style={{ display: "block", fontSize: 14, color: MUTED, lineHeight: 1.6 }}>{info.mood}</span>
             </button>
             {id !== "none" && (
               <button
                 type="button"
                 onClick={() => toggleListen(id)}
                 aria-label={`${info.label} ${listening === id ? "멈추기" : "들어 보기"}`}
-                style={{ marginTop: 8, padding: "4px 0", background: "none", border: 0, color: INK, fontSize: 12, textDecoration: "underline", textUnderlineOffset: 3, cursor: "pointer", whiteSpace: "nowrap" }}
+                style={{ marginTop: 8, padding: "4px 0", background: "none", border: 0, color: INK, fontSize: 14, textDecoration: "underline", textUnderlineOffset: 3, cursor: "pointer", whiteSpace: "nowrap" }}
               >
                 {listening === id ? "멈추기" : "들어 보기"}
               </button>
@@ -76,7 +76,7 @@ export default function MusicPicker({
           </div>
         );
       })}
-      <p style={{ fontSize: 12, color: MUTED, lineHeight: 1.7, margin: "10px 0 0 14px" }}>
+      <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.7, margin: "10px 0 0 14px" }}>
         하객이 첫 화면을 누르면 음악이 시작되고, 화면 오른쪽 아래의 버튼으로 끌 수 있습니다. 곡 이름과 한 줄 소개가
         잠깐 나타나며 &lsquo;AI로 만든 음악&rsquo;임을 함께 알립니다.
       </p>

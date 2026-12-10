@@ -6,7 +6,7 @@ export const LINE = "#D8CFC0";
 
 export const labelStyle: CSSProperties = {
   display: "block",
-  fontSize: 12,
+  fontSize: 14,
   color: MUTED,
   margin: "0 0 6px",
 };
@@ -18,7 +18,7 @@ export const fieldStyle: CSSProperties = {
   borderBottom: `1px solid ${LINE}`,
   background: "transparent",
   color: INK,
-  fontSize: 14,
+  fontSize: 15,
   fontFamily: "inherit",
   outline: "none",
   borderRadius: 0,
@@ -31,7 +31,7 @@ export const linkButton: CSSProperties = {
   border: 0,
   background: "none",
   color: INK,
-  fontSize: 13,
+  fontSize: 14,
   textDecoration: "underline",
   textUnderlineOffset: 3,
   cursor: "pointer",
@@ -42,6 +42,6 @@ export const solidButton: CSSProperties = {
   border: 0,
   background: INK,
   color: "#FAF9F6",
-  fontSize: 13,
+  fontSize: 14,
   cursor: "pointer",
 };

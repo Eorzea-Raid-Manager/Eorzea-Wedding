@@ -39,12 +39,12 @@ export default function ReportInvitation({ slug }: { slug: string }) {
   }
 
   if (done) {
-    return <p className="mt-3 text-center text-[12px] text-[#4A4741]">신고를 받았습니다. 운영자가 확인합니다.</p>;
+    return <p className="mt-3 text-center text-[14px] text-[#4A4741]">신고를 받았습니다. 운영자가 확인합니다.</p>;
   }
 
   if (!open) {
     return (
-      <p className="mt-3 text-center text-[12px]">
+      <p className="mt-3 text-center text-[14px]">
         <button type="button" onClick={() => setOpen(true)} className="text-[#89857E] underline underline-offset-4">
           이 청첩장 신고하기
         </button>
@@ -53,15 +53,15 @@ export default function ReportInvitation({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="mx-auto mt-4 max-w-[360px] px-6 text-left text-[13px] text-[#4A4741]">
-      <label htmlFor="report-reason" className="block text-[12px] text-[#89857E]">
+    <div className="mx-auto mt-4 max-w-[360px] px-6 text-left text-[14px] text-[#4A4741]">
+      <label htmlFor="report-reason" className="block text-[14px] text-[#89857E]">
         신고 사유
       </label>
       <select
         id="report-reason"
         value={reason}
         onChange={(e) => setReason(e.target.value)}
-        className="mt-1 block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-2 text-[14px] outline-none"
+        className="mt-1 block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-2 text-[15px] outline-none"
       >
         {Object.entries(REPORT_REASONS).map(([value, label]) => (
           <option key={value} value={value}>
@@ -69,7 +69,7 @@ export default function ReportInvitation({ slug }: { slug: string }) {
           </option>
         ))}
       </select>
-      <label htmlFor="report-detail" className="mt-4 block text-[12px] text-[#89857E]">
+      <label htmlFor="report-detail" className="mt-4 block text-[14px] text-[#89857E]">
         내용 (선택, 300자까지)
       </label>
       <textarea
@@ -78,9 +78,9 @@ export default function ReportInvitation({ slug }: { slug: string }) {
         onChange={(e) => setDetail(e.target.value)}
         maxLength={300}
         rows={3}
-        className="mt-1 block w-full resize-none border-0 border-b border-[#D8CFC0] bg-transparent py-2 text-[14px] outline-none"
+        className="mt-1 block w-full resize-none border-0 border-b border-[#D8CFC0] bg-transparent py-2 text-[15px] outline-none"
       />
-      <p aria-live="polite" className="mt-2 min-h-[1.25rem] text-[12px] text-[#A33B2F]">
+      <p aria-live="polite" className="mt-2 min-h-[1.25rem] text-[14px] text-[#A33B2F]">
         {error}
       </p>
       <div className="mt-2 flex gap-5">

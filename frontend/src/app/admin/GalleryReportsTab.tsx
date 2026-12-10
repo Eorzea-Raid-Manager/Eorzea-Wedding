@@ -42,13 +42,13 @@ export default function GalleryReportsTab() {
 
   return (
     <section>
-      <p className="text-[13px] text-[#89857E]">처리하지 않은 갤러리 신고만 보입니다.</p>
+      <p className="text-[14px] text-[#89857E]">처리하지 않은 갤러리 신고만 보입니다.</p>
       {error && (
-        <p role="alert" className="mt-4 text-[14px] text-[#A33B2F]">
+        <p role="alert" className="mt-4 text-[15px] text-[#A33B2F]">
           {error}
         </p>
       )}
-      {reports && reports.length === 0 && <p className="mt-8 text-[14px] text-[#89857E]">처리할 신고가 없습니다.</p>}
+      {reports && reports.length === 0 && <p className="mt-8 text-[15px] text-[#89857E]">처리할 신고가 없습니다.</p>}
       {reports && reports.length > 0 && (
         <ul className="mt-6 border-t border-[#E9E5DD]">
           {reports.map((r) => (
@@ -56,15 +56,15 @@ export default function GalleryReportsTab() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={imageUrl(r.postId)} alt="신고된 사진" className="w-full max-w-[220px] self-start" />
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[13px] text-[#89857E]">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[14px] text-[#89857E]">
                   <span className="text-[#292B2F]">{reasonLabel(r.reason)}</span>
                   <span>{formatTime(r.createdAt)}</span>
                   <span>올린 사람 {r.nickname}</span>
                   {r.postHidden && <span className="text-[#A33B2F]">숨김 상태</span>}
                 </div>
-                {r.caption && <p className="mt-2 text-[14px] text-[#292B2F]">설명: {r.caption}</p>}
-                {r.detail && <p className="mt-2 whitespace-pre-wrap text-[14px] leading-6 text-[#4A4741]">신고 내용: {r.detail}</p>}
-                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
+                {r.caption && <p className="mt-2 text-[15px] text-[#292B2F]">설명: {r.caption}</p>}
+                {r.detail && <p className="mt-2 whitespace-pre-wrap text-[15px] leading-6 text-[#4A4741]">신고 내용: {r.detail}</p>}
+                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[14px]">
                   {!r.postHidden && (
                     <button
                       type="button"

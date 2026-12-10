@@ -106,8 +106,8 @@ function Inner() {
   if (!Number.isInteger(sheetId) || missing) {
     return (
       <main className={wrap}>
-        <p className="text-[15px] text-[#292B2F]">찾을 수 없는 글입니다. 내려갔거나 삭제되었을 수 있습니다.</p>
-        <Link href="/sheets" className="mt-4 inline-block text-[15px] underline underline-offset-4">
+        <p className="text-[16px] text-[#292B2F]">찾을 수 없는 글입니다. 내려갔거나 삭제되었을 수 있습니다.</p>
+        <Link href="/sheets" className="mt-4 inline-block text-[16px] underline underline-offset-4">
           언약시트 목록
         </Link>
       </main>
@@ -116,7 +116,7 @@ function Inner() {
   if (!sheet || !schema) {
     return (
       <main className={wrap}>
-        {error ? <p role="alert" className="text-[14px] text-[#A33B2F]">{error}</p> : null}
+        {error ? <p role="alert" className="text-[15px] text-[#A33B2F]">{error}</p> : null}
       </main>
     );
   }
@@ -125,13 +125,13 @@ function Inner() {
 
   return (
     <main className={wrap}>
-      <Link href="/sheets" className="text-[13px] text-[#89857E] underline underline-offset-4">
+      <Link href="/sheets" className="text-[14px] text-[#89857E] underline underline-offset-4">
         언약시트 목록
       </Link>
       <h1 className="mt-3 font-serif-kr text-[28px] leading-tight text-[#292B2F] md:text-[34px]">
         {headline(schema, sheet.content)}
       </h1>
-      <p className="mt-2 text-[13px] text-[#89857E]">
+      <p className="mt-2 text-[14px] text-[#89857E]">
         <span className={sheet.status === "open" ? "text-[#8A6E43]" : "text-[#A33B2F]"}>{STATUS_LABEL[sheet.status]}</span>
         {sheet.mine && " · 내 글"}
         {sheet.mine && !sheet.published && " · 아직 올리지 않음"}
@@ -142,10 +142,10 @@ function Inner() {
           <MatchBadge match={sheet.match} detail />
         </p>
       )}
-      <p className="mt-4 border-l-2 border-[#B99B68] pl-3 text-[13px] leading-6 text-[#5E5A54]">{SAFETY}</p>
+      <p className="mt-4 border-l-2 border-[#B99B68] pl-3 text-[14px] leading-6 text-[#5E5A54]">{SAFETY}</p>
 
       {error && (
-        <p role="alert" className="mt-4 text-[14px] text-[#A33B2F]">
+        <p role="alert" className="mt-4 text-[15px] text-[#A33B2F]">
           {error}
         </p>
       )}
@@ -163,8 +163,8 @@ function Inner() {
         <section className="mt-8 border-y border-[#292B2F] py-6" aria-label="지원">
           {sheet.reveal ? (
             <div>
-              <p className="text-[15px] font-semibold text-[#292B2F]">지원이 수락되었습니다.</p>
-              <dl className="mt-3 grid gap-1 text-[15px] md:grid-cols-[120px_1fr]">
+              <p className="text-[16px] font-semibold text-[#292B2F]">지원이 수락되었습니다.</p>
+              <dl className="mt-3 grid gap-1 text-[16px] md:grid-cols-[120px_1fr]">
                 <dt className="text-[#89857E]">모집자 캐릭터명</dt>
                 <dd className="text-[#292B2F]">{sheet.reveal.characterName}</dd>
                 <dt className="text-[#89857E]">오픈카톡</dt>
@@ -180,26 +180,26 @@ function Inner() {
             </div>
           ) : app ? (
             <div>
-              <p className="text-[15px] text-[#292B2F]">내 지원: {APPLICATION_LABEL[app.status] ?? app.status}</p>
+              <p className="text-[16px] text-[#292B2F]">내 지원: {APPLICATION_LABEL[app.status] ?? app.status}</p>
               {app.status !== "accepted" && (
-                <button type="button" onClick={onWithdraw} disabled={busy} className="mt-3 text-[13px] text-[#89857E] underline underline-offset-4">
+                <button type="button" onClick={onWithdraw} disabled={busy} className="mt-3 text-[14px] text-[#89857E] underline underline-offset-4">
                   지원 취소
                 </button>
               )}
             </div>
           ) : sheet.status === "open" ? (
             <form onSubmit={onApply} className="space-y-5">
-              <p className="text-[15px] font-semibold text-[#292B2F]">지원하기</p>
+              <p className="text-[16px] font-semibold text-[#292B2F]">지원하기</p>
               <VerifyBanner />
               <label className="block">
-                <span className="text-[12px] text-[#89857E]">내 캐릭터명 (수락되기 전에는 모집자에게 보이지 않습니다)</span>
+                <span className="text-[14px] text-[#89857E]">내 캐릭터명 (수락되기 전에는 모집자에게 보이지 않습니다)</span>
                 <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required className={textInput} />
               </label>
               <label className="block">
-                <span className="text-[12px] text-[#89857E]">모집자에게 전할 말 (선택)</span>
+                <span className="text-[14px] text-[#89857E]">모집자에게 전할 말 (선택)</span>
                 <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={500} rows={4} className={areaInput} />
               </label>
-              <label className="flex items-start gap-2 text-[14px] leading-6 text-[#292B2F]">
+              <label className="flex items-start gap-2 text-[15px] leading-6 text-[#292B2F]">
                 <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-1 h-4 w-4 accent-[#292B2F]" />
                 성인입니다. 인게임과 음성 채팅 안에서만 교류하겠습니다.
               </label>
@@ -208,7 +208,7 @@ function Inner() {
               </button>
             </form>
           ) : (
-            <p className="text-[15px] text-[#5E5A54]">지금은 지원을 받지 않는 글입니다.</p>
+            <p className="text-[16px] text-[#5E5A54]">지금은 지원을 받지 않는 글입니다.</p>
           )}
         </section>
       )}
@@ -229,18 +229,18 @@ function Inner() {
       {!sheet.mine && (
         <div className="mt-12 border-t border-[#E9E5DD] pt-6">
           {reported ? (
-            <p className="text-[13px] text-[#5E5A54]">신고를 받았습니다. 운영자가 확인합니다.</p>
+            <p className="text-[14px] text-[#5E5A54]">신고를 받았습니다. 운영자가 확인합니다.</p>
           ) : reporting ? (
             <form onSubmit={onReport} className="space-y-3">
-              <p className="text-[14px] font-semibold text-[#292B2F]">이 글 신고하기</p>
-              <select value={reason} onChange={(e) => setReason(e.target.value)} className="h-10 w-full border border-[#D8CFC0] bg-transparent px-2 text-[14px]">
+              <p className="text-[15px] font-semibold text-[#292B2F]">이 글 신고하기</p>
+              <select value={reason} onChange={(e) => setReason(e.target.value)} className="h-10 w-full border border-[#D8CFC0] bg-transparent px-2 text-[15px]">
                 {REPORT_REASONS.map(([v, l]) => (
                   <option key={v} value={v}>
                     {l}
                   </option>
                 ))}
               </select>
-              <textarea value={detail} onChange={(e) => setDetail(e.target.value)} maxLength={300} rows={3} placeholder="자세한 내용 (선택)" className="w-full border border-[#D8CFC0] bg-transparent p-2 text-[14px]" />
+              <textarea value={detail} onChange={(e) => setDetail(e.target.value)} maxLength={300} rows={3} placeholder="자세한 내용 (선택)" className="w-full border border-[#D8CFC0] bg-transparent p-2 text-[15px]" />
               <div className="flex gap-3">
                 <button type="submit" disabled={busy} className={btn}>
                   신고하기
@@ -251,7 +251,7 @@ function Inner() {
               </div>
             </form>
           ) : (
-            <div className="flex gap-6 text-[13px] text-[#89857E]">
+            <div className="flex gap-6 text-[14px] text-[#89857E]">
               <button type="button" onClick={() => setReporting(true)} className="underline underline-offset-4">
                 이 글 신고하기
               </button>

@@ -36,8 +36,8 @@ export default function PrepareView() {
   if (user === null) {
     return (
       <main className={wrap}>
-        <p className="text-[15px] text-[#292B2F]">로그인이 필요합니다.</p>
-        <Link href={loginHref(pathname)} className="mt-4 inline-block text-[15px] underline underline-offset-4">
+        <p className="text-[16px] text-[#292B2F]">로그인이 필요합니다.</p>
+        <Link href={loginHref(pathname)} className="mt-4 inline-block text-[16px] underline underline-offset-4">
           로그인
         </Link>
       </main>
@@ -47,11 +47,11 @@ export default function PrepareView() {
 
   return (
     <main className={wrap}>
-      <Link href="/my" className="text-[13px] text-[#89857E] underline underline-offset-4">
+      <Link href="/my" className="text-[14px] text-[#89857E] underline underline-offset-4">
         내 청첩장
       </Link>
       <h1 className="mt-3 text-[24px] font-semibold text-[#292B2F]">예식 준비</h1>
-      <p className="mt-2 text-[13px] text-[#89857E]">
+      <p className="mt-2 text-[14px] text-[#89857E]">
         스크린샷 촬영 장소가 필요하다면{" "}
         <Link href="/spots" className="underline underline-offset-4">
           촬영 장소 목록

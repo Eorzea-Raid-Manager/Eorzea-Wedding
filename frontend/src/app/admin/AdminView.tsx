@@ -19,7 +19,7 @@ const wrap = "mx-auto w-full max-w-[720px] px-6 pb-24 pt-16 md:pt-24";
 function Stat({ label, value, warn }: { label: string; value: number; warn?: boolean }) {
   return (
     <div className="border-t border-[#E9E5DD] py-4">
-      <p className="text-[12px] text-[#89857E]">{label}</p>
+      <p className="text-[14px] text-[#89857E]">{label}</p>
       <p className={`mt-1 text-[28px] font-semibold tabular-nums ${warn && value > 0 ? "text-[#A33B2F]" : "text-[#292B2F]"}`}>
         {value}
       </p>
@@ -53,8 +53,8 @@ export default function AdminView() {
     return (
       <main className={wrap}>
         <h1 className="text-[24px] font-semibold text-[#292B2F]">운영</h1>
-        <p className="mt-3 text-[15px] text-[#89857E]">로그인이 필요합니다.</p>
-        <Link href={loginHref("/admin")} className="mt-6 inline-block text-[15px] underline underline-offset-4">
+        <p className="mt-3 text-[16px] text-[#89857E]">로그인이 필요합니다.</p>
+        <Link href={loginHref("/admin")} className="mt-6 inline-block text-[16px] underline underline-offset-4">
           로그인
         </Link>
       </main>
@@ -64,7 +64,7 @@ export default function AdminView() {
   if (denied) {
     return (
       <main className={wrap}>
-        <p className="text-[15px] text-[#89857E]">찾을 수 없는 페이지입니다.</p>
+        <p className="text-[16px] text-[#89857E]">찾을 수 없는 페이지입니다.</p>
       </main>
     );
   }
@@ -83,7 +83,7 @@ export default function AdminView() {
     <main className={wrap}>
       <h1 className="text-[24px] font-semibold text-[#292B2F]">운영</h1>
 
-      <nav aria-label="운영 메뉴" className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-b border-[#E9E5DD] pb-3 text-[14px]">
+      <nav aria-label="운영 메뉴" className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-b border-[#E9E5DD] pb-3 text-[15px]">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -102,7 +102,7 @@ export default function AdminView() {
       </nav>
 
       {error && (
-        <p role="alert" className="mt-6 text-[14px] text-[#A33B2F]">
+        <p role="alert" className="mt-6 text-[15px] text-[#A33B2F]">
           {error}
         </p>
       )}

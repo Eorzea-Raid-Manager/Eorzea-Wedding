@@ -18,7 +18,7 @@ export default function SamplesClient() {
   const chip = (on: boolean): React.CSSProperties => ({
     padding: "6px 0",
     marginRight: 18,
-    fontSize: 14,
+    fontSize: 15,
     background: "none",
     border: 0,
     borderBottom: `2px solid ${on ? "#292B2F" : "transparent"}`,
@@ -31,7 +31,7 @@ export default function SamplesClient() {
       <div className="mx-auto max-w-2xl px-5 py-12">
         <p
           style={{
-            fontSize: 12,
+            fontSize: 14,
             letterSpacing: "0.24em",
             color: "#B99B68",
             margin: "0 0 12px",
@@ -42,7 +42,7 @@ export default function SamplesClient() {
         <h1 style={{ fontSize: 24, fontWeight: 600, margin: "0 0 8px" }}>
           청첩장 샘플
         </h1>
-        <p style={{ fontSize: 14, color: "#89857E", margin: "0 0 32px" }}>
+        <p style={{ fontSize: 15, color: "#89857E", margin: "0 0 32px" }}>
           마음에 드는 샘플을 고르면 글과 사진만 바꿔서 완성할 수 있습니다.
         </p>
 
@@ -99,20 +99,20 @@ export default function SamplesClient() {
                 </div>
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontSize: 12, color: "#89857E", margin: 0 }}>
+                <p style={{ fontSize: 14, color: "#89857E", margin: 0 }}>
                   {String(TEMPLATES.indexOf(t) + 1).padStart(2, "0")}
                 </p>
                 <h2 style={{ fontSize: 20, fontWeight: 600, margin: "2px 0 8px" }}>
                   {t.name}
                 </h2>
-                <p style={{ fontSize: 13, color: "#89857E", margin: "0 0 4px" }}>
+                <p style={{ fontSize: 14, color: "#89857E", margin: "0 0 4px" }}>
                   {t.tags.join(" · ")}
                 </p>
-                <p style={{ fontSize: 13, margin: "0 0 14px" }}>{t.description}</p>
+                <p style={{ fontSize: 14, margin: "0 0 14px" }}>{t.description}</p>
                 <Link
                   href={`/preview/${t.id}`}
                   style={{
-                    fontSize: 14,
+                    fontSize: 15,
                     color: "#292B2F",
                     textDecoration: "underline",
                     textUnderlineOffset: 4,

@@ -46,8 +46,8 @@ const SOCIAL_ERRORS: Record<string, string> = {
 };
 
 const input =
-  "block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-3 text-[16px] text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
-const label = "mb-1 block text-[12px] text-[#89857E]";
+  "block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-3 text-[17px] text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
+const label = "mb-1 block text-[14px] text-[#89857E]";
 
 export default function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
@@ -131,7 +131,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     <main className="mx-auto w-full max-w-[420px] px-6 pb-24 pt-16 md:pt-24">
       <p className="font-display text-[18px] italic text-[#B99B68]">{copy.en}</p>
       <h1 className="font-serif-kr mt-2 text-[32px] font-medium leading-tight text-[#292B2F]">{copy.title}</h1>
-      <p className="mt-3 text-[14px] leading-relaxed text-[#89857E]">{copy.lead}</p>
+      <p className="mt-3 text-[15px] leading-relaxed text-[#89857E]">{copy.lead}</p>
 
       <form onSubmit={onSubmit} className="mt-10" noValidate>
         <div className="mb-7">
@@ -172,7 +172,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
 
         {mode === "signup" && (
           <div className="mb-3">
-            <label className="flex items-start gap-3 text-[13px] leading-6 text-[#4A4741]">
+            <label className="flex items-start gap-3 text-[14px] leading-6 text-[#4A4741]">
               <input
                 type="checkbox"
                 name="agree"
@@ -196,7 +196,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
 
         <div aria-live="polite" className="min-h-[1.5rem]">
           {[...(urlError ? [urlError] : []), ...errors].map((m) => (
-            <p key={m} className="text-[13px] text-[#A5483F]">
+            <p key={m} className="text-[14px] text-[#A5483F]">
               {m}
             </p>
           ))}
@@ -205,7 +205,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         <button
           type="submit"
           disabled={busy}
-          className="mt-4 w-full bg-[#292B2F] py-4 text-[15px] text-[#FAF9F6] hover:bg-[#3A3C41] disabled:opacity-60"
+          className="mt-4 w-full bg-[#292B2F] py-4 text-[16px] text-[#FAF9F6] hover:bg-[#3A3C41] disabled:opacity-60"
         >
           {busy ? "처리 중…" : copy.submit}
         </button>
@@ -217,11 +217,11 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             <>
               <span
                 aria-disabled="true"
-                className="flex h-11 w-full items-center justify-center border border-[#D8CFC0] text-[14px] text-[#B5B0A6]"
+                className="flex h-11 w-full items-center justify-center border border-[#D8CFC0] text-[15px] text-[#B5B0A6]"
               >
                 Google 계정으로 가입하기
               </span>
-              <p className="mt-2 text-[12px] text-[#89857E]">위의 약관 동의에 체크하면 쓸 수 있어요.</p>
+              <p className="mt-2 text-[14px] text-[#89857E]">위의 약관 동의에 체크하면 쓸 수 있어요.</p>
             </>
           ) : (
             <GoogleButton
@@ -233,14 +233,14 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       )}
 
       {mode === "login" && (
-        <p className="mt-6 text-[13px] text-[#89857E]">
+        <p className="mt-6 text-[14px] text-[#89857E]">
           <Link href="/forgot-password" className="underline underline-offset-4">
             비밀번호를 잊으셨나요?
           </Link>
         </p>
       )}
 
-      <p className="mt-8 text-[13px] text-[#89857E]">
+      <p className="mt-8 text-[14px] text-[#89857E]">
         {copy.switchText}{" "}
         <Link href={loginHref(next, copy.switchLink)} className="text-[#292B2F] underline underline-offset-4">
           {copy.switchLabel}

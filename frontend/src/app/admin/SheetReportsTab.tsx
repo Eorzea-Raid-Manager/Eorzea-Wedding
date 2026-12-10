@@ -41,31 +41,31 @@ export default function SheetReportsTab({ onChanged }: { onChanged: () => void }
 
   return (
     <section>
-      <p className="text-[13px] text-[#89857E]">처리하지 않은 언약시트 신고만 보입니다.</p>
+      <p className="text-[14px] text-[#89857E]">처리하지 않은 언약시트 신고만 보입니다.</p>
       {error && (
-        <p role="alert" className="mt-4 text-[14px] text-[#A33B2F]">
+        <p role="alert" className="mt-4 text-[15px] text-[#A33B2F]">
           {error}
         </p>
       )}
-      {reports && reports.length === 0 && <p className="mt-8 text-[14px] text-[#89857E]">처리할 신고가 없습니다.</p>}
+      {reports && reports.length === 0 && <p className="mt-8 text-[15px] text-[#89857E]">처리할 신고가 없습니다.</p>}
       {reports && reports.length > 0 && (
         <ul className="mt-6 border-t border-[#E9E5DD]">
           {reports.map((r) => (
             <li key={r.id} className="border-b border-[#E9E5DD] py-5">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[13px] text-[#89857E]">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[14px] text-[#89857E]">
                 <span className="text-[#292B2F]">{reasonLabel(r.reason)}</span>
                 <span>{formatTime(r.createdAt)}</span>
                 {r.sheetHidden && <span className="text-[#A33B2F]">숨김 상태</span>}
               </div>
               {r.detail && (
-                <p className="mt-2 whitespace-pre-wrap text-[14px] leading-6 text-[#4A4741]">신고 내용: {r.detail}</p>
+                <p className="mt-2 whitespace-pre-wrap text-[15px] leading-6 text-[#4A4741]">신고 내용: {r.detail}</p>
               )}
-              <p className="mt-3 text-[14px] text-[#292B2F]">
+              <p className="mt-3 text-[15px] text-[#292B2F]">
                 {schema ? headline(schema, r.content) || "(내용 없음)" : "…"}
                 <Link
                   href={`/sheets/${r.sheetId}`}
                   target="_blank"
-                  className="ml-3 text-[12px] text-[#89857E] underline underline-offset-4"
+                  className="ml-3 text-[14px] text-[#89857E] underline underline-offset-4"
                 >
                   모집글 열기
                 </Link>
@@ -80,7 +80,7 @@ export default function SheetReportsTab({ onChanged }: { onChanged: () => void }
                   ))}
                 </div>
               )}
-              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[14px]">
                 {!r.sheetHidden && (
                   <button
                     type="button"

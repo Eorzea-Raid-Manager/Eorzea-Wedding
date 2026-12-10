@@ -43,7 +43,7 @@ function Inner() {
   return (
     <main className={wrap}>
       <h1 className="font-serif-kr text-[28px] text-[#292B2F]">내 언약시트</h1>
-      <div className="mt-6 flex gap-6 border-b border-[#D8CFC0] text-[15px]">
+      <div className="mt-6 flex gap-6 border-b border-[#D8CFC0] text-[16px]">
         {(
           [
             ["mine", "내가 쓴 글"],
@@ -90,14 +90,14 @@ function MineList({ schema }: { schema: Schema }) {
     };
   }, []);
 
-  if (error) return <p className="mt-6 text-[14px] text-[#A33B2F]">{error}</p>;
+  if (error) return <p className="mt-6 text-[15px] text-[#A33B2F]">{error}</p>;
   if (!items) return null;
   return (
     <div className="mt-6">
       <Link href="/sheets/new" className={`${btnLine} inline-flex items-center`}>
         모집글 쓰기
       </Link>
-      {items.length === 0 && <p className="mt-6 text-[14px] text-[#89857E]">아직 쓴 글이 없습니다.</p>}
+      {items.length === 0 && <p className="mt-6 text-[15px] text-[#89857E]">아직 쓴 글이 없습니다.</p>}
       <ul className="mt-6 divide-y divide-[#E4DCCE]">
         {items.map((s) => (
           <MineRow key={s.id} schema={schema} sheet={s} onChanged={reload} />
@@ -193,15 +193,15 @@ function MineRow({ schema, sheet, onChanged }: { schema: Schema; sheet: Sheet; o
   return (
     <li className="py-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <Link href={`/sheets/${sheet.id}`} className="text-[15px] text-[#292B2F] underline-offset-4 hover:underline">
+        <Link href={`/sheets/${sheet.id}`} className="text-[16px] text-[#292B2F] underline-offset-4 hover:underline">
           {headline(schema, sheet.content) || "(내용 없음)"}
         </Link>
-        <span className="text-[12px] text-[#89857E]">
+        <span className="text-[14px] text-[#89857E]">
           {sheet.hidden ? "운영자가 가림" : sheet.published ? "올라가 있음" : "임시저장"}
           {sheet.applicationCount ? ` · 지원 ${sheet.applicationCount}` : ""}
         </span>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-4 text-[13px]">
+      <div className="mt-3 flex flex-wrap items-center gap-4 text-[14px]">
         <label className="flex items-center gap-2 text-[#5E5A54]">
           모집 상태
           <select
@@ -232,13 +232,13 @@ function MineRow({ schema, sheet, onChanged }: { schema: Schema; sheet: Sheet; o
         </button>
       </div>
       {canBump && sheet.nextBumpAt && (
-        <p className="mt-2 text-[12px] text-[#89857E]">
+        <p className="mt-2 text-[14px] text-[#89857E]">
           끌어올리기는 하루에 한 번입니다. 다음 가능 시각: {new Date(sheet.nextBumpAt).toLocaleString("ko-KR")}
         </p>
       )}
-      {error && <p className="mt-2 text-[13px] text-[#A33B2F]">{error}</p>}
+      {error && <p className="mt-2 text-[14px] text-[#A33B2F]">{error}</p>}
       {open && apps && apps.length > 1 && (
-        <label className="mt-4 flex items-center gap-2 text-[13px] text-[#5E5A54]">
+        <label className="mt-4 flex items-center gap-2 text-[14px] text-[#5E5A54]">
           정렬
           <select
             value={sort}
@@ -252,10 +252,10 @@ function MineRow({ schema, sheet, onChanged }: { schema: Schema; sheet: Sheet; o
       )}
       {open && apps && (
         <ul className="mt-4 space-y-3 border-l-2 border-[#E4DCCE] pl-4">
-          {apps.length === 0 && <li className="text-[13px] text-[#89857E]">받은 지원이 없습니다.</li>}
+          {apps.length === 0 && <li className="text-[14px] text-[#89857E]">받은 지원이 없습니다.</li>}
           {apps.map((a) => (
-            <li key={a.id} className="text-[14px] leading-6 text-[#292B2F]">
-              <span className="text-[12px] text-[#89857E]">
+            <li key={a.id} className="text-[15px] leading-6 text-[#292B2F]">
+              <span className="text-[14px] text-[#89857E]">
                 {APPLICATION_LABEL[a.status]}
                 {a.characterName ? ` · ${a.characterName}` : ""}
               </span>
@@ -265,7 +265,7 @@ function MineRow({ schema, sheet, onChanged }: { schema: Schema; sheet: Sheet; o
                 </p>
               )}
               <p className="whitespace-pre-wrap">{a.message || "(남긴 말 없음)"}</p>
-              <div className="mt-1 flex flex-wrap gap-4 text-[13px]">
+              <div className="mt-1 flex flex-wrap gap-4 text-[14px]">
                 {a.status === "pending" && (
                   <>
                     <button type="button" onClick={() => decide(a, true)} className="underline underline-offset-4">
@@ -319,21 +319,21 @@ function AppliedList({ schema }: { schema: Schema }) {
     setItems((cur) => (cur ? cur.filter((x) => x.applicationId !== a.applicationId) : cur));
   }
 
-  if (error) return <p className="mt-6 text-[14px] text-[#A33B2F]">{error}</p>;
+  if (error) return <p className="mt-6 text-[15px] text-[#A33B2F]">{error}</p>;
   if (!items) return null;
-  if (items.length === 0) return <p className="mt-6 text-[14px] text-[#89857E]">지원한 글이 없습니다.</p>;
+  if (items.length === 0) return <p className="mt-6 text-[15px] text-[#89857E]">지원한 글이 없습니다.</p>;
   return (
     <ul className="mt-6 divide-y divide-[#E4DCCE]">
       {items.map((a) => (
         <li key={a.applicationId} className="py-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <Link href={`/sheets/${a.sheet.id}`} className="text-[15px] text-[#292B2F] underline-offset-4 hover:underline">
+            <Link href={`/sheets/${a.sheet.id}`} className="text-[16px] text-[#292B2F] underline-offset-4 hover:underline">
               {headline(schema, a.sheet.content) || "(내용 없음)"}
             </Link>
-            <span className="text-[12px] text-[#89857E]">{APPLICATION_LABEL[a.status]}</span>
+            <span className="text-[14px] text-[#89857E]">{APPLICATION_LABEL[a.status]}</span>
           </div>
           {a.status === "accepted" && a.sheet.reveal && (
-            <p className="mt-2 text-[14px] leading-6 text-[#292B2F]">
+            <p className="mt-2 text-[15px] leading-6 text-[#292B2F]">
               캐릭터명 {a.sheet.reveal.characterName}
               {a.sheet.reveal.kakaoUrl && (
                 <>
@@ -347,7 +347,7 @@ function AppliedList({ schema }: { schema: Schema }) {
           )}
           {a.status === "accepted" && a.sheet.reveal && <AfterAcceptGuide role="applicant" />}
           {a.status === "pending" && (
-            <button type="button" onClick={() => withdraw(a)} className="mt-2 text-[13px] text-[#89857E] underline underline-offset-4">
+            <button type="button" onClick={() => withdraw(a)} className="mt-2 text-[14px] text-[#89857E] underline underline-offset-4">
               지원 취소
             </button>
           )}
@@ -379,22 +379,22 @@ function BlockedList() {
     else setError(res.messages[0] ?? "해제하지 못했습니다.");
   }
 
-  if (error) return <p className="mt-6 text-[14px] text-[#A33B2F]">{error}</p>;
+  if (error) return <p className="mt-6 text-[15px] text-[#A33B2F]">{error}</p>;
   if (!items) return null;
   return (
     <div className="mt-6">
-      <p className="text-[13px] leading-6 text-[#5E5A54]">
+      <p className="text-[14px] leading-6 text-[#5E5A54]">
         차단한 사람과는 서로의 모집글이 보이지 않고 지원도 할 수 없습니다. 누구인지는 표시되지 않습니다.
       </p>
-      {items.length === 0 && <p className="mt-4 text-[14px] text-[#89857E]">차단한 사람이 없습니다.</p>}
+      {items.length === 0 && <p className="mt-4 text-[15px] text-[#89857E]">차단한 사람이 없습니다.</p>}
       <ul className="mt-4 divide-y divide-[#E4DCCE]">
         {items.map((b, i) => (
-          <li key={b.id} className="flex items-baseline justify-between py-3 text-[14px] text-[#292B2F]">
+          <li key={b.id} className="flex items-baseline justify-between py-3 text-[15px] text-[#292B2F]">
             <span>
               차단한 사용자 {items.length - i}
-              <span className="ml-3 text-[12px] text-[#89857E]">{new Date(b.createdAt).toLocaleDateString("ko-KR")}</span>
+              <span className="ml-3 text-[14px] text-[#89857E]">{new Date(b.createdAt).toLocaleDateString("ko-KR")}</span>
             </span>
-            <button type="button" onClick={() => release(b)} className="text-[13px] underline underline-offset-4">
+            <button type="button" onClick={() => release(b)} className="text-[14px] underline underline-offset-4">
               차단 해제
             </button>
           </li>

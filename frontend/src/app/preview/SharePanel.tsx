@@ -74,22 +74,22 @@ export default function SharePanel({
         <div style={{ margin: "0 0 28px" }}>
           <span style={labelStyle}>공개 상태</span>
           {invitation === null ? (
-            <p style={{ fontSize: 13, color: MUTED, lineHeight: 1.7, margin: 0 }}>
+            <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.7, margin: 0 }}>
               먼저 위쪽의 저장 버튼으로 청첩장을 저장해 주세요. 저장하면 공개할 수 있습니다.
             </p>
           ) : (
             <>
-              <p style={{ fontSize: 14, margin: "0 0 10px" }}>
+              <p style={{ fontSize: 15, margin: "0 0 10px" }}>
                 {published ? "링크를 아는 사람은 누구나 볼 수 있습니다." : "나만 볼 수 있습니다. (비공개)"}
               </p>
               <button type="button" style={solidButton} onClick={togglePublish} disabled={busy}>
                 {busy ? "처리 중…" : published ? "공개 중지" : "공개하기"}
               </button>
-              <p style={{ fontSize: 12, color: MUTED, lineHeight: 1.7, margin: "10px 0 0" }}>
+              <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.7, margin: "10px 0 0" }}>
                 공개한 뒤에 내용을 고치면, 저장한 즉시 하객이 보는 화면에도 반영됩니다.
               </p>
               {error && (
-                <p role="alert" style={{ fontSize: 13, color: "#A33B2F", margin: "8px 0 0" }}>
+                <p role="alert" style={{ fontSize: 14, color: "#A33B2F", margin: "8px 0 0" }}>
                   {error}
                 </p>
               )}
@@ -114,7 +114,7 @@ export default function SharePanel({
             borderBottom: `1px solid ${LINE}`,
             background: "transparent",
             color: INK,
-            fontSize: 13,
+            fontSize: 14,
             outline: "none",
           }}
         />
@@ -122,7 +122,7 @@ export default function SharePanel({
           {copied === "done" ? "복사됨" : copied === "fail" ? "복사 실패" : "복사"}
         </button>
       </div>
-      <p style={{ fontSize: 12, color: MUTED, lineHeight: 1.7, margin: "0 0 28px" }}>
+      <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.7, margin: "0 0 28px" }}>
         {editing
           ? published
             ? "하객에게 이 주소를 보내 주세요."
@@ -149,7 +149,7 @@ export default function SharePanel({
         </a>
       )}
       {link.startsWith("http://localhost") && (
-        <p style={{ fontSize: 12, color: MUTED, lineHeight: 1.7, margin: "16px 0 0" }}>
+        <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.7, margin: "16px 0 0" }}>
           지금은 내 컴퓨터(localhost) 주소라서 휴대폰으로 QR을 찍어도 열리지 않습니다.
           배포한 뒤에 실제로 쓸 수 있습니다.
         </p>

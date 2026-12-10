@@ -44,17 +44,17 @@ export default function LogTab() {
 
   return (
     <section>
-      <p className="text-[13px] text-[#89857E]">운영자가 한 조치의 최근 100건입니다. 이메일은 기록하지 않고 번호만 남깁니다.</p>
+      <p className="text-[14px] text-[#89857E]">운영자가 한 조치의 최근 100건입니다. 이메일은 기록하지 않고 번호만 남깁니다.</p>
       {error && (
-        <p role="alert" className="mt-4 text-[14px] text-[#A33B2F]">
+        <p role="alert" className="mt-4 text-[15px] text-[#A33B2F]">
           {error}
         </p>
       )}
-      {logs && logs.length === 0 && <p className="mt-8 text-[14px] text-[#89857E]">아직 기록이 없습니다.</p>}
+      {logs && logs.length === 0 && <p className="mt-8 text-[15px] text-[#89857E]">아직 기록이 없습니다.</p>}
       {logs && logs.length > 0 && (
         <ul className="mt-6 border-t border-[#E9E5DD]">
           {logs.map((l) => (
-            <li key={l.id} className="border-b border-[#E9E5DD] py-3 text-[13px]">
+            <li key={l.id} className="border-b border-[#E9E5DD] py-3 text-[14px]">
               <div className="flex flex-wrap gap-x-3 gap-y-1">
                 <span className="text-[#292B2F]">{ACTIONS[l.action] ?? l.action}</span>
                 <span className="text-[#4A4741]">

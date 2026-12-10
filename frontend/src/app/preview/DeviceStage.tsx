@@ -40,7 +40,7 @@ export default function DeviceStage({
                 border: 0,
                 borderBottom: `2px solid ${on ? INK : "transparent"}`,
                 color: on ? INK : MUTED,
-                fontSize: 14,
+                fontSize: 15,
                 cursor: "pointer",
               }}
             >
@@ -48,7 +48,7 @@ export default function DeviceStage({
             </button>
           );
         })}
-        <span style={{ marginLeft: "auto", fontSize: 12, color: MUTED }}>
+        <span style={{ marginLeft: "auto", fontSize: 14, color: MUTED }}>
           {DEVICES[device].width}px
         </span>
       </div>

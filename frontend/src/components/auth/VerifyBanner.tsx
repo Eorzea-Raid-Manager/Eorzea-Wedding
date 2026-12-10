@@ -26,20 +26,20 @@ export default function VerifyBanner() {
   }
 
   return (
-    <div className="mt-6 border-l-2 border-[#B99B68] bg-[#F5F1E8] px-4 py-3 text-[14px] leading-6 text-[#4A4741]">
+    <div className="mt-6 border-l-2 border-[#B99B68] bg-[#F5F1E8] px-4 py-3 text-[15px] leading-6 text-[#4A4741]">
       <p>
         이메일 인증을 마치면 청첩장 공개와 멤버 초대를 쓸 수 있습니다. 편집은 지금도 할 수 있어요.
       </p>
-      <p className="mt-1 text-[13px] text-[#89857E]">{user.email}으로 보낸 메일의 링크를 열어 주세요.</p>
+      <p className="mt-1 text-[14px] text-[#89857E]">{user.email}으로 보낸 메일의 링크를 열어 주세요.</p>
       <button
         type="button"
         onClick={onResend}
         disabled={busy}
-        className="mt-2 text-[13px] underline underline-offset-4 disabled:opacity-50"
+        className="mt-2 text-[14px] underline underline-offset-4 disabled:opacity-50"
       >
         {busy ? "보내는 중…" : "인증 메일 다시 받기"}
       </button>
-      <p aria-live="polite" className="mt-1 text-[13px] text-[#8A6E43]">
+      <p aria-live="polite" className="mt-1 text-[14px] text-[#8A6E43]">
         {message}
       </p>
     </div>

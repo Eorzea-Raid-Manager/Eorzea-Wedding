@@ -32,30 +32,30 @@ export default function VerifyEmailView() {
       <h1 className="font-serif-kr mt-2 text-[32px] font-medium leading-tight text-[#292B2F]">이메일 인증</h1>
 
       {!token ? (
-        <p className="mt-6 text-[14px] leading-7 text-[#A5483F]">링크가 올바르지 않습니다. 메일의 링크를 다시 열어 주세요.</p>
+        <p className="mt-6 text-[15px] leading-7 text-[#A5483F]">링크가 올바르지 않습니다. 메일의 링크를 다시 열어 주세요.</p>
       ) : state === "done" ? (
         <>
-          <p className="mt-6 text-[14px] leading-7 text-[#4A4741]">인증이 끝났습니다. 이제 청첩장을 공개하고 멤버를 초대할 수 있어요.</p>
-          <Link href="/my" className="mt-8 inline-block bg-[#292B2F] px-8 py-3 text-[15px] text-[#FAF9F6]">
+          <p className="mt-6 text-[15px] leading-7 text-[#4A4741]">인증이 끝났습니다. 이제 청첩장을 공개하고 멤버를 초대할 수 있어요.</p>
+          <Link href="/my" className="mt-8 inline-block bg-[#292B2F] px-8 py-3 text-[16px] text-[#FAF9F6]">
             내 청첩장으로
           </Link>
         </>
       ) : (
         <>
-          <p className="mt-6 text-[14px] leading-7 text-[#89857E]">아래 버튼을 누르면 이메일 인증이 완료됩니다.</p>
+          <p className="mt-6 text-[15px] leading-7 text-[#89857E]">아래 버튼을 누르면 이메일 인증이 완료됩니다.</p>
           <div aria-live="polite" className="min-h-[1.5rem] pt-3">
-            {state === "error" && <p className="text-[13px] text-[#A5483F]">{message}</p>}
+            {state === "error" && <p className="text-[14px] text-[#A5483F]">{message}</p>}
           </div>
           <button
             type="button"
             onClick={onVerify}
             disabled={state === "busy"}
-            className="mt-2 w-full bg-[#292B2F] py-4 text-[15px] text-[#FAF9F6] hover:bg-[#3A3C41] disabled:opacity-60"
+            className="mt-2 w-full bg-[#292B2F] py-4 text-[16px] text-[#FAF9F6] hover:bg-[#3A3C41] disabled:opacity-60"
           >
             {state === "busy" ? "처리 중…" : "인증 완료하기"}
           </button>
           {state === "error" && (
-            <p className="mt-6 text-[13px] text-[#89857E]">
+            <p className="mt-6 text-[14px] text-[#89857E]">
               로그인한 뒤 &lsquo;내 청첩장&rsquo; 화면에서 인증 메일을 다시 받을 수 있어요.
             </p>
           )}

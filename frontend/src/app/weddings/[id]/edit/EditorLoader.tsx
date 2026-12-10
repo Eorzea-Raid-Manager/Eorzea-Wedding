@@ -35,7 +35,7 @@ export default function EditorLoader() {
     };
   }, [user, weddingId]);
 
-  const box = "mx-auto max-w-[560px] px-6 py-24 text-[15px] leading-7 text-[#292B2F]";
+  const box = "mx-auto max-w-[560px] px-6 py-24 text-[16px] leading-7 text-[#292B2F]";
 
   if (user === undefined) return <div className={box} />;
   if (user === null) {

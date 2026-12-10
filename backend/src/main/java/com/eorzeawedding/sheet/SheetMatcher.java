@@ -25,9 +25,11 @@ public final class SheetMatcher {
             "times", "want_times",
             "styles", "want_styles",
             "race", "want_race",
-            "char_gender", "want_char_gender");
+            "char_gender", "want_char_gender",
+            "gender", "want_gender");
 
     static {
+        PAIRS.put("want_gender", "gender");
         PAIRS.put("want_char_gender", "char_gender");
         PAIRS.put("want_race", "race");
         PAIRS.put("want_world", "world");
@@ -61,8 +63,11 @@ public final class SheetMatcher {
             if (wants.isEmpty() || wants.contains("any")) {
                 continue;
             }
-            total++;
             Set<String> own = new LinkedHashSet<>(values(mine.get(pair.getValue())));
+            if (own.contains("private")) {
+                continue; // 성별을 밝히지 않은 사람은 견주지 않는다. 불리하게 세지 않는다.
+            }
+            total++;
             boolean ok = false;
             for (String v : own) {
                 if (wants.contains(v)) {
@@ -77,6 +82,27 @@ public final class SheetMatcher {
                 missed.add(label);
                 if (musts.contains(mustKeyOf(pair.getKey()))) {
                     mustMissed.add(label);
+                }
+            }
+        }
+        // 캐릭터 조합: 한쪽이라도 상관없음이면 맞는 것으로 본다.
+        Set<String> wantPairing = new LinkedHashSet<>(values(target.get("pairing")));
+        if (!wantPairing.isEmpty() && !wantPairing.contains("any")) {
+            total++;
+            Set<String> ownPairing = new LinkedHashSet<>(values(mine.get("pairing")));
+            boolean ok = ownPairing.contains("any");
+            for (String v : ownPairing) {
+                if (wantPairing.contains(v)) {
+                    ok = true;
+                    break;
+                }
+            }
+            if (ok) {
+                matched++;
+            } else {
+                missed.add("캐릭터 조합");
+                if (musts.contains("pairing")) {
+                    mustMissed.add("캐릭터 조합");
                 }
             }
         }
@@ -108,6 +134,9 @@ public final class SheetMatcher {
 
     private static String label(String key) {
         SheetSchema.Field f = SheetSchema.find(key);
+        if ("want_gender".equals(key)) {
+            return "성별";
+        }
         String label = f == null ? key : f.label();
         return label.startsWith("희망 ") ? label.substring(3) : label;
     }

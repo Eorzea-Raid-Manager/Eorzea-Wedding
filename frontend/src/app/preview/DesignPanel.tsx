@@ -68,11 +68,11 @@ function Choices<T extends string>({
               background: "none",
               cursor: "pointer",
               color: INK,
-              fontSize: 14,
+              fontSize: 15,
             }}
           >
             <strong style={{ fontWeight: on ? 600 : 500 }}>{items[id].label}</strong>
-            <span style={{ display: "block", fontSize: 12, color: MUTED }}>{items[id].description}</span>
+            <span style={{ display: "block", fontSize: 14, color: MUTED }}>{items[id].description}</span>
           </button>
         );
       })}
@@ -100,11 +100,11 @@ export default function DesignPanel(p: Props) {
                 background: "none",
                 cursor: "pointer",
                 color: INK,
-                fontSize: 14,
+                fontSize: 15,
               }}
             >
               <strong style={{ fontWeight: 600 }}>{t.name}</strong>
-              <span style={{ display: "block", fontSize: 12, color: MUTED }}>
+              <span style={{ display: "block", fontSize: 14, color: MUTED }}>
                 {t.tags.join(" · ")}
               </span>
             </button>
@@ -150,7 +150,7 @@ export default function DesignPanel(p: Props) {
           );
         })}
       </div>
-      <p style={{ fontSize: 12, color: MUTED, margin: "-18px 0 28px" }}>
+      <p style={{ fontSize: 14, color: MUTED, margin: "-18px 0 28px" }}>
         {THEME_PRESETS[p.preset].label}
       </p>
 
@@ -167,7 +167,7 @@ export default function DesignPanel(p: Props) {
           border: 0,
           borderBottom: "1px solid #D8CFC0",
           background: "transparent",
-          fontSize: 14,
+          fontSize: 15,
           marginBottom: 24,
         }}
       >
@@ -178,7 +178,7 @@ export default function DesignPanel(p: Props) {
         ))}
       </select>
 
-      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14 }}>
+      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 15 }}>
         <input
           type="checkbox"
           checked={p.decorationOn}
@@ -198,7 +198,7 @@ export default function DesignPanel(p: Props) {
       <span style={labelStyle}>배경음악</span>
       <MusicPicker value={p.music} onChange={p.onMusic} />
       {p.music !== "none" && p.intro === "none" && (
-        <p style={{ margin: "8px 0 0", fontSize: 12, lineHeight: 1.7, color: MUTED }}>
+        <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.7, color: MUTED }}>
           첫 화면을 &lsquo;없음&rsquo;으로 하면 하객이 오른쪽 아래 &lsquo;음악 켜기&rsquo; 버튼을 눌러야 음악이 나옵니다. 브라우저가
           자동 재생을 막기 때문입니다. 첫 화면을 하나 고르면 하객이 그 화면을 누르는 순간 음악이 시작됩니다.
         </p>
@@ -207,11 +207,11 @@ export default function DesignPanel(p: Props) {
       <button
         type="button"
         onClick={p.onReplay}
-        style={{ background: "none", border: 0, padding: 0, color: INK, fontSize: 14, textDecoration: "underline", textUnderlineOffset: 4, cursor: "pointer" }}
+        style={{ background: "none", border: 0, padding: 0, color: INK, fontSize: 15, textDecoration: "underline", textUnderlineOffset: 4, cursor: "pointer" }}
       >
         미리보기에서 연출 다시 보기
       </button>
-      <p style={{ fontSize: 12, color: MUTED, lineHeight: 1.7, margin: "8px 0 0" }}>
+      <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.7, margin: "8px 0 0" }}>
         기기에서 &lsquo;동작 줄이기&rsquo;를 켠 하객에게는 연출 없이 바로 보입니다.
       </p>
     </div>

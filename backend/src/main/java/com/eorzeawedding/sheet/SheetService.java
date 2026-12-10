@@ -643,7 +643,7 @@ public class SheetService {
 
     private Map<String, Object> parse(Sheet s) {
         try {
-            return mapper.readValue(s.getContent(), CONTENT_TYPE);
+            return SheetSchema.coerceLegacy(mapper.readValue(s.getContent(), CONTENT_TYPE));
         } catch (JsonProcessingException e) {
             return new LinkedHashMap<>();
         }

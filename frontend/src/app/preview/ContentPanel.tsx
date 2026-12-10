@@ -176,12 +176,12 @@ export default function ContentPanel({ fields, onField, uploads, onUploads, wedd
 
   return (
     <div>
-      <h2 style={{ fontSize: 14, fontWeight: 600, margin: "0 0 16px" }}>두 사람</h2>
+      <h2 style={{ fontSize: 15, fontWeight: 600, margin: "0 0 16px" }}>두 사람</h2>
       {text("groomName", "신랑 캐릭터명")}
       {text("brideName", "신부 캐릭터명")}
       {text("world", "서버")}
 
-      <h2 style={{ fontSize: 14, fontWeight: 600, margin: "28px 0 16px" }}>예식</h2>
+      <h2 style={{ fontSize: 15, fontWeight: 600, margin: "28px 0 16px" }}>예식</h2>
       <div style={groupStyle}>
         <label htmlFor="f-date" style={labelStyle}>
           일시
@@ -198,12 +198,12 @@ export default function ContentPanel({ fields, onField, uploads, onUploads, wedd
       {text("meetingPlace", "집합 장소")}
       {text("directions", "찾아오는 방법", true)}
 
-      <h2 style={{ fontSize: 14, fontWeight: 600, margin: "28px 0 16px" }}>문구</h2>
+      <h2 style={{ fontSize: 15, fontWeight: 600, margin: "28px 0 16px" }}>문구</h2>
       {text("title", "제목")}
       {text("introduction", "초대 문구", true)}
 
-      <h2 style={{ fontSize: 14, fontWeight: 600, margin: "28px 0 8px" }}>사진</h2>
-      <p style={{ fontSize: 12, color: MUTED, margin: "0 0 14px", lineHeight: 1.6 }}>
+      <h2 style={{ fontSize: 15, fontWeight: 600, margin: "28px 0 8px" }}>사진</h2>
+      <p style={{ fontSize: 14, color: MUTED, margin: "0 0 14px", lineHeight: 1.6 }}>
         JPG, PNG, WebP · 장당 10MB 이하 · 최대 {MAX_FILE_COUNT}장.
         <br />
         {weddingId === undefined
@@ -214,7 +214,7 @@ export default function ContentPanel({ fields, onField, uploads, onUploads, wedd
         <button type="button" style={{ ...solidButton, opacity: busy ? 0.5 : 1 }} disabled={busy} onClick={() => coverInput.current?.click()}>
           대표 사진
         </button>
-        <span style={{ fontSize: 12, color: MUTED }}>
+        <span style={{ fontSize: 14, color: MUTED }}>
           {busy ? "올리는 중…" : uploads.cover ? "올림" : "샘플 이미지"}
         </span>
       </div>
@@ -222,7 +222,7 @@ export default function ContentPanel({ fields, onField, uploads, onUploads, wedd
         <button type="button" style={{ ...solidButton, opacity: busy ? 0.5 : 1 }} disabled={busy} onClick={() => photoInput.current?.click()}>
           갤러리 사진
         </button>
-        <span style={{ fontSize: 12, color: MUTED }}>
+        <span style={{ fontSize: 14, color: MUTED }}>
           {uploads.photos.length ? `${uploads.photos.length}장` : "샘플 이미지"}
         </span>
       </div>
@@ -301,7 +301,7 @@ export default function ContentPanel({ fields, onField, uploads, onUploads, wedd
               }}
             />
           </div>
-          <p style={{ fontSize: 12, color: MUTED, margin: "8px 0 12px", lineHeight: 1.6 }}>
+          <p style={{ fontSize: 14, color: MUTED, margin: "8px 0 12px", lineHeight: 1.6 }}>
             사진이 틀에 맞춰 잘릴 때 어느 부분을 보여 줄지 정합니다. 보여 주고 싶은 곳(얼굴 등)을 누르거나 끌어 주세요. 오른쪽 화면에 바로 반영됩니다.
           </p>
           <label htmlFor="f-zoom" style={labelStyle}>
@@ -358,7 +358,7 @@ export default function ContentPanel({ fields, onField, uploads, onUploads, wedd
       {errors.length > 0 && (
         <ul
           role="alert"
-          style={{ margin: "12px 0 0", padding: 0, listStyle: "none", fontSize: 12, color: "#9A4B45" }}
+          style={{ margin: "12px 0 0", padding: 0, listStyle: "none", fontSize: 14, color: "#9A4B45" }}
         >
           {errors.map((e) => (
             <li key={e}>{e}</li>

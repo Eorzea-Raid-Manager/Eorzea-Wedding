@@ -12,8 +12,8 @@ import { displayName } from "@/lib/auth/name";
 import { loginHref } from "@/lib/auth/redirect";
 
 const input =
-  "block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-3 text-[16px] text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
-const label = "mb-1 block text-[12px] text-[#89857E]";
+  "block w-full border-0 border-b border-[#D8CFC0] bg-transparent py-3 text-[17px] text-[#292B2F] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]";
+const label = "mb-1 block text-[14px] text-[#89857E]";
 
 export default function AccountView() {
   const router = useRouter();
@@ -82,8 +82,8 @@ export default function AccountView() {
     return (
       <main className="mx-auto w-full max-w-[560px] px-6 pb-24 pt-16 md:pt-24">
         <h1 className="text-[24px] font-semibold text-[#292B2F]">계정</h1>
-        <p className="mt-3 text-[15px] leading-7 text-[#89857E]">로그인한 뒤에 볼 수 있습니다.</p>
-        <Link href={loginHref("/account")} className="mt-8 inline-block text-[15px] underline underline-offset-4">
+        <p className="mt-3 text-[16px] leading-7 text-[#89857E]">로그인한 뒤에 볼 수 있습니다.</p>
+        <Link href={loginHref("/account")} className="mt-8 inline-block text-[16px] underline underline-offset-4">
           로그인
         </Link>
       </main>
@@ -94,7 +94,7 @@ export default function AccountView() {
     <main className="mx-auto w-full max-w-[560px] px-6 pb-24 pt-16 md:pt-24">
       <h1 className="text-[24px] font-semibold text-[#292B2F]">계정</h1>
       <VerifyBanner />
-      <dl className="mt-8 grid grid-cols-[72px_1fr] gap-y-3 border-t border-[#E9E5DD] pt-6 text-[15px]">
+      <dl className="mt-8 grid grid-cols-[72px_1fr] gap-y-3 border-t border-[#E9E5DD] pt-6 text-[16px]">
         <dt className="text-[#89857E]">이메일</dt>
         <dd className="break-all text-[#292B2F]">{user.email}</dd>
         <dt className="text-[#89857E]">표시 이름</dt>
@@ -127,14 +127,14 @@ export default function AccountView() {
           <button
             type="submit"
             disabled={profileBusy}
-            className="bg-[#292B2F] px-5 py-2 text-[14px] text-[#FAF9F6] disabled:opacity-50"
+            className="bg-[#292B2F] px-5 py-2 text-[15px] text-[#FAF9F6] disabled:opacity-50"
           >
             {profileBusy ? "저장 중…" : "저장"}
           </button>
           {profileMsg && (
             <span
               role={profileMsg.error ? "alert" : "status"}
-              className={`text-[13px] ${profileMsg.error ? "text-[#A33B2F]" : "text-[#89857E]"}`}
+              className={`text-[14px] ${profileMsg.error ? "text-[#A33B2F]" : "text-[#89857E]"}`}
             >
               {profileMsg.text}
             </span>
@@ -143,7 +143,7 @@ export default function AccountView() {
       </form>
       <NotifyForm />
       <PasswordForm />
-      <p className="mt-6 text-[13px] text-[#89857E]">
+      <p className="mt-6 text-[14px] text-[#89857E]">
         <Link href="/my" className="underline underline-offset-4">
           내 청첩장
         </Link>
@@ -161,13 +161,13 @@ export default function AccountView() {
         <h2 id="withdraw-title" className="text-[18px] font-semibold text-[#292B2F]">
           회원 탈퇴
         </h2>
-        <p className="mt-3 text-[14px] leading-7 text-[#5E5A54]">탈퇴하면 아래 내용이 바로 삭제되고, 되돌릴 수 없습니다.</p>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-[14px] leading-7 text-[#5E5A54] marker:text-[#B99B68]">
+        <p className="mt-3 text-[15px] leading-7 text-[#5E5A54]">탈퇴하면 아래 내용이 바로 삭제되고, 되돌릴 수 없습니다.</p>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-[15px] leading-7 text-[#5E5A54] marker:text-[#B99B68]">
           <li>내가 만든 웨딩과 청첩장, 올린 사진</li>
           <li>그 청첩장에 하객이 남긴 참석 회신과 방명록</li>
           <li>계정 정보(이메일, 닉네임)와 로그인 기록</li>
         </ul>
-        <p className="mt-3 text-[14px] leading-7 text-[#5E5A54]">
+        <p className="mt-3 text-[15px] leading-7 text-[#5E5A54]">
           다른 사람이 만든 웨딩에 참여만 한 경우에는 내 참여 기록만 지워지고, 그 웨딩은 그대로 남습니다. 함께 편집 중인
           멤버가 있는 웨딩을 만들었다면 멤버를 먼저 내보내거나 웨딩을 삭제해야 합니다.
         </p>
@@ -184,19 +184,19 @@ export default function AccountView() {
             required
             className={input}
           />
-          <label className="mt-6 flex items-start gap-3 text-[14px] leading-6 text-[#4A4741]">
+          <label className="mt-6 flex items-start gap-3 text-[15px] leading-6 text-[#4A4741]">
             <input type="checkbox" name="confirm" className="mt-[5px] h-4 w-4 shrink-0 accent-[#A33B2F]" />
             <span>위 내용을 확인했고, 탈퇴하면 되돌릴 수 없다는 것을 이해했습니다.</span>
           </label>
 
           <div aria-live="polite" className="mt-5 min-h-[1.5rem]">
             {errors.map((m) => (
-              <p key={m} className="text-[13px] text-[#A33B2F]">
+              <p key={m} className="text-[14px] text-[#A33B2F]">
                 {m}
               </p>
             ))}
             {shared && (
-              <Link href="/my" className="mt-1 inline-block text-[13px] underline underline-offset-4">
+              <Link href="/my" className="mt-1 inline-block text-[14px] underline underline-offset-4">
                 내 청첩장에서 멤버 정리하기
               </Link>
             )}
@@ -205,7 +205,7 @@ export default function AccountView() {
           <button
             type="submit"
             disabled={busy}
-            className="mt-4 w-full border border-[#A33B2F] py-3 text-[15px] text-[#A33B2F] hover:bg-[#A33B2F] hover:text-[#FAF9F6] disabled:opacity-50"
+            className="mt-4 w-full border border-[#A33B2F] py-3 text-[16px] text-[#A33B2F] hover:bg-[#A33B2F] hover:text-[#FAF9F6] disabled:opacity-50"
           >
             {busy ? "처리 중…" : "탈퇴하기"}
           </button>

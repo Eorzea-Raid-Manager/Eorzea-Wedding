@@ -5,7 +5,7 @@ import { LEGAL } from "@/lib/legal";
 export default function SiteFooter() {
   return (
     <footer className="bg-[#292B2F] text-[#D9D5CD]">
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-6 py-16 text-[13px] leading-[1.9] md:grid-cols-[1fr_auto]">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-6 py-16 text-[14px] leading-[1.9] md:grid-cols-[1fr_auto]">
         <div>
           <Link href="/" className="flex items-center gap-3 font-display text-[20px] tracking-[0.18em] text-[#FAF9F6]">
             <LogoMark className="h-7 w-auto" />

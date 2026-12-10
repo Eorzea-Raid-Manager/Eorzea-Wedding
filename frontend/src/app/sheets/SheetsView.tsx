@@ -130,11 +130,11 @@ function Inner() {
   return (
     <main className={wrap}>
       <h1 className="font-serif-kr text-[30px] leading-tight text-[#292B2F] md:text-[36px]">언약시트</h1>
-      <p className="mt-4 max-w-[640px] text-[15px] leading-[1.9] text-[#4A4741]">
+      <p className="mt-4 max-w-[640px] text-[16px] leading-[1.9] text-[#4A4741]">
         예식 파트너와 동료를 찾는 모집글입니다. 모든 글은 익명이고, 캐릭터명과 오픈카톡 링크는 모집자가 지원을 수락한 뒤에만
         서로에게 보입니다. 성인만 쓸 수 있습니다.
       </p>
-      <p className="mt-3 max-w-[640px] border-l-2 border-[#B99B68] pl-3 text-[13px] leading-6 text-[#5E5A54]">{SAFETY}</p>
+      <p className="mt-3 max-w-[640px] border-l-2 border-[#B99B68] pl-3 text-[14px] leading-6 text-[#5E5A54]">{SAFETY}</p>
       <VerifyBanner />
 
       <div className="mt-8 flex flex-wrap gap-3">
@@ -148,7 +148,7 @@ function Inner() {
 
       <section className="mt-10" aria-label="조건으로 찾기">
         <div className="flex items-baseline justify-between border-b border-[#292B2F] pb-2">
-          <h2 className="text-[15px] font-semibold text-[#292B2F]">조건으로 찾기{picked ? ` (${picked})` : ""}</h2>
+          <h2 className="text-[16px] font-semibold text-[#292B2F]">조건으로 찾기{picked ? ` (${picked})` : ""}</h2>
           {picked > 0 && (
             <button
               type="button"
@@ -156,14 +156,14 @@ function Inner() {
                 setFilters({});
                 setPage(0);
               }}
-              className="text-[12px] text-[#89857E] underline underline-offset-4"
+              className="text-[14px] text-[#89857E] underline underline-offset-4"
             >
               모두 지우기
             </button>
           )}
         </div>
         {saved.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px]">
             <span className="text-[#89857E]">저장한 검색</span>
             {saved.map((s) => (
               <span key={s.id} className="inline-flex items-center gap-1">
@@ -184,20 +184,20 @@ function Inner() {
               onChange={(e) => setSearchName(e.target.value)}
               maxLength={30}
               placeholder="이 조건의 이름"
-              className="h-9 w-44 border-0 border-b border-[#D8CFC0] bg-transparent text-[14px] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]"
+              className="h-9 w-44 border-0 border-b border-[#D8CFC0] bg-transparent text-[15px] outline-none placeholder:text-[#B5B0A6] focus:border-[#292B2F]"
             />
-            <button type="button" onClick={onSaveSearch} disabled={!searchName.trim()} className="text-[13px] underline underline-offset-4 disabled:opacity-40">
+            <button type="button" onClick={onSaveSearch} disabled={!searchName.trim()} className="text-[14px] underline underline-offset-4 disabled:opacity-40">
               이 조건 저장
             </button>
-            <span className="text-[12px] text-[#89857E]">저장하면 새 글이 올라올 때 하루 요약 메일로 알려 드립니다.</span>
+            <span className="text-[14px] text-[#89857E]">저장하면 새 글이 올라올 때 하루 요약 메일로 알려 드립니다.</span>
           </div>
         )}
         {savedError && (
-          <p role="alert" className="mt-2 text-[13px] text-[#A33B2F]">
+          <p role="alert" className="mt-2 text-[14px] text-[#A33B2F]">
             {savedError}
           </p>
         )}
-        <label className="mt-3 flex items-center gap-2 text-[14px] text-[#292B2F]">
+        <label className="mt-3 flex items-center gap-2 text-[15px] text-[#292B2F]">
           <input
             type="checkbox"
             checked={onlyOpen}
@@ -213,17 +213,17 @@ function Inner() {
           const fields = group.fields;
           return (
             <details key={group.title} className="border-b border-[#E9E5DD] py-3">
-              <summary className="cursor-pointer text-[14px] text-[#292B2F]">
-                <span className="mr-2 text-[12px] text-[#B99B68]">{String(index + 1).padStart(2, "0")}</span>
+              <summary className="cursor-pointer text-[15px] text-[#292B2F]">
+                <span className="mr-2 text-[14px] text-[#B99B68]">{String(index + 1).padStart(2, "0")}</span>
                 {group.title}
               </summary>
               <div className="mt-3 space-y-4">
                 {fields.map((f) => (
                   <fieldset key={f.key}>
-                    <legend className="text-[12px] text-[#89857E]">{f.label}</legend>
+                    <legend className="text-[14px] text-[#89857E]">{f.label}</legend>
                     <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
                       {f.options.map((o) => (
-                        <label key={o.value} className="flex items-center gap-1.5 text-[14px] text-[#292B2F]">
+                        <label key={o.value} className="flex items-center gap-1.5 text-[15px] text-[#292B2F]">
                           <input
                             type="checkbox"
                             checked={(filters[f.key] ?? []).includes(o.value)}
@@ -244,17 +244,17 @@ function Inner() {
 
       <section className="mt-10" aria-label="모집글 목록">
         {error && (
-          <p role="alert" className="text-[14px] text-[#A33B2F]">
+          <p role="alert" className="text-[15px] text-[#A33B2F]">
             {error}
           </p>
         )}
         {data && schema && (
           <>
-            <p className="text-[13px] text-[#89857E]">
+            <p className="text-[14px] text-[#89857E]">
               {data.total}개의 모집글 · 내 모집글을 써 두면 조건 일치율이 함께 표시됩니다.
             </p>
             {data.items.length === 0 && (
-              <p className="mt-6 text-[15px] leading-7 text-[#5E5A54]">조건에 맞는 모집글이 없습니다. 조건을 줄여 보세요.</p>
+              <p className="mt-6 text-[16px] leading-7 text-[#5E5A54]">조건에 맞는 모집글이 없습니다. 조건을 줄여 보세요.</p>
             )}
             <ul className="mt-2 border-t border-[#292B2F]">
               {data.items.map((s) => {
@@ -268,16 +268,16 @@ function Inner() {
                         <img src={photoUrl(s.id, s.photos[0])} alt="" className="h-[60px] w-[80px] shrink-0 object-cover" />
                       )}
                       <div className="min-w-0 flex-1">
-                      <p className="flex flex-wrap items-baseline gap-x-3 text-[16px] text-[#292B2F]">
+                      <p className="flex flex-wrap items-baseline gap-x-3 text-[17px] text-[#292B2F]">
                         <span className="font-semibold">{headline(schema, s.content)}</span>
                         {s.status !== "open" && (
-                          <span className="text-[12px] text-[#A33B2F]">{STATUS_LABEL[s.status]}</span>
+                          <span className="text-[14px] text-[#A33B2F]">{STATUS_LABEL[s.status]}</span>
                         )}
-                        {s.mine && <span className="text-[12px] text-[#8A6E43]">내 글</span>}
+                        {s.mine && <span className="text-[14px] text-[#8A6E43]">내 글</span>}
                         <MatchBadge match={s.match} />
                       </p>
                       {(styles || keywords) && (
-                        <p className="mt-1 text-[14px] leading-6 text-[#5E5A54]">{[styles, keywords].filter(Boolean).join(" / ")}</p>
+                        <p className="mt-1 text-[15px] leading-6 text-[#5E5A54]">{[styles, keywords].filter(Boolean).join(" / ")}</p>
                       )}
                       </div>
                     </Link>
@@ -286,7 +286,7 @@ function Inner() {
               })}
             </ul>
             {data.total > data.size && (
-              <div className="mt-6 flex items-center gap-4 text-[14px]">
+              <div className="mt-6 flex items-center gap-4 text-[15px]">
                 <button
                   type="button"
                   disabled={page === 0}

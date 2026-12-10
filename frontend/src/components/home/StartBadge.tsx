@@ -16,7 +16,7 @@ export default function StartBadge() {
           <textPath href="#badge-circle">START · EORZEA WEDDING · START ·</textPath>
         </text>
       </svg>
-      <span className="font-serif-kr text-[13px]">시작</span>
+      <span className="font-serif-kr text-[14px]">시작</span>
     </Link>
   );
 }
