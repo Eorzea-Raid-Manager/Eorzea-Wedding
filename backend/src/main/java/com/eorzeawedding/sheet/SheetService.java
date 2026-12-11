@@ -649,7 +649,8 @@ public class SheetService {
                 mine ? s.getCharacterName() : null, mine ? s.getKakaoUrl() : null,
                 mine ? Boolean.valueOf(s.isAdultConfirmed()) : null,
                 mine ? Long.valueOf(applications.countBySheetId(s.getId())) : null,
-                mineApplication, reveal, match, photoService.idsOf(s.getId()), s.listedAt(),
+                mineApplication, reveal, match, photoService.idsOf(s.getId()), photoService.focusOf(s.getId()),
+                s.listedAt(),
                 mine ? nextBumpAt(s) : null);
     }
 

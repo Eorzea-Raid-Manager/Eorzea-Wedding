@@ -16,6 +16,7 @@ import {
   withdrawApplication,
   type Sheet,
 } from "@/lib/sheet/api";
+import PhotoFrame from "../PhotoFrame";
 import { AfterAcceptGuide, areaInput, headline, MatchBadge, RequireLogin, SAFETY, SheetFacts, textInput, useSchema, wrap, btn, btnLine } from "../shared";
 
 export default function SheetDetail() {
@@ -216,9 +217,8 @@ function Inner() {
       {sheet.photos.length > 0 && (
         <ul className="mt-6 flex flex-wrap gap-3">
           {sheet.photos.map((pid) => (
-            <li key={pid} className="w-full max-w-[280px] md:w-[calc(33.333%-0.5rem)]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photoUrl(sheet.id, pid)} alt="모집글 대표 사진" className="aspect-[4/3] w-full object-cover" />
+            <li key={pid} className="w-full md:w-[calc(50%-0.375rem)]">
+              <PhotoFrame src={photoUrl(sheet.id, pid)} focus={sheet.photoFocus?.[pid]} alt="모집글 대표 사진" className="aspect-[4/3] w-full" />
             </li>
           ))}
         </ul>

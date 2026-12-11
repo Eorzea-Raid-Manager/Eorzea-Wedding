@@ -7,7 +7,10 @@ import com.eorzeawedding.image.ImageSanitizer;
 import com.eorzeawedding.image.ImageStorage;
 import com.eorzeawedding.image.ImageTypes;
 import java.io.IOException;
+import com.eorzeawedding.sheet.SheetDtos.PhotoFocus;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -47,6 +50,31 @@ public class SheetPhotoService {
     @Transactional(readOnly = true)
     public List<Long> idsOf(Long sheetId) {
         return photos.findAllBySheetIdOrderByIdAsc(sheetId).stream().map(SheetPhoto::getId).toList();
+    }
+
+    /** 사진 번호별 보여 줄 위치. */
+    @Transactional(readOnly = true)
+    public Map<Long, PhotoFocus> focusOf(Long sheetId) {
+        Map<Long, PhotoFocus> out = new LinkedHashMap<>();
+        for (SheetPhoto p : photos.findAllBySheetIdOrderByIdAsc(sheetId)) {
+            out.put(p.getId(), new PhotoFocus(p.getFocusX(), p.getFocusY(), p.getZoom()));
+        }
+        return out;
+    }
+
+    @Transactional
+    public void setFocus(Long userId, Long sheetId, Long photoId, PhotoFocus focus) {
+        owned(userId, sheetId);
+        if (focus == null || focus.x() == null || focus.y() == null
+                || focus.x() < 0 || focus.x() > 100 || focus.y() < 0 || focus.y() > 100) {
+            throw invalid("사진 위치가 올바르지 않습니다.");
+        }
+        int zoom = focus.zoom() == null ? 100 : focus.zoom();
+        if (zoom < 100 || zoom > 300) {
+            throw invalid("확대는 1배에서 3배 사이로 정해 주세요.");
+        }
+        SheetPhoto photo = photos.findByIdAndSheetId(photoId, sheetId).orElseThrow(SheetPhotoService::notFound);
+        photo.setFocus(focus.x(), focus.y(), zoom);
     }
 
     @Transactional

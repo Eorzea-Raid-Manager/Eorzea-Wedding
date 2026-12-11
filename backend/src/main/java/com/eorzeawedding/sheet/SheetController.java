@@ -16,6 +16,7 @@ import com.eorzeawedding.sheet.SheetDtos.SheetPage;
 import com.eorzeawedding.sheet.SheetDtos.SheetRequest;
 import com.eorzeawedding.sheet.SheetDtos.SheetView;
 import com.eorzeawedding.sheet.SheetDtos.StatusRequest;
+import com.eorzeawedding.sheet.SheetDtos.PhotoFocus;
 import com.eorzeawedding.sheet.SheetDtos.PhotoList;
 import java.util.List;
 import java.util.Map;
@@ -230,12 +231,22 @@ public class SheetController {
     public PhotoList uploadPhoto(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
                                  @RequestParam("file") MultipartFile file,
                                  @RequestParam(value = "noNameplate", defaultValue = "false") boolean noNameplate) {
-        return new PhotoList(photoService.upload(Principals.userId(jwt), id, file, noNameplate));
+        List<Long> ids = photoService.upload(Principals.userId(jwt), id, file, noNameplate);
+        return new PhotoList(ids, photoService.focusOf(id));
     }
 
     @DeleteMapping("/api/sheets/{id}/photos/{photoId}")
     public PhotoList deletePhoto(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @PathVariable Long photoId) {
-        return new PhotoList(photoService.delete(Principals.userId(jwt), id, photoId));
+        List<Long> ids = photoService.delete(Principals.userId(jwt), id, photoId);
+        return new PhotoList(ids, photoService.focusOf(id));
+    }
+
+    /** 사진을 틀에 맞춰 보여 줄 위치와 확대를 정한다. 글쓴이만. */
+    @PutMapping("/api/sheets/{id}/photos/{photoId}/focus")
+    public PhotoList focusPhoto(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+                                @PathVariable Long photoId, @RequestBody PhotoFocus focus) {
+        photoService.setFocus(Principals.userId(jwt), id, photoId, focus);
+        return new PhotoList(photoService.idsOf(id), photoService.focusOf(id));
     }
 
     @GetMapping("/api/sheets/{id}/photos/{photoId}")

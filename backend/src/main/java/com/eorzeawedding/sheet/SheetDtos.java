@@ -53,15 +53,19 @@ public final class SheetDtos {
                             Map<String, Object> content, Instant createdAt, Instant updatedAt,
                             String characterName, String kakaoUrl, Boolean adultConfirmed,
                             Long applicationCount, MyApplication myApplication, Reveal reveal,
-                            MatchView match, List<Long> photos,
+                            MatchView match, List<Long> photos, Map<Long, PhotoFocus> photoFocus,
                             /** 목록에서 순서를 정하는 시각(올린 때 또는 끌어올린 때). */
                             Instant listedAt,
                             /** 글쓴이에게만. 다음에 끌어올릴 수 있는 시각. 지금 올릴 수 있으면 비어 있다. */
                             Instant nextBumpAt) {
     }
 
-    /** 사진 목록 응답. */
-    public record PhotoList(List<Long> photos) {
+    /** 사진을 틀에 맞춰 보여 줄 때의 중심(x, y: 0~100)과 확대(zoom: 100~300). */
+    public record PhotoFocus(Integer x, Integer y, Integer zoom) {
+    }
+
+    /** 사진 목록 응답. focus 는 사진 번호별 위치. */
+    public record PhotoList(List<Long> photos, Map<Long, PhotoFocus> focus) {
     }
 
     public record SheetPage(List<SheetView> items, int page, int size, long total) {

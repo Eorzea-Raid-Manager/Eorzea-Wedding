@@ -45,6 +45,8 @@ export type Sheet = {
   match: Match | null;
   /** 대표 사진 번호. 주소는 photoUrl() */
   photos: number[];
+  /** 사진 번호별로 고른 보여 줄 위치. 없으면 가운데. */
+  photoFocus?: Record<string, PhotoFocus>;
   /** 목록에서 순서를 정하는 시각(올린 때 또는 끌어올린 때) */
   listedAt: string;
   /** 글쓴이 본인에게만. 다음에 끌어올릴 수 있는 시각. 지금 올릴 수 있으면 null */
@@ -109,6 +111,10 @@ export const REPORT_REASONS: [string, string][] = [
 ];
 
 export const MAX_PHOTOS = 3;
+
+/** 사진을 틀에 맞춰 보여 줄 때의 중심(x, y: 0~100)과 확대(zoom: 100~300) */
+export type PhotoFocus = { x: number; y: number; zoom: number };
+export type PhotoList = { photos: number[]; focus: Record<string, PhotoFocus> };
 export const photoUrl = (sheetId: number, photoId: number) => `/api/sheets/${sheetId}/photos/${photoId}`;
 
 /** 대표 사진 한 장을 올린다. noNameplate 는 "이름표가 보이지 않는 사진" 확인. */
@@ -116,10 +122,12 @@ export function uploadSheetPhoto(id: number, file: File, noNameplate: boolean) {
   const form = new FormData();
   form.append("file", file);
   form.append("noNameplate", String(noNameplate));
-  return authed<{ photos: number[] }>(`/api/sheets/${id}/photos`, { method: "POST", body: form });
+  return authed<PhotoList>(`/api/sheets/${id}/photos`, { method: "POST", body: form });
 }
 export const deleteSheetPhoto = (id: number, photoId: number) =>
-  authed<{ photos: number[] }>(`/api/sheets/${id}/photos/${photoId}`, json("DELETE"));
+  authed<PhotoList>(`/api/sheets/${id}/photos/${photoId}`, json("DELETE"));
+export const setSheetPhotoFocus = (id: number, photoId: number, focus: PhotoFocus) =>
+  authed<PhotoList>(`/api/sheets/${id}/photos/${photoId}/focus`, json("PUT", focus));
 
 export const getSchema = () => authed<Schema>("/api/sheets/schema");
 export const listSheets = (query: string) => authed<SheetPage>(`/api/sheets${query ? `?${query}` : ""}`);

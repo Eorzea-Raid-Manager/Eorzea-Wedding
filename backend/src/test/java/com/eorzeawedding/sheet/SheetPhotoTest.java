@@ -110,6 +110,24 @@ class SheetPhotoTest {
         mvc.perform(get("/api/sheets/" + id).cookie(viewer)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.photos.length()").value(3));
 
+        // 보여 줄 위치: 기본은 가운데, 글쓴이만 바꿀 수 있고 범위를 벗어나면 거절
+        mvc.perform(get("/api/sheets/" + id).cookie(viewer)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.photoFocus['" + firstPhoto + "'].x").value(50))
+                .andExpect(jsonPath("$.photoFocus['" + firstPhoto + "'].zoom").value(100));
+        String focusUrl = "/api/sheets/" + id + "/photos/" + firstPhoto + "/focus";
+        mvc.perform(put(focusUrl).cookie(owner).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"x\":20,\"y\":70,\"zoom\":150}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.focus['" + firstPhoto + "'].y").value(70));
+        mvc.perform(get("/api/sheets/" + id).cookie(viewer)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.photoFocus['" + firstPhoto + "'].x").value(20))
+                .andExpect(jsonPath("$.photoFocus['" + firstPhoto + "'].zoom").value(150));
+        mvc.perform(put(focusUrl).cookie(owner).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"x\":120,\"y\":70,\"zoom\":150}")).andExpect(status().isBadRequest());
+        mvc.perform(put(focusUrl).cookie(owner).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"x\":20,\"y\":70,\"zoom\":400}")).andExpect(status().isBadRequest());
+        mvc.perform(put(focusUrl).cookie(viewer).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"x\":1,\"y\":1,\"zoom\":100}")).andExpect(status().isNotFound());
+
         // 지우기
         mvc.perform(delete("/api/sheets/" + id + "/photos/" + firstPhoto).cookie(owner)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.photos.length()").value(2));

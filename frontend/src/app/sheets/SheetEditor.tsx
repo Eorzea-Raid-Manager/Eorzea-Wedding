@@ -2,22 +2,25 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type PointerEvent } from "react";
 import VerifyBanner from "@/components/auth/VerifyBanner";
 import {
   createSheet,
   deleteSheetPhoto,
   MAX_PHOTOS,
   photoUrl,
+  setSheetPhotoFocus,
   uploadSheetPhoto,
   getSheet,
   publishSheet,
   unpublishSheet,
   updateSheet,
+  type PhotoFocus,
   type Sheet,
   type SheetContent,
   type SheetInput,
 } from "@/lib/sheet/api";
+import PhotoFrame from "./PhotoFrame";
 import { areaInput, RequireLogin, SAFETY, textInput, useSchema, wrap, btn, btnLine } from "./shared";
 
 export default function SheetEditor() {
@@ -42,6 +45,8 @@ function Inner() {
   const [adult, setAdult] = useState(false);
   const [busy, setBusy] = useState(false);
   const [photos, setPhotos] = useState<number[]>([]);
+  const [photoFocus, setPhotoFocus] = useState<Record<string, PhotoFocus>>({});
+  const [picked, setPicked] = useState<number | null>(null);
   const [noNameplate, setNoNameplate] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -54,6 +59,7 @@ function Inner() {
       if (res.ok && res.data.mine) {
         setSheet(res.data);
         setPhotos(res.data.photos ?? []);
+        setPhotoFocus(res.data.photoFocus ?? {});
         setContent(res.data.content);
         setCharacterName(res.data.characterName ?? "");
         setKakaoUrl(res.data.kakaoUrl ?? "");
@@ -92,8 +98,10 @@ function Inner() {
     setError("");
     const res = await uploadSheetPhoto(sheet.id, file, noNameplate);
     setBusy(false);
-    if (res.ok) setPhotos(res.data.photos);
-    else setError(res.messages[0] ?? "사진을 올리지 못했습니다.");
+    if (res.ok) {
+      setPhotos(res.data.photos);
+      setPhotoFocus(res.data.focus ?? {});
+    } else setError(res.messages[0] ?? "사진을 올리지 못했습니다.");
   }
 
   async function onRemovePhoto(photoId: number) {
@@ -102,8 +110,10 @@ function Inner() {
     setError("");
     const res = await deleteSheetPhoto(sheet.id, photoId);
     setBusy(false);
-    if (res.ok) setPhotos(res.data.photos);
-    else setError(res.messages[0] ?? "사진을 지우지 못했습니다.");
+    if (res.ok) {
+      setPhotos(res.data.photos);
+      setPhotoFocus(res.data.focus ?? {});
+    } else setError(res.messages[0] ?? "사진을 지우지 못했습니다.");
   }
 
   function input(): SheetInput {
@@ -217,14 +227,37 @@ function Inner() {
               <ul className="mt-4 flex flex-wrap gap-3">
                 {photos.map((pid) => (
                   <li key={pid} className="w-[120px]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photoUrl(sheet.id, pid)} alt="모집글 대표 사진" className="aspect-[4/3] w-full object-cover" />
+                    <button type="button" onClick={() => setPicked(picked === pid ? null : pid)} className={`block w-full ${picked === pid ? "outline outline-2 outline-offset-2 outline-[#292B2F]" : ""}`}>
+                      <PhotoFrame src={photoUrl(sheet.id, pid)} focus={photoFocus[String(pid)]} alt="모집글 대표 사진" className="aspect-[4/3] w-full" />
+                    </button>
                     <button type="button" onClick={() => onRemovePhoto(pid)} disabled={busy} className="mt-1 text-[14px] text-[#A33B2F] underline underline-offset-4">
                       지우기
                     </button>
                   </li>
                 ))}
               </ul>
+              {sheet && picked !== null && photos.includes(picked) && (
+                <FocusPicker
+                  key={picked}
+                  src={photoUrl(sheet.id, picked)}
+                  initial={photoFocus[String(picked)] ?? { x: 50, y: 50, zoom: 100 }}
+                  busy={busy}
+                  onSave={async (f) => {
+                    setBusy(true);
+                    setError("");
+                    const res = await setSheetPhotoFocus(sheet.id, picked, f);
+                    setBusy(false);
+                    if (res.ok) {
+                      setPhotoFocus(res.data.focus ?? {});
+                      setPicked(null);
+                    } else setError(res.messages[0] ?? "사진 위치를 저장하지 못했습니다.");
+                  }}
+                  onClose={() => setPicked(null)}
+                />
+              )}
+              {photos.length > 0 && picked === null && (
+                <p className="mt-3 text-[14px] text-[#6F6B64]">사진을 누르면 보여 줄 위치와 크기를 고를 수 있어요.</p>
+              )}
               {photos.length < MAX_PHOTOS && (
                 <div className="mt-4 space-y-3">
                   <label className="flex items-start gap-2 text-[15px] leading-6 text-[#292B2F]">
@@ -343,5 +376,86 @@ function Inner() {
         )}
       </div>
     </main>
+  );
+}
+
+/** 사진이 틀에 맞춰 잘릴 때 어느 곳을 보여 줄지 고른다. 누르거나 끌어서 중심을, 막대로 확대를 정한다. */
+function FocusPicker({
+  src,
+  initial,
+  busy,
+  onSave,
+  onClose,
+}: {
+  src: string;
+  initial: PhotoFocus;
+  busy: boolean;
+  onSave: (f: PhotoFocus) => void;
+  onClose: () => void;
+}) {
+  const [f, setF] = useState<PhotoFocus>(initial);
+  function aim(e: PointerEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const clamp = (n: number) => Math.min(100, Math.max(0, Math.round(n)));
+    setF((cur) => ({
+      ...cur,
+      x: clamp(((e.clientX - r.left) / r.width) * 100),
+      y: clamp(((e.clientY - r.top) / r.height) * 100),
+    }));
+  }
+  return (
+    <div className="mt-4 border border-[#E9E5DD] p-4">
+      <p className="text-[15px] font-semibold text-[#292B2F]">사진 보여 줄 위치</p>
+      <p className="mt-1 text-[14px] leading-6 text-[#5E5A54]">
+        왼쪽 사진에서 보여 주고 싶은 곳(얼굴, 풍경 등)을 누르거나 끌어 주세요. 오른쪽이 모집글에 보이는 모습입니다.
+      </p>
+      <div className="mt-3 flex flex-wrap items-start gap-4">
+        <div
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            aim(e);
+          }}
+          onPointerMove={(e) => {
+            if (e.buttons) aim(e);
+          }}
+          className="relative w-full max-w-[320px] cursor-crosshair leading-none"
+          style={{ touchAction: "none" }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={src} alt="" draggable={false} className="block h-auto w-full select-none" />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute h-[22px] w-[22px] rounded-full border-2 border-[#FAF9F6]"
+            style={{ left: `${f.x}%`, top: `${f.y}%`, marginLeft: -11, marginTop: -11, boxShadow: "0 0 0 1px rgba(0,0,0,0.45)" }}
+          />
+        </div>
+        <div className="w-full max-w-[240px]">
+          <PhotoFrame src={src} focus={f} className="aspect-[4/3] w-full" />
+          <label className="mt-3 block text-[14px] text-[#6F6B64]">
+            확대 {(f.zoom / 100).toFixed(1)}배
+            <input
+              type="range"
+              min={100}
+              max={300}
+              step={10}
+              value={f.zoom}
+              onChange={(e) => setF({ ...f, zoom: Number(e.target.value) })}
+              className="mt-1 block w-full accent-[#292B2F]"
+            />
+          </label>
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <button type="button" onClick={() => onSave(f)} disabled={busy} className={btn}>
+          위치 저장
+        </button>
+        <button type="button" onClick={() => setF({ x: 50, y: 50, zoom: 100 })} disabled={busy} className={btnLine}>
+          가운데로
+        </button>
+        <button type="button" onClick={onClose} disabled={busy} className={btnLine}>
+          닫기
+        </button>
+      </div>
+    </div>
   );
 }

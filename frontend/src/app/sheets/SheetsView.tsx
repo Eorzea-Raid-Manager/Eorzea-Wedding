@@ -14,6 +14,7 @@ import {
   type Schema,
   type SheetPage,
 } from "@/lib/sheet/api";
+import PhotoFrame from "./PhotoFrame";
 import { headline, listOf, MatchBadge, RequireLogin, SAFETY, useSchema, wrap, btn, btnLine } from "./shared";
 
 type Filters = Record<string, string[]>;
@@ -264,8 +265,7 @@ function Inner() {
                   <li key={s.id} className="border-b border-[#E9E5DD]">
                     <Link href={`/sheets/${s.id}`} className="flex items-start gap-4 py-4 hover:bg-[#F5F1E8]/60">
                       {s.photos.length > 0 && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={photoUrl(s.id, s.photos[0])} alt="" className="h-[60px] w-[80px] shrink-0 object-cover" />
+                        <PhotoFrame src={photoUrl(s.id, s.photos[0])} focus={s.photoFocus?.[s.photos[0]]} className="h-[96px] w-[128px] shrink-0" />
                       )}
                       <div className="min-w-0 flex-1">
                       <p className="flex flex-wrap items-baseline gap-x-3 text-[17px] text-[#292B2F]">

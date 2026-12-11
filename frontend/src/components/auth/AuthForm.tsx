@@ -213,6 +213,11 @@ export default function AuthForm({ mode }: { mode: Mode }) {
 
       {googleOn && (
         <div className="mt-8 border-t border-[#E9E5DD] pt-8">
+          {mode === "signup" && (
+            <p className="mb-4 text-[14px] leading-6 text-[#5E5A54]">
+              Google 계정으로 가입하면 이메일 인증 메일을 기다리지 않고 바로 시작할 수 있어요. 메일 주소를 잘못 적을 걱정도 없습니다.
+            </p>
+          )}
           {mode === "signup" && !agreed ? (
             <>
               <span

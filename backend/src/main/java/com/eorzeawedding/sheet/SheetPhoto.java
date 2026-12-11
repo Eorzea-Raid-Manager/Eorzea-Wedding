@@ -28,6 +28,15 @@ public class SheetPhoto {
     @Column(name = "size_bytes", nullable = false)
     private int sizeBytes;
 
+    @Column(name = "focus_x", nullable = false)
+    private int focusX = 50;
+
+    @Column(name = "focus_y", nullable = false)
+    private int focusY = 50;
+
+    @Column(name = "zoom", nullable = false)
+    private int zoom = 100;
+
     @Column(name = "created_at", insertable = false, updatable = false)
     private Instant createdAt;
 
@@ -55,5 +64,23 @@ public class SheetPhoto {
 
     public String getContentType() {
         return contentType;
+    }
+
+    public int getFocusX() {
+        return focusX;
+    }
+
+    public int getFocusY() {
+        return focusY;
+    }
+
+    public int getZoom() {
+        return zoom;
+    }
+
+    public void setFocus(int x, int y, int zoom) {
+        this.focusX = x;
+        this.focusY = y;
+        this.zoom = zoom;
     }
 }
