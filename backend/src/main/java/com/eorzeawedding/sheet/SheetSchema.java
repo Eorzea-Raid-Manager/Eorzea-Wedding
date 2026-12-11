@@ -145,7 +145,8 @@ public final class SheetSchema {
             text("dislikes", 7, "원하지 않는 행동", 200, ""),
             // 08 지원 안내
             text("apply_note", 8, "지원할 때 적어 줬으면 하는 내용", 200, ""),
-            single("slots", 8, "모집 인원", opts("1", "1명", "2", "2명", "3", "3명 이상"), true, false));
+            new Field("slots", 8, "모집 인원", Type.SINGLE, opts("1", "1명", "2", "2명", "3", "3명 이상"), true, false, 0,
+                    "이 글로 함께할 사람을 몇 명 구하는지 골라 주세요."));
 
     private static final Map<String, Field> BY_KEY;
 
